@@ -1,0 +1,10 @@
+{
+  "schema": "ag-design-monitoring-triage-v1",
+  "gridColumns": 24,
+  "panels": {
+    "problem": { "x": 0, "y": 0, "w": 12, "h": 5 },
+    "freshness": { "x": 12, "y": 0, "w": 12, "h": 5 },
+    "impact": { "x": 0, "y": 5, "w": 12, "h": 8 },
+    "collection": { "x": 12, "y": 5, "w": 12, "h": 8 }
+  }
+}

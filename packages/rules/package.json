@@ -50,7 +50,9 @@
     "./assistant-platforms.json": "./assistant-platforms.json",
     "./component-testing.md": "./component-testing.md",
     "./component-testing.en.md": "./component-testing.en.md",
-    "./atomic-design.json": "./atomic-design.json"
+    "./atomic-design.json": "./atomic-design.json",
+    "./monitoring-triage.json": "./monitoring-triage.json",
+    "./monitoring-triage.md": "./monitoring-triage.md"
   },
   "files": [
     "index.js",
@@ -79,6 +81,7 @@
     "chatkit-patterns.json",
     "chat-patterns-research.json",
     "assistant-platforms.json",
-    "atomic-design.json"
+    "atomic-design.json",
+    "monitoring-triage.json"
   ]
 }
