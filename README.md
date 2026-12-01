@@ -6,6 +6,8 @@
 
 AG Design helps people and agents choose existing components, compose screens and review the result. It combines a live component catalogue, a source-backed Design Book, a composition sandbox, application examples and an MCP server.
 
+![AG Design component catalogue in dark mode](readme-overview.en.png)
+
 | Need | What to use |
 | --- | --- |
 | Find a component | Search the catalogue by purpose and inspect its actual contract |
