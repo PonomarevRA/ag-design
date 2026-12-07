@@ -5,6 +5,7 @@ from copy import deepcopy
 from .config import resource_root
 from .errors import DesignError
 from .golden_canon import finite, grid_policy
+from .guidance_search import grid_profiles
 from . import composition_grid_profiles as framing
 
 VERSION = 'ag-design/layout-grid-v1'
@@ -280,14 +281,12 @@ def check_tree(raw):
 
 
 def grid_catalog(query=''):
-    """Search fixed shipped RU/EN purpose metadata; recommendations are authored guidance, not quality ranking."""
-    if not isinstance(query,str) or len(query)>256:
+    """Read the shipped guide and optionally rank grid profiles by offline intent."""
+    if not isinstance(query, str) or len(query) > 256:
         invalid('query')
-    data=json.loads((resource_root()/'catalog/layout-grids.json').read_text(encoding='utf-8'))
-    tokens=query.casefold().replace('-',' ').split()
-    items=[]
-    for item in data['items']:
-        haystack=json.dumps(item,ensure_ascii=False).casefold().replace('-',' ')
-        if all(token in haystack for token in tokens):
-            items.append(item)
-    return {**data,'items':items,'total':len(items),'selection':'authored-purpose-guidance','query':query}
+    data = json.loads((resource_root() / 'catalog/layout-grids.json').read_text(encoding='utf-8'))
+    if not query.strip():
+        return {**data, 'total': len(data['items']), 'selection': 'authored-purpose-guidance', 'query': query}
+    items, coverage = grid_profiles(data['items'], query)
+    return {**data, 'items': items, 'total': len(items), 'selection': 'authored-purpose-guidance',
+            'query': query, 'coverage': coverage}

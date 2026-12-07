@@ -16,6 +16,7 @@ const paths = Object.freeze({
   "panel-right": "M15 4v16M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z",
   refresh: "M20 5v5h-5m5 0a8 8 0 1 0 0 5",
   plus: "M12 5v14M5 12h14",
+  play: "m8 5 12 7-12 7z",
 });
 const aliases = Object.freeze({
   "×": "close", "−": "minimize", "↗": "expand", "↙": "restore",

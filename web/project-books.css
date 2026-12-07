@@ -1,0 +1,138 @@
+.project-books,
+.project-book-detail {
+  display: grid;
+  gap: 16px;
+  min-inline-size: 0;
+}
+
+.project-books {
+  font-size: 1rem;
+}
+
+.project-book-toolbar,
+.project-book-variants,
+.project-book-colors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 12px;
+}
+
+.project-book-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.project-books .ag-button,
+.project-books input,
+.project-books select {
+  font-size: inherit;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  white-space: normal;
+}
+
+.project-books .ag-field__label {
+  font-size: 0.9em;
+}
+
+.project-books .ag-field {
+  font-size: inherit;
+  min-inline-size: 0;
+}
+
+.project-book-panel {
+  padding: 16px;
+  border: 1px solid var(--ag-border, currentColor);
+  border-radius: 12px;
+}
+
+.project-book-panel[hidden] {
+  display: none;
+}
+
+.project-book-component {
+  border-block-start: 1px solid var(--ag-border, currentColor);
+  padding-block: 8px;
+}
+
+.project-book-component summary {
+  cursor: pointer;
+  padding-block: 6px;
+}
+
+.project-book-component summary small {
+  display: block;
+  padding-inline-start: 1em;
+}
+
+.project-book-description {
+  white-space: pre-wrap;
+}
+
+.project-books p,
+.project-books code,
+.project-books li,
+.project-books summary {
+  overflow-wrap: anywhere;
+}
+
+.project-book-variant {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 8px;
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.project-book-variant img {
+  border: 1px solid var(--ag-border, currentColor);
+  border-radius: 8px;
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.project-book-colors {
+  list-style: none;
+  padding: 0;
+}
+
+.project-book-colors li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.project-book-swatch {
+  inline-size: 24px;
+  block-size: 24px;
+  border: 1px solid var(--ag-border, currentColor);
+  border-radius: 4px;
+}
+
+.project-book-variants--live {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.project-book-variant--live {
+  justify-items: stretch;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--ag-border, currentColor);
+}
+
+.project-book-variant--live figcaption {
+  font-weight: 650;
+}
+
+.project-book-snapshot {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.project-book-variant--live .project-book-actions {
+  align-items: start;
+}

@@ -38,6 +38,22 @@ def identity(value, label='identity'):
     return value
 
 
+def pin_components(catalog, document):
+    """Pin actual catalog definitions; supplied mismatches fail instead of silently upgrading packages."""
+    result=deepcopy(document)
+    pins=result.setdefault('componentPins',{})
+    for node in result['nodes']:
+        if node['kind']!='component':
+            continue
+        component=catalog.get(node['component'])
+        artifact=component.get('artifactHash') or hashlib.sha256(encoded(component).encode()).hexdigest()
+        expected={'version':component['version'],'artifactHash':artifact}
+        if node['component'] in pins and pins[node['component']] != expected:
+            raise DesignError('composition_pin_mismatch','Component artifact changed; prepare a new composition',409)
+        pins[node['component']]=expected
+    return result
+
+
 class CompositionStore:
     """Commit CAS, author history and idempotency together; evidence is explicitly caller reported."""
     def __init__(self, owner, catalog):
@@ -66,19 +82,8 @@ class CompositionStore:
                 'documentHash':document_hash(document),'policyHash':row['policy'],'contextReceipt':row['receipt']}
 
     def _pins(self, document):
-        """Pin actual catalog definitions; supplied mismatches fail instead of silently upgrading packages."""
-        result=deepcopy(document)
-        pins=result.setdefault('componentPins',{})
-        for node in result['nodes']:
-            if node['kind']!='component':
-                continue
-            component=self.catalog.get(node['component'])
-            artifact=component.get('artifactHash') or hashlib.sha256(encoded(component).encode()).hexdigest()
-            expected={'version':component['version'],'artifactHash':artifact}
-            if node['component'] in pins and pins[node['component']] != expected:
-                raise DesignError('composition_pin_mismatch','Component artifact changed; prepare a new composition',409)
-            pins[node['component']]=expected
-        return result
+        """Validate existing document pins for the composition and Studio stores."""
+        return pin_components(self.catalog, document)
 
     def _context(self, row, receipt):
         """Require the prepared context and current bundled policy before mutations or evaluation."""
@@ -90,7 +95,8 @@ class CompositionStore:
     def prepare(self, raw, author_id):
         """Validate a new immutable baseline and return applicable rules plus exact component pins."""
         identity(author_id,'authorId')
-        document=self._pins(normalize_document(raw,known_components=set(self.catalog.by_id)))
+        with self.catalog.lock:
+            document = self._pins(normalize_document(raw, known_components=set(self.catalog.by_id)))
         brief=authoring_brief()
         baseline={'constraints':[c for c in document['constraints'] if c['required']],
                   'scenarios':document['scenarios'],'componentPins':document['componentPins'],
@@ -104,7 +110,7 @@ class CompositionStore:
             connection.execute('INSERT INTO compositions VALUES(?,?,?,?,?,?)',
                 (key,1,encoded(document),brief['policyHash'],secrets.token_hex(24),encoded(baseline)))
             result=self._envelope(self._row(connection,key))
-        return {**result,'brief':brief,'capabilities':{'read':True,'write':True,'measure':True,'qualification':'caller-evidence-only'},
+        return {**result,'editorPath':f'/?composition={key}#sandbox','brief':brief,'capabilities':{'read':True,'write':True,'measure':True,'qualification':'caller-evidence-only'},
                 'workflow':['inspect','patch','render','checks','report','compare','qualification']}
 
     def inspect(self, document_id):

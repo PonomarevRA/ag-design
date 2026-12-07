@@ -1,4 +1,4 @@
-export const version = "0.43.1-community.2";
+export const version = "0.43.2-community.2";
 export { resolveCornerRadius, applyControlGeometry } from "./geometry.js";
 export { createButton, createField, createStatus, createEmptyState, createNotice, bindNavigation, createSidebarController, createPopup } from "./primitives.js";
 

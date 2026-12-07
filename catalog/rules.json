@@ -3750,6 +3750,24 @@
         "stage:plan",
         "stage:review"
       ]
+    },
+    {
+      "id": "project-design-book-workflow",
+      "title": "Проектные дизайн-буки и согласование A/B/C",
+      "summary": "Проект хранит компоненты и стили рядом с кодом. Согласуйте визуальный вариант до сборки интерфейса.",
+      "severity": "warning",
+      "check": "manual",
+      "sourceUrl": "https://github.com/PonomarevRA/ag-design/blob/main/packages/rules/project-design-books.md",
+      "componentIds": [],
+      "tags": [
+        "design-book",
+        "project",
+        "компоненты",
+        "проект",
+        "a/b/c",
+        "approval",
+        "icon-only"
+      ]
     }
   ]
 }

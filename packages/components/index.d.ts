@@ -172,9 +172,13 @@ export function bindResizablePanel(options: {
   dispose: () => void;
 };
 export interface ToolbarAction {
+  /** Stable across updates and unique in the toolbar. Omit to preserve focus by action position. */
+  id?: string;
   label: string;
-  /** Fixed SVG keys: refresh, plus, back, forward, panel-left, panel-right; other strings render as text. */
+  /** Reviewed SVG key or caller-provided literal glyph. */
   icon?: string;
+  /** An unknown catalog key falls back to visible action text. */
+  iconSource?: "catalog";
   /** Defaults to true when an icon exists. Without an icon the visible label is preserved. */
   iconOnly?: boolean;
   disabled?: boolean;
@@ -185,6 +189,8 @@ export interface ToolbarContext {
   canBack?: boolean;
   canForward?: boolean;
   actions?: ToolbarAction[];
+  /** Number of inline commands. Remaining commands are placed in the overflow menu. */
+  visibleActionCount?: number;
 }
 export function createWindowToolbar(options?: {
   document?: Document;
@@ -197,6 +203,9 @@ export function createWindowToolbar(options?: {
   onToggleLeft?: () => void;
   onToggleRight?: () => void;
   actions?: ToolbarAction[];
+  /** Enable the overflow menu by providing a non-negative integer. */
+  visibleActionCount?: number;
+  overflowLabel?: string;
 }): {
   element: HTMLElement;
   setContext: (context: ToolbarContext) => void;

@@ -1,5 +1,5 @@
 {
-  "version": "0.43.1-community.2",
+  "version": "0.43.2-community.2",
   "files": {
     "APCA-LICENSE.md": "45822a7b8120d9792a1233b602839b66184beca222d0771672d773eafe26a438",
     "ASCIIFY-LICENSE.md": "60c568870b997b7082eadfaed333334b28e65921906a1f0b4f2566934cc42783",
@@ -50,7 +50,7 @@
     "board-viewport.js": "f3c322a68da851ab2d35f1ba795d4098d7ed0b10d7efff40b7d86aa0a234156b",
     "breadcrumbs-localized.js": "ba14a34418cdfc1f1c2459dc4ff5310c52e8e1d2cb74b0cc43784e506f66235b",
     "breadcrumbs.js": "cb7afe62a54de28dbe00c37991c1b23cd8b3977a8c87635846524282edec33e3",
-    "button-icons.js": "00530baea5311a87b905a77c0094a0bf5cc5f17094f69d632d6e691792a7494f",
+    "button-icons.js": "715fef8a2ee4c7f4037d2ba7647e4d458948fedccce51c71fd9438d73890de5f",
     "card-connections-localized.js": "e9378e597fd2daa1c8418c6d8df827e7a29c8aae78a1461a6f73153810b50cdb",
     "card-connections.js": "21ec06bc6b631dace40aee4483e5cd6d5f5ddd050efe33dc03b442b86d9e380f",
     "catalog-card-contract.js": "8881f89461668f8f6f753495008ec58197a49747c0501e150a1447c710813478",
@@ -137,8 +137,8 @@
     "i18n.d.ts": "641e4361189fd4235f2cc6af80d55376b3e0a2ed3a56b01e9f5d3d215fce177d",
     "i18n.js": "fb4816f5510ab8b5bae4b3da82dc0ac8f3e33d825ad6a15e7186eac6eae79d50",
     "i18n.md": "8d06b0cf5ea67253d3951cf4a7aa5ba8e057083576a30a1bc1de687c4b48f25e",
-    "index.d.ts": "1cf1bc0f1f827e3a18b9ef99689a6aea9939fcb63183cbd68547e9b1c58d1383",
-    "index.js": "f5a71cdd2ac76b3840ce18be703a459835f995fcbb53562b8ebe61b05b143ccd",
+    "index.d.ts": "e7bc537e4c4323c22f258945e21b1c07a3e56a70184d73361378cd4c660caa5c",
+    "index.js": "21c17b9aa9135335964f842e81d3531cf0b904b0a6a2543926542da1cb28c9a1",
     "inline-help-localized.js": "60438b8984aab10c52aa74a8fc800de281f3219624904d23763abe93b7f5e0b0",
     "inline-help-position.js": "7ba1877a9252eb4fd58bb6ef75cbc47c6950b56b7dc03513f366bf8035496c72",
     "inline-help.js": "4b5bf0f98f127417acebf86b04f7ce4a7f8f6016c1b0d3855c3679363aa31e49",
@@ -222,7 +222,7 @@
     "sorting-control.d.ts": "8b762f38ec6660a7cd061479e6feba9da8887e917519de39fc463d0e51a14026",
     "sorting-control.js": "76e7d785023c3ed731951e0eb695901b378a24b48593ad2b1e6ece0c536f82fc",
     "state-panel.js": "d405df61e89d0f731b9ee3a0593d0aad6d56c24217b3c75cc438df3adac50879",
-    "styles.css": "e53b56014a679968e73786c9f19e62ee813f0d093ba48e83afb85213a9e92900",
+    "styles.css": "fa8163a49fa5f500e5b33b9ca34fcc52808b2daae3c7e2db9c8df42342c6ea42",
     "tabs.css": "6352f51876f1d5be53ceb67309fe64a1f9e878e1c78ce537c30adfdd6af2c1af",
     "tabs.js": "f2c9375bdd7f23beebf3c6a356ac3f562abe692dc9f55c91f656a95a76bf92d6",
     "task-history-localized.js": "19c814b69a784bfcfc99419b8f4634f41a27e47bdcdd0674c9208d332b2ff91d",
@@ -252,6 +252,6 @@
     "width-audit.md": "2277a30ca9f5d1719d397165c15086d07462ec97e576dc0183c89757a76c29ee",
     "window-shell.js": "da193d090ff4bd438c113c9112fb0ccdb0b5c7a2da30d133168727b257472291",
     "window-toolbar-localized.js": "3b393cb0fcb911da4853b2deb1363f96570d2c2ffcb4430f55b8355b325b80ae",
-    "window-toolbar.js": "3cecff165d62c3d7f86c941aaaf5850ca2dcc817c3603133c9be2afd96a484b0"
+    "window-toolbar.js": "067b45361f1571109b281a35d988601c8f94b45889091ef2c1b47f3e2d6f3295"
   }
 }

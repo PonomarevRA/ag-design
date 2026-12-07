@@ -3,6 +3,7 @@
 from copy import deepcopy
 from .changed_block_review import evaluate_changed_blocks
 from .errors import DesignError
+from .host_integration_review import evaluate_host_integration, host_review_contract
 from .validation import object_fields, text
 
 LEGACY_POLICY_VERSION = 'ag-interface-review-v1'
@@ -145,13 +146,15 @@ def rubric():
             'legacyPolicyVersion': LEGACY_POLICY_VERSION,
             'requirementsPolicyVersion': policy['policyVersion'], 'requirementsHash': policy['policyHash'],
             'requirements': policy['rules'], 'metrics': policy['metrics'],
+            'hostIntegrationReview': host_review_contract(),
             'detailedEvidence': 'requirementObservations lower parent scores; mandatory failures block qualification'}
 
 
 def evaluate_interface(value):
     """Score detailed requirements by default; explicit v1 remains a historical arithmetic mode, not qualification."""
     from .requirement_evaluation import evaluate_requirements
-    object_fields(value, {'observations', 'context', 'policyVersion', 'requirementObservations', 'changedBlockReview', 'layoutWidthReview'}, {'observations'})
+    review_fields = {'requirementObservations', 'changedBlockReview', 'layoutWidthReview', 'hostIntegrationReview'}
+    object_fields(value, {'observations', 'context', 'policyVersion', *review_fields}, {'observations'})
     selected = value.get('policyVersion', POLICY_VERSION)
     if selected not in (POLICY_VERSION, LEGACY_POLICY_VERSION):
         raise DesignError('invalid_evaluation', 'Unknown evaluation policy', 422)
@@ -159,8 +162,8 @@ def evaluate_interface(value):
     # Validate originals before merging, otherwise duplicate parent claims could disappear in a dict.
     _observations(base)
     if selected == LEGACY_POLICY_VERSION:
-        if 'requirementObservations' in value or 'changedBlockReview' in value or 'layoutWidthReview' in value:
-            raise DesignError('invalid_evaluation', 'Legacy policy does not consume detailed requirements or changed-block review', 422)
+        if review_fields.intersection(value):
+            raise DesignError('invalid_evaluation', 'Legacy policy does not consume detailed review evidence', 422)
         return _evaluate_summary(base)
     from .layout_width_review import evaluate_width_review, width_requirements
     supplied = value.get('requirementObservations', [])
@@ -172,6 +175,13 @@ def evaluate_interface(value):
     details = evaluate_requirements(width_requirements(supplied, widths))
     result = _score_detailed(base, details, coverage=coverage)
     result['layoutWidthReview'] = widths
+    if 'hostIntegrationReview' in value:
+        host = evaluate_host_integration(value['hostIntegrationReview'], revision=changed.get('revision'))
+        result['hostIntegrationReview'] = host
+        if host['gate'] == 'fail':
+            result.update(decision='blocked', completionGate='fail')
+        elif host['gate'] == 'unknown' and result['decision'] != 'blocked':
+            result.update(decision='needs-evidence', completionGate='unknown')
     return result
 
 

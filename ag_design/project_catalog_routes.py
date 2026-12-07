@@ -4,7 +4,12 @@ import asyncio
 
 from fastapi import Request
 
+from .errors import DesignError
 from .project_catalog import PROJECT_COMPONENTS, PROJECT_COMPONENT_REMOVE, PROJECT_COMPONENT_WRITE
+from .project_books import (
+    PROJECT_BOOKS, PROJECT_BOOK_IMPORT, PROJECT_BOOK_BYTES, PROJECT_BOOK_REVIEW,
+    PROJECT_BOOK_AGENT_PICK, PROJECT_BOOK_DELEGATE,
+)
 from .security import json_body
 from .validation import object_fields, query_parameters, record_id
 
@@ -41,3 +46,55 @@ def install(app):
             app.state.project_catalog.remove, values['projectId'], values['componentId'],
             record_id(values['expectedRevision']),
         )
+
+    @app.get(PROJECT_BOOKS)
+    def project_books(request: Request):
+        """Browse the local project index or read an explicitly selected snapshot."""
+        values = query_parameters(request, {'projectId', 'limit', 'offset', 'includePreviews'})
+        include_previews = values.get('includePreviews', 'true')
+        if include_previews not in {'true', 'false'}:
+            raise DesignError('invalid_query', 'includePreviews must be true or false')
+        result = app.state.project_books.read(
+            values.get('projectId'), limit=min(values['limit'], 50), offset=values['offset'],
+        )
+        if include_previews == 'false' and result.get('project'):
+            for component in result['project']['components']:
+                for variant in component['variants']:
+                    variant.pop('preview')
+        return result
+
+    @app.post(PROJECT_BOOK_IMPORT)
+    async def import_project_book(request: Request):
+        """Publish one versioned metadata snapshot without approving its variants."""
+        fields = {'book', 'expectedRevision'}
+        values = object_fields(await json_body(request, maximum=PROJECT_BOOK_BYTES), fields, fields)
+        revision = values['expectedRevision']
+        if revision is not None:
+            record_id(revision)
+        return await asyncio.to_thread(app.state.project_books.replace, values['book'], revision)
+
+    async def choose_variant(request, origin):
+        """Use the same exact-revision contract for UI and delegated choices."""
+        fields = {'projectId', 'componentId', 'variantId', 'expectedRevision'}
+        value = object_fields(await json_body(request), fields, fields)
+        return await asyncio.to_thread(
+            app.state.project_books.choose, value['projectId'], value['componentId'], value['variantId'],
+            record_id(value['expectedRevision']), origin=origin,
+        )
+
+    @app.post(PROJECT_BOOK_REVIEW)
+    async def review_project_variant(request: Request):
+        """Record the choice made in the UI session."""
+        return await choose_variant(request, 'user')
+
+    @app.post(PROJECT_BOOK_AGENT_PICK)
+    async def agent_project_variant(request: Request):
+        """Record an agent choice only when the project owner opted in."""
+        return await choose_variant(request, 'agent')
+
+    @app.post(PROJECT_BOOK_DELEGATE)
+    async def delegate_project_variants(request: Request):
+        """Enable or revoke agent choice for one explicit project from the UI session."""
+        fields = {'projectId', 'enabled'}
+        value = object_fields(await json_body(request), fields, fields)
+        return await asyncio.to_thread(app.state.project_books.set_delegation, value['projectId'], value['enabled'])

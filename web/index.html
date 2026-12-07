@@ -24,6 +24,10 @@
     <link rel="stylesheet" href="/composition-properties.css" />
     <link rel="stylesheet" href="/interface-workspace.css" />
     <link rel="stylesheet" href="/workbench.css" />
+    <link rel="stylesheet" href="/mobile-preview.css" />
+    <link rel="stylesheet" href="/project-books.css" />
+    <link rel="stylesheet" href="/reuse-workspace.css" />
+    <link rel="stylesheet" href="/media-panel-pilot.css" />
     <script type="module" src="/app.js"></script>
     <script type="module" src="/window-review.js"></script>
   </head>
@@ -92,6 +96,14 @@
               ><span class="ag-nav__label">Дизайн-бук</span></button
             ><button
               class="ag-button"
+              data-view="project-books"
+              aria-label="Дизайн-буки проектов"
+              title="Дизайн-буки проектов"
+            >
+              <span class="nav-symbol" aria-hidden="true">▥</span
+              ><span class="ag-nav__label">Дизайн-буки проектов</span></button
+            ><button
+              class="ag-button"
               data-view="usage"
               aria-label="Проекты и долг"
               title="Проекты и долг"
@@ -125,7 +137,7 @@
               <span class="nav-symbol" aria-hidden="true">▧</span
               ><span class="ag-nav__label">Песочница</span>
             </button>
-            <button class="ag-button" data-view="studio" aria-label="Бренд-бук и пути" title="Бренд-бук и пути"><span class="nav-symbol" aria-hidden="true">♧</span><span class="ag-nav__label">Бренд-бук и пути</span></button>
+            <button class="ag-button" data-view="studio" aria-label="Студия" title="Студия"><span class="nav-symbol" aria-hidden="true">♧</span><span class="ag-nav__label">Студия</span></button>
             <button
               class="ag-button"
               data-view="libraries"
@@ -170,6 +182,7 @@
                 <option value="">Все библиотеки</option>
               </select></label
             >
+            <a id="open-reuse-search" href="#reuse">Поиск по задаче и тегам</a>
             <details class="catalog-options"><summary>Вид и сортировка</summary>
 <div class="catalog-options__fields"><label class="ag-field palette-field"
               ><span class="ag-field__label">Палитра превью</span

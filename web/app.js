@@ -32,6 +32,9 @@ import { preview, updatePreviewProfiles, currentPreviewTheme } from "./previews.
 import {renderElementLibraries} from "./element-libraries.js";
 import {renderRecommendations} from "./recommendations.js";
 import {renderDesignBook} from "./design-book.js";
+import {renderProjectBooks} from "./project-books.js";
+import {createDecisionJournal} from "./decision-journal.js";
+import {renderReuseWorkspace, reuseQuery} from "./reuse-workspace.js";
 import {renderInterfaceReview} from "./interface-review.js";
 import { runBenchmarkSuite, restorePerformanceView } from "./performance.js";
 import { renderPerformanceRows, performanceRunSummary } from "./performance-view.js";
@@ -40,12 +43,14 @@ const localeRuntime=getLocaleRuntime(document);
 let studioComposition = null;
 const titles = {
   settings: ["Язык и регион", "Язык интерфейса и доступные локали на этом устройстве."],
-  studio: ["Бренд-бук и клиентские пути", "Доска визуального языка, граф переходов и реальные экраны из композиций."],
+  studio: ["Студия", "Соберите бренд-доску или свяжите экраны в клиентский путь."],
   styles: ["Стили систем", "Визуальный язык целого продукта: композиция, материалы, типографика и правила применения."],
   "ui-map": ["Карта интерфейса", "Реальная геометрия, смысловые группы и проверяемые свидетельства одного локального снимка."],
   sandbox:["Песочница","Редактор, карта с метриками и проверка интерфейса в одном рабочем пространстве."],
   libraries: ["Библиотеки элементов", "Подключённые наборы, отдельные версии и происхождение компонентов."],
-  recommendations: ["Рекомендации", "Подбор под проект, этап разработки, профили и проверяемые основания."],
+  recommendations: ["Рекомендации", "Найдите компоненты и правила для задачи."],
+  "project-books": ["Дизайн-буки проектов", "Компоненты, стили и визуальное согласование."],
+  reuse: ["Поиск по задаче", "Компоненты, принятые решения, правила сеток и цветовые схемы."],
   catalog: ["Компоненты", "Одна система поведения. Палитра вашего сервиса."],
   rules: [
     "Дизайн-бук",
@@ -53,7 +58,7 @@ const titles = {
   ],
   usage: [
     "Проекты и дизайн-долг",
-    "Где используются элементы и что проверить при обновлении.",
+    "Принятые решения, использование компонентов и рекомендации по обновлению.",
   ],
   performance: [
     "Производительность",
@@ -77,6 +82,7 @@ const state = {
   usage: catalogUsageModel(null),
   usageError: null,
   query: "",
+  reuseFilters: null,
   searchResult: null,
   catalogSearchStatus: "ready",
   palette: "design",
@@ -326,6 +332,24 @@ function openDetail(item) {
   return detailController.open(item);
 }
 
+/** Resolve reusable references to the correct shared card or scoped project definition. */
+function openReuseComponent(ref, label) {
+  if (ref.projectId) {
+    if (ref.hasProjectBook === false) return null;
+    const href = ref.hasProjectBook
+      ? `${reuseQuery("/", { projectBook: ref.projectId, projectComponent: ref.componentId })}#project-books`
+      : `${reuseQuery("/", { q: ref.componentId, projectId: ref.projectId })}#reuse`;
+    return h("a", { href }, label);
+  }
+  const item = state.components.find(candidate => candidate.id === ref.componentId);
+  if (!item) return null;
+  const openLabel = ref.version && item.version !== ref.version
+    ? `${label} · текущая карточка ${item.version}` : label;
+  const button = createButton({ label: openLabel, variant: "quiet", onClick: () => openDetail(item) });
+  button.classList.add("reuse-component-open");
+  return button;
+}
+
 /**
  * Read integrations/notes for one navigation owner; late note writes never navigate another screen.
  * @param {number} generation Exact screen generation that requested these records.
@@ -343,7 +367,8 @@ async function renderUsage(generation, signal) {
     if (!groups.has(entry.consumerId)) groups.set(entry.consumerId, []);
     groups.get(entry.consumerId).push(entry);
   }
-  const list = h("div");
+  const journal = createDecisionJournal({ signal, componentLink: openReuseComponent });
+  const list = h("div", {}, journal.element);
   list.append(
     h(
       "p",
@@ -385,12 +410,13 @@ async function renderUsage(generation, signal) {
       debt.items.length
         ? table(
             "Дизайн-долг",
-            ["Проект", "Компонент", "Рекомендация", "Статус"],
+            ["Проект", "Компонент", "Рекомендация", "Статус", "Решение"],
             debt.items.map((entry) => [
               entry.consumerId,
               entry.componentId,
               entry.summary,
               entry.status,
+              createButton({ label: "Зафиксировать решение", variant: "quiet", onClick: () => journal.fromDebt(entry) }),
             ]),
           )
         : createEmptyState({
@@ -642,6 +668,13 @@ function renderAudit(container = content) {
 }
 
 let activeSandbox = null;
+let activeCompositionLink = null;
+
+/** Resolve only an exact server-issued composition ID from the sandbox URL. */
+function compositionLink(url) {
+  const id = url.searchParams.get("composition");
+  return url.hash === "#sandbox" && /^[a-f0-9]{32}$/.test(id ?? "") ? id : null;
+}
 /** Open a concrete catalogue item in the layout editor after the page has mounted. */
 async function openSandbox(item) {
   await navigate("sandbox");
@@ -657,7 +690,12 @@ async function navigate(requestedView) {
   if (state.disposed) return;
   const {view, mode} = workspaceRoute(requestedView);
   if (!titles[view]) return;
-  if (view === "sandbox" && state.view === "sandbox" && activeSandbox) {activeSandbox.setMode(mode); return;}
+  const route = new URL(window.location.href);
+  const documentId = view === "sandbox" ? compositionLink(route) : null;
+  if (view === "sandbox" && state.view === "sandbox" && activeSandbox && documentId === activeCompositionLink) {
+    activeSandbox.setMode(mode);
+    return;
+  }
   state.run?.abort();
   state.navigationRead?.abort();
   const navigationRead = new AbortController();
@@ -668,7 +706,13 @@ async function navigate(requestedView) {
   state.view = view;
   document.body.dataset.view = view;
   // Every actual screen has a stable local entry point; component/document ownership remains separate.
-  const route = new URL(window.location.href);
+  if (!documentId) route.searchParams.delete("composition");
+  if (view !== "usage") {
+    route.searchParams.delete("decisionProject");
+    route.searchParams.delete("decisionId");
+  }
+  if (view !== "project-books") route.searchParams.delete("projectComponent");
+  if (view !== "rules") route.searchParams.delete("ruleSection");
   route.hash = view === "catalog" ? "" : view;
   window.history.replaceState(null, "", route);
   const generation = ++state.generation;
@@ -695,6 +739,12 @@ async function navigate(requestedView) {
       if (state.query.trim()) {state.catalogSearchStatus="loading";catalogQueryControls.report({revision:catalogQueryControls.state.revision,status:"loading"});await catalogSearch.run(state.query.trim());}
       else renderCatalog();
     }
+    else if (view === "reuse") {
+      renderReuseWorkspace(content, {
+        signal, componentLink: openReuseComponent, savedFilters: state.reuseFilters,
+        rememberFilters: filters => { state.reuseFilters = filters; },
+      });
+    }
     else if (view === "settings") {
       const settings=createLocaleSettings({document,runtime:localeRuntime});content.replaceChildren(settings.element);state.disposers.push(settings.dispose);
     }
@@ -708,7 +758,9 @@ async function navigate(requestedView) {
     else if (view === "sandbox") {
       // Fixed sample previews belong to the workspace, not to each manual draft.
       let scanner = null;
+      activeCompositionLink = documentId;
       activeSandbox = createInterfaceWorkspace({components:state.components,profiles:state.profiles,palette:state.palette,initialMode:mode,
+        initialDocumentId:documentId,
         onAddScreen(context){studioComposition=context;navigate("studio");},
         renderReview: async (container,isCurrent) => {
           if (!isCurrent() || generation !== state.generation) return;
@@ -725,6 +777,15 @@ async function navigate(requestedView) {
         }});
       content.replaceChildren(activeSandbox.element);
       const workspace=activeSandbox;
+      workspace.element.addEventListener("ag-design:composition-context", (event) => {
+        const id = event.detail?.documentId;
+        if (!activeCompositionLink || !/^[a-f0-9]{32}$/.test(id ?? "") || id === activeCompositionLink) return;
+        const currentRoute = new URL(window.location.href);
+        if (compositionLink(currentRoute) !== activeCompositionLink) return;
+        activeCompositionLink = id;
+        currentRoute.searchParams.set("composition", id);
+        window.history.replaceState(null, "", currentRoute);
+      }, {signal});
       state.disposers.push(()=>{workspace.dispose();if(activeSandbox===workspace)activeSandbox=null;});
     }
     else if (view === "styles") {
@@ -733,19 +794,36 @@ async function navigate(requestedView) {
       else dispose();
     }
     else if (view === "libraries") await renderElementLibraries(content,{refresh,openLibrary:selectLibrary,isCurrent:()=>generation===state.generation});
+    else if (view === "project-books") {
+      await renderProjectBooks(content, { signal, openBase(id) {
+        const item = state.components.find(component => component.id === id);
+        return item ? createButton({label: item.name ?? id, variant: "quiet", onClick: () => openDetail(item)}) :
+          h("span", {className: "muted"}, `${id} · базовый компонент недоступен`);
+      }});
+    }
     else if (view === "rules") {
-      const initialSection=state.pendingBookChapter ?? "";
+      const initialSection=state.pendingBookChapter ?? route.searchParams.get("ruleSection") ?? "";
       state.pendingBookChapter="";
-      const dispose=await renderDesignBook(content,{initialSection,runtime:localeRuntime,isCurrent:()=>generation===state.generation,onContext:({title,description})=>{if(generation!==state.generation)return;document.getElementById("heading").textContent=title;document.getElementById("description").textContent=description;}});
+      const onBack = state.bookFromRecommendations ? () => {
+        state.restoreRecommendationFocus = true;
+        void navigate("recommendations");
+      } : undefined;
+      state.bookFromRecommendations = false;
+      const dispose=await renderDesignBook(content,{initialSection,onBack,runtime:localeRuntime,isCurrent:()=>generation===state.generation,onContext:({title,description})=>{if(generation!==state.generation)return;document.getElementById("heading").textContent=title;document.getElementById("description").textContent=description;}});
       if(generation===state.generation)state.disposers.push(dispose);else dispose();
     }
     else if (view === "recommendations") {
-      const dispose = await renderRecommendations(content, { signal,
+      const focusSearch = state.restoreRecommendationFocus;
+      state.restoreRecommendationFocus = false;
+      const dispose = await renderRecommendations(content, { signal, focusSearch,
+        initialSearch: state.recommendationSearch,
+        onSearch: search => { state.recommendationSearch = search; },
         onOpenComponent: candidate => {
           const item = state.components.find(component => component.id === candidate.id);
           if (item) openDetail(item);
         },
         onOpenChapter: candidate => {
+          state.bookFromRecommendations = true;
           state.pendingBookChapter = candidate.id;
           void navigate("rules");
         },
@@ -815,7 +893,10 @@ async function refresh() {
     catalogViewControls.setProfiles(state.profiles,state.palette);
     document.getElementById("connection").textContent =
       `${state.components.length} компонентов`;
+    const activeSearchField = state.view === "reuse" && content.contains(document.activeElement)
+      ? document.activeElement.id : "";
     await navigate(state.view);
+    if (activeSearchField) document.getElementById(activeSearchField)?.focus({ preventScroll: true });
   } catch (cause) {
     if (revision !== state.refreshGeneration) return;
     content.setAttribute("aria-busy", "false");
@@ -839,11 +920,21 @@ function selectLibrary(library) {
 document.getElementById("library").addEventListener("change",event=>selectLibrary(state.libraries.find(item=>item.id===event.target.value)));
 for (const button of nav.querySelectorAll("[data-view]"))
   button.addEventListener("click", () => navigate(button.dataset.view));
-const disposeNav = bindNavigation(nav);
-window.addEventListener("hashchange", () => {
-  const view = window.location.hash.slice(1) || "catalog";
-  if (titles[view] && state.view !== view) navigate(view);
+document.getElementById("open-reuse-search").addEventListener("click", event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  window.history.pushState(null, "", "#reuse");
+  void navigate("reuse").then(() => document.getElementById("reuse-q")?.focus());
 });
+const disposeNav = bindNavigation(nav);
+/** Restore an exact composition on same-section history navigation. */
+function navigateFromHistory() {
+  const view = window.location.hash.slice(1) || "catalog";
+  if (titles[view] && (state.view !== view || (view === "sandbox" &&
+    compositionLink(new URL(window.location.href)) !== activeCompositionLink))) navigate(view);
+}
+window.addEventListener("hashchange", navigateFromHistory);
+window.addEventListener("popstate", navigateFromHistory);
 document
   .getElementById("sidebar-toggle")
   .addEventListener("click", () =>

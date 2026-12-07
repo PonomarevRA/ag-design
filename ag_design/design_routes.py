@@ -6,10 +6,12 @@ from fastapi import Request
 from .contrast import Contrast, TYPOGRAPHY_GUIDANCE
 from .color_scheme import evaluate_scheme
 from .palette import Palette
+from .guidance_search import color_profiles
 from .interface_evaluation import rubric, evaluate_interface
 from .design_policy import authoring_brief
 from .rule_sections import section_page, section_detail
 from .errors import DesignError
+from .landing_kit import landing_kit
 from .qualification import history, record
 from .recommendations import recommend
 from .routes import storage
@@ -44,6 +46,14 @@ def install(app, catalog, library):
         component = catalog.get(values['componentId']) if values.get('componentId') else None
         return authoring_brief(component)
 
+    @app.get('/api/v1/landing-kit')
+    def prepare_landing_kit(request: Request):
+        """Return one localized draft without writing a composition."""
+        values = query_parameters(request, {'brief', 'locale', 'title', 'firstOption', 'secondOption'})
+        return landing_kit(catalog, values.get('brief', ''), locale=values.get('locale', 'auto'),
+                           title=values.get('title'), first_option=values.get('firstOption'),
+                           second_option=values.get('secondOption'))
+
     @app.get('/api/v1/interface-rubric')
     def interface_rubric():
         """Export fixed AG weights, evidence schema and reproducible conservative arithmetic."""
@@ -76,9 +86,13 @@ def install(app, catalog, library):
         return recommend(catalog, library, query=values.get('q',''), stage=values.get('stage','plan'), platform=values.get('platform','web'), project=values.get('project',''))
 
     @app.get('/api/v1/profiles')
-    def profiles():
-        """Read semantic light/dark color profiles; components share behavior while hosts keep palettes."""
-        return {'items':library.collection('profiles'), 'apcaWeight':.7, 'wcagWeight':.3, 'wcagAARequired':True}
+    def profiles(request: Request):
+        """Search installed semantic light/dark profiles without changing any palette."""
+        query = query_parameters(request, {'q'}).get('q', '')
+        items = library.collection('profiles')
+        if query.strip():
+            items = color_profiles(items, query)
+        return {'items': items, 'apcaWeight': .7, 'wcagWeight': .3, 'wcagAARequired': True}
 
     @app.get('/api/v1/contrast')
     def contrast_pair(request: Request):

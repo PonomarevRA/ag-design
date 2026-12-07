@@ -93,16 +93,16 @@
     "widget-list",
     "window-toolbar"
   ],
-  "version": "0.47.6",
+  "version": "0.47.9",
   "edition": "community",
   "packageArtifacts": {
     "components": {
-      "version": "0.43.1-community.2",
-      "sha256": "0ecdeb8dcaa3440724d8028dfaceed140851b4f40e29eae3989baeb8959056a2"
+      "version": "0.43.2-community.2",
+      "sha256": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
     },
     "rules": {
-      "version": "0.32.2-community.2",
-      "sha256": "dd267e5d76de0fbbf64f7bc62d459de973d2f395f23f2487e511c3da197de69d"
+      "version": "0.32.3-community.2",
+      "sha256": "d78c3b4210dd240b5313dc640283b85f39d17ce675ed0b928f2a938d266c0107"
     },
     "visual-tools": {
       "version": "2.1.2-community.2",

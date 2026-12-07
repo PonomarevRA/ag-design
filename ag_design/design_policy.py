@@ -7,6 +7,7 @@ import json
 
 from .config import resource_root
 from .errors import DesignError
+from .host_integration_review import host_review_contract
 from .validation import identifier
 
 VARIANTS = {
@@ -114,6 +115,7 @@ def authoring_brief(component=None):
                           'Resolve every changedBlockReview.unchecked case and require completionGate=pass'],
                 'trust': 'Caller declares coverage. Reconcile the inventory with the change and DOM audit.',
             },
+            'hostIntegrationReviewWorkflow': host_review_contract(),
             'formRowWorkflow': {
                 'chapter': 'form-row-layout',
                 'captureImport': "import {auditInterface, auditFormRows} from '@ag-design/components/audit'",

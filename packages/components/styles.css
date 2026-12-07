@@ -628,6 +628,24 @@ dialog.ag-popup[open] {
   flex-wrap: wrap;
   justify-content: flex-end;
 }
+.ag-window-toolbar--overflow {
+  flex-wrap: wrap;
+}
+.ag-window-toolbar--overflow .ag-window-toolbar__title {
+  flex: 1 1 5rem;
+}
+.ag-window-toolbar--overflow .ag-window-toolbar__actions {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+.ag-window-toolbar--overflow .ag-window-toolbar__actions > .ag-button {
+  max-width: 100%;
+}
+.ag-window-toolbar--overflow .ag-window-toolbar__actions .ag-nav__label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .ag-card-connections {
   position: absolute;
   inset: 0;

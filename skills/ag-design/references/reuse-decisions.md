@@ -18,3 +18,11 @@ Verify long labels/values, narrow containers, enlarged text, RTL/high contrast, 
 At review, every new distinct control kind has a choice/reason and checks; local/native paths cannot waive geometry/accessibility. “The library did not fit”, “faster to write HTML”, “only a research demo” or a broad empty search is insufficient. Unverified checks stay unknown with an owner/next step. Missing decisions or unresolved basic visual defects cannot be reported as completed UI review.
 
 This is a required agent workflow/manual review rule, not an implemented server-side code-generation blocker, automatic qualification or a guarantee that every model follows it. Existing admission and independent-review gates remain unchanged.
+
+## Search project components and accepted decisions
+
+Before authoring each distinct control, call `design_find_reuse` with the exact project ID and one concrete purpose. Refine by a canonical tag, component ID, export, or a known source symbol. Open the exact component or decision to verify the returned references. A source match describes the declared implementation; check the current version and behavior before adopting it.
+
+When publishing a project design book or calling `design_save_project_component`, add a small set of functional tags such as `toolbar`, `action-menu`, or `keyboard-focus`. If a detail is discoverable in code, record the repository-relative path, exact symbol, a short observed behavior, and the source revision once verified. Keep the component implementation and project-wide styles in their source project.
+
+Use `design_propose_decision` after resolving a recurring problem. Record the problem, chosen outcome, rationale, functional tags, component IDs and versions, and evidence links by repository path and revision. Link a known debt ID when appropriate. The project owner accepts the proposal in the AG Design journal. A draft is visible for review, and only accepted decisions are returned by reuse search. Reuse checks apply to the new project and version.

@@ -64,11 +64,12 @@ def finite_number(value, name):
     return value
 
 
-def query_parameters(request, allowed):
+def query_parameters(request, allowed, *, maximum_lengths=None):
     """Reject unknown/repeated query controls and validate canonical bounded pagination."""
     values = {}
+    maximum_lengths = maximum_lengths or {}
     for name, value in request.query_params.multi_items():
-        if name not in allowed or name in values or len(value) > 512:
+        if name not in allowed or name in values or len(value) > maximum_lengths.get(name, 512):
             raise DesignError('invalid_query', 'Unexpected, repeated or oversized query parameter')
         values[name] = value
     for name, default, maximum in [('limit', 50, 100), ('offset', 0, 100000)]:

@@ -1,0 +1,201 @@
+"""Rank reusable declarations and historical solutions with an offline vocabulary."""
+
+import re
+import unicodedata
+from itertools import chain
+
+from .catalog_tags import normalize_tag, normalize_tags
+from .errors import DesignError
+from .purpose_search import STOP, words
+from .validation import identifier, text
+
+MAX_RESULTS = 30
+MATCH_GROUPS = {
+    'toolbar': 'toolbar titlebar тулбар тулбара шапка шапку шапкой',
+    'panel': 'panel panels панель панели панелью панелей',
+    'icon': 'icon icons иконка иконки иконку иконками иконок',
+    'menu': 'menu menus меню',
+    'focus': 'focus фокус фокуса фокусом фокусе',
+    'filter': 'filter filters filtered filterable фильтр фильтра фильтрами фильтры фильтров отфильтрованный фильтруемый',
+    'list': 'list lists список списком списка списке списки',
+    'empty': 'empty пусто пустая пустое пустым пустого пустой',
+    'state': 'state states состояние состояния состоянием состоянии',
+}
+MATCH_WORDS = {word: term for term, group in MATCH_GROUPS.items() for word in group.split()}
+QUERY_STOP = STOP | {'and', 'or', 'из', 'или'}
+PHRASES = (
+    (r'\b(?:панел(?:ь|и|ью) действий|action bar)\b', 'toolbar'),
+    (r'\b(?:пуст(?:ое|ого|ым|ом) состояни(?:е|я|ем|и)|нет данных|без результатов|empty[- ]state|no matches)\b',
+     'empty'),
+    (r'\bicon[- ]buttons?\b', 'icon'),
+)
+LIMITATIONS = [
+    'Совпадения основаны на метаданных каталога и сохранённых решениях.',
+    'Ссылки на код указывают на статические записи. Текущая ревизия и поведение при запуске не проверяются.',
+]
+
+
+def _literal(value):
+    """Keep the full identity, export or symbol available for a literal match."""
+    return unicodedata.normalize('NFKC', value).strip().casefold()
+
+
+def _terms(value):
+    """Extend the catalog tokenizer with reviewed RU/EN terms for the reuse workflow."""
+    for pattern, replacement in PHRASES:
+        value = re.sub(pattern, replacement, value, flags=re.IGNORECASE)
+    return list(dict.fromkeys(MATCH_WORDS.get(word, word) for word in words(value) if word not in QUERY_STOP))
+
+
+def _filterable_tag(value):
+    """Return a filter slug only when the catalog's tag validator accepts it."""
+    try:
+        return normalize_tag(value)
+    except DesignError:
+        return None
+
+
+def _catalog_tags(values):
+    """Preserve legacy labels for display and expose the tags that can round-trip as filters."""
+    display = []
+    filterable = []
+    for value in values:
+        canonical = _filterable_tag(value)
+        if canonical is not None:
+            filterable.append(canonical)
+        display.append(canonical or value)
+    return {'tags': list(dict.fromkeys(display)), 'filterableTags': list(dict.fromkeys(filterable))}
+
+
+def _component(item):
+    """Create the common result with provenance for either a shared or a project component."""
+    project = item.get('projectId')
+    if project:
+        title, summary = item['title'], item['purpose']
+        reference_fields = ('baseComponentIds', 'codeFacts', 'locations', 'revision', 'hasProjectBook',
+                            'bookRevision', 'reviewStatus', 'readyForIntegration')
+        refs = {name: item[name] for name in reference_fields if name in item}
+        primary = [item['id'], title]
+        supporting = [summary, item.get('description', ''), item.get('notes', ''), *item.get('states', []),
+                      *refs.get('baseComponentIds', []), *refs.get('locations', [])]
+    else:
+        title, summary = item['name'], item['summary']
+        refs = {name: item[name] for name in ('exportName', 'version', 'package')}
+        design = item.get('design', {})
+        if 'lifecycle' in design:
+            refs['lifecycle'] = design['lifecycle']
+        primary = [item['id'], title, refs['exportName']]
+        supporting = [summary, item['category'], *item.get('anatomy', []), *item.get('variants', []),
+                      *item.get('states', []), design.get('intendedUse', '')]
+        # Broad rule IDs (such as all keyboard rules) are shared across unrelated components.
+        if 'enterprise-toolbar-overflow' in item['rules']:
+            supporting.append('toolbar overflow menu')
+    result = {'id': item['id'], 'kind': 'component', 'title': title, 'summary': summary,
+              **_catalog_tags(item.get('tags', [])), 'refs': refs}
+    if project:
+        result['projectId'] = project
+    return result, primary, supporting
+
+
+def _decision(item):
+    """Index the actual problem and outcome of an accepted design decision."""
+    refs = {name: item[name] for name in ('componentRefs', 'evidence', 'status', 'revision') if name in item}
+    result = {'id': item['id'], 'kind': 'decision', 'title': item['title'],
+              'summary': item['outcome'], **_catalog_tags(item.get('tags', [])), 'refs': refs,
+              'projectId': item['projectId']}
+    primary = [item['id'], item['title']]
+    supporting = [item['problem'], item['outcome'], item.get('rationale', '')]
+    for ref in refs.get('componentRefs', []):
+        if isinstance(ref, dict) and ref.get('componentId'):
+            supporting.append(ref['componentId'])
+    return result, primary, supporting
+
+
+def _matches(result, primary, supporting, literal, query_tag, terms, required_tags, project_id):
+    """Score a term once at its strongest evidence and prefer the addressed project on ties."""
+    tags = result['tags']
+    filterable = result['filterableTags']
+    if not set(required_tags).issubset(filterable):
+        return None
+    facts = result['refs'].get('codeFacts', [])
+    exact_identity = bool(literal) and any(literal == _literal(value) for value in primary)
+    exact_source = bool(literal) and any(
+        literal in (_literal(fact['symbol']), _literal(fact['path'])) for fact in facts
+    )
+    exact = int(exact_identity or exact_source)
+    matched_tag = None
+    if literal:
+        matched_tag = query_tag if query_tag in filterable else next(
+            (tag for tag in tags if literal == _literal(tag)), None,
+        )
+    exact_tag = int(matched_tag is not None)
+    primary_terms = set(_terms(' '.join(primary)))
+    tag_terms = set(_terms(' '.join(tags)))
+    supporting_terms = set(_terms(' '.join(supporting)))
+    matching_facts = []
+    for fact in facts:
+        address_terms = set(_terms(f"{fact['symbol']} {fact['path']}"))
+        evidence_terms = set(_terms(fact.get('evidence', '')))
+        if address_terms.intersection(terms) or evidence_terms.intersection(terms):
+            matching_facts.append(fact)
+            tag_terms.update(address_terms)
+            supporting_terms.update(evidence_terms)
+    available = primary_terms | tag_terms | supporting_terms
+    matched = [term for term in terms if term in available]
+    if literal and not (exact or exact_tag or matched):
+        return None
+    strength = 0
+    for term in matched:
+        if term in primary_terms:
+            strength += 4
+        elif term in tag_terms:
+            strength += 3
+    reasons = []
+    if exact_identity:
+        reasons.append('Точное совпадение по идентификатору, названию или экспорту.')
+    if exact_source:
+        reasons.append('Точное совпадение по пути или имени символа.')
+    applied_tags = required_tags or ([matched_tag] if exact_tag else [])
+    if applied_tags:
+        reasons.append('Теги · ' + ', '.join(applied_tags))
+    if matched:
+        reasons.append('Совпавшие термины · ' + ', '.join(matched))
+    result['matchedTerms'] = matched
+    result['unmatchedTerms'] = [term for term in terms if term not in matched]
+    from_selected_project = project_id is not None and result.get('projectId') == project_id
+    if from_selected_project:
+        reasons.append('Из выбранного проекта.')
+    for fact in matching_facts[:3]:
+        reasons.append(f"Статическая ссылка · {fact['symbol']} · {fact['path']}")
+    result['reasons'] = reasons
+    return exact, exact_tag, len(matched), int(from_selected_project), strength
+
+
+def find_reuse(catalog, project_items, decisions, *, query='', project_id=None, tags=(), limit=12):
+    """Return inspectable lexical matches for shared, project and accepted decision records."""
+    text(query, 'query', 256, empty=True)
+    if project_id is not None:
+        identifier(project_id, 'projectId')
+    if type(limit) is not int or not 1 <= limit <= MAX_RESULTS:
+        raise DesignError('invalid_limit', f'Use a reuse search limit from 1 to {MAX_RESULTS}')
+    tag_values = list(tags) if isinstance(tags, tuple) else tags
+    required_tags = normalize_tags(tag_values)
+    terms = _terms(query)
+    literal = _literal(query)
+    query_tag = _filterable_tag(query) if literal else None
+    with catalog.lock:
+        revision = catalog.revision
+        shared_components = catalog.sections['components']
+    components = (_component(item) for item in chain(shared_components, project_items))
+    accepted = (_decision(item) for item in decisions if item.get('status') == 'accepted')
+    ranked = []
+    for result, primary, supporting in chain(components, accepted):
+        relevance = _matches(result, primary, supporting, literal, query_tag, terms, required_tags, project_id)
+        if relevance is not None:
+            ranked.append((tuple(-part for part in relevance), result.get('projectId', ''),
+                           result['kind'], result['id'], result))
+    ranked.sort(key=lambda hit: hit[:-1])
+    return {'searchMode': 'lexical', 'catalogRevision': revision, 'total': len(ranked),
+            'truncated': len(ranked) > limit, 'items': [hit[-1] for hit in ranked[:limit]],
+            'coverage': {'normalizedTerms': terms, 'requiredTags': required_tags,
+                         'limitations': LIMITATIONS.copy()}}

@@ -11408,6 +11408,86 @@
         "sourceHash": "a7f0ea4e1998e4d5dfb3e0e9bd7533fbb085094b8f822c510373cff23e77ced0",
         "body": "Apply current design_brief and reuse from design_search. Use layout-grid-selection and nested-layout-grids to choose scope. Map shared tracks to nested Auto Layout, keep label/control/hint alignment per form-row-layout and show normal/narrow frames with representative content and larger text. Map behavior to variants, content to component properties, and host semantic roles to Variables/Modes. Check actual color pairs via design_color_scheme. Hand off block ID, rule, width, state, roles and expected interaction. Submit changed_block_review via design_evaluate_interface in the implementation with normal/narrow/text200/narrow-text200, form and width measurements, keyboard and accessibility evidence. Treat missing runtime evidence as unknown."
       }
+    },
+    {
+      "id": "project-design-books",
+      "title": "Проектные дизайн-буки и согласование A/B/C",
+      "summary": "Проект хранит компоненты и стили рядом с кодом. Согласуйте визуальный вариант до сборки интерфейса.",
+      "tags": [
+        "design-book",
+        "project",
+        "компоненты",
+        "проект",
+        "a/b/c",
+        "approval",
+        "icon-only"
+      ],
+      "ruleIds": [
+        "project-design-book-workflow",
+        "action-name-state"
+      ],
+      "sources": [
+        {
+          "title": "AG Design — project book workflow",
+          "url": "https://github.com/PonomarevRA/ag-design/blob/main/packages/rules/project-design-books.md",
+          "kind": "ag-policy",
+          "note": "Project-local authoring and approval policy. Existing AG accessibility checks still apply."
+        }
+      ],
+      "body": "Новый интерфейс начинается с дизайн-бука проекта. В `design/components/<id>` храните декларацию, описание, состояния и привязки к реализации. В `design/styles` храните тему и семантические цвета. Сначала проверьте подходящие базовые компоненты AG Design и укажите `baseComponentIds`. Подключите папку на экране «Дизайн-буки проектов» или опубликуйте её снимок через MCP.\n\nДля нового или визуально переработанного компонента соберите в AG Design три варианта A/B/C с одинаковыми данными, состояниями и темой. Пользователь утверждает вариант или явно включает делегирование для проекта. Делегирование можно отозвать. Сборку итогового интерфейса начинайте после проверки `readyForIntegration: true` в текущей редакции. При изменении материалов компонент снова ждёт выбора. Согласование фиксирует выбор, а проверки поведения и доступности проходят отдельно.\n\nЗафиксируйте представление каждой команды. Знакомая локальная команда подходит для иконки при наличии доступного имени, фокуса и достаточной области нажатия. Действия с неясным смыслом или значимыми последствиями сохраняют видимый текст. Проверьте работу без наведения.",
+      "localizations": {
+        "en": {
+          "title": "Project design books and A/B/C approval",
+          "summary": "Keep project components and styles with source. Approve one visual alternative before assembly.",
+          "body": "Start a new interface with its repository-owned design book. Keep declarations, documentation, states and implementation locations in `design/components/<id>` and semantic colors and themes in `design/styles`. Inspect suitable AG Design components first and record `baseComponentIds`. Connect the folder in Project design books or publish its snapshot over MCP.\n\nFor a new or visually redesigned component, render three comparable alternatives A/B/C in AG Design with identical data, states and theme. The user approves one or explicitly delegates choice for the project and can revoke that permission. Assemble the final interface only after reading `readyForIntegration: true` for the current revision. Changes make the component pending again. Verify actual behavior and accessibility separately.\n\nRecord which actions use icons or text. Familiar scoped actions may use an icon with an accessible name, focus and a sufficient target; ambiguous or consequential actions need a visible label. Verify operation without hover.",
+          "sourceHash": "a9eea3ecb8dab75fdbd531f35723e09cd0a8c7061c09e4c597554aa0891adbac",
+          "lesson": {
+            "group": "system",
+            "takeaway": "Record the choice among three visual alternatives in the active project book revision.",
+            "scenario": "A team revisits export and mask controls in a video editor.",
+            "before": "Local button variations ship before the team agrees on text and icons.",
+            "after": "All three alternatives preserve the same actions. The chosen variant is visible next to the source and AG base.",
+            "practice": [
+              "Connect the design folder",
+              "Compare three alternatives for one component",
+              "Approve one alternative or enable delegation"
+            ],
+            "figure": {
+              "kind": "flow",
+              "labels": [
+                "Project folder",
+                "A/B/C alternatives",
+                "Approved revision"
+              ]
+            }
+          }
+        }
+      },
+      "agentInstructions": {
+        "language": "en",
+        "body": "Start a new interface with its repository-owned design book. Keep declarations, documentation, states and implementation locations in `design/components/<id>` and semantic colors and themes in `design/styles`. Inspect suitable AG Design components first and record `baseComponentIds`. Connect the folder in Project design books or publish its snapshot over MCP.\n\nFor a new or visually redesigned component, render three comparable alternatives A/B/C in AG Design with identical data, states and theme. The user approves one or explicitly delegates choice for the project and can revoke that permission. Assemble the final interface only after reading `readyForIntegration: true` for the current revision. Changes make the component pending again. Verify actual behavior and accessibility separately.\n\nRecord which actions use icons or text. Familiar scoped actions may use an icon with an accessible name, focus and a sufficient target; ambiguous or consequential actions need a visible label. Verify operation without hover.\n\nUse design_project_books to read a revision, design_import_project_book for the metadata snapshot, and design_agent_choose_project_variant only if explicit user delegation is on. Never infer consent from an import, agent response or passing check.",
+        "sourceHash": "a9eea3ecb8dab75fdbd531f35723e09cd0a8c7061c09e4c597554aa0891adbac"
+      },
+      "lesson": {
+        "group": "system",
+        "takeaway": "Зафиксируйте выбор из трёх визуальных альтернатив в текущей редакции проектного дизайн-бука.",
+        "scenario": "Команда переделывает экспорт и маски в панели видеоредактора.",
+        "before": "У текста и иконок нет согласованного решения. В коде появляются локальные варианты кнопок.",
+        "after": "У всех трёх вариантов один набор действий. Выбор виден рядом с источником компонента и его базой AG Design.",
+        "practice": [
+          "Подключите папку design",
+          "Откройте три варианта одного компонента",
+          "Утвердите один вариант или включите делегирование"
+        ],
+        "figure": {
+          "kind": "flow",
+          "labels": [
+            "Папка проекта",
+            "Варианты A/B/C",
+            "Утверждённая редакция"
+          ]
+        }
+      }
     }
   ]
 }

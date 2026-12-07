@@ -18,6 +18,12 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
+def authored_phrase(query, section):
+    """Recognize only a complete multiword chapter tag, including normalized casing and whitespace."""
+    phrase = ' '.join(query.casefold().split())
+    return ' ' in phrase and any(phrase == ' '.join(tag.casefold().split()) for tag in section.get('tags', []))
+
+
 def document(kind, item):
     """
     Project one current component/section item into bounded searchable text and a full-definition fingerprint.

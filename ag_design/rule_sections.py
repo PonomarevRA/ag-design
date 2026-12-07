@@ -5,6 +5,7 @@ from .catalog_text import normalized
 from .book_localization import validate_translations, project_section, searchable_text, locale_key
 from .errors import DesignError
 from .book_lessons import validate_lesson
+from .search_documents import authored_phrase
 from .validation import identifier, object_fields, page, string_list, text
 
 
@@ -51,6 +52,8 @@ def section_page(catalog, *, q='', limit=50, offset=0, locale='ru', audience='us
             haystack = normalized(searchable_text(item))
             if all(token in haystack for token in tokens):
                 selected.append(project_section(item, locale=locale, audience=audience, include_body=False))
+        if len(tokens) > 1:
+            selected.sort(key=lambda item: not authored_phrase(q, item))
         result = page(selected, limit, offset, catalog.revision)
         if q.strip() and catalog.discovery is not None and int(offset) == 0:
             discovery = catalog.discovery.search(q, 'sections', {item['id']: item for item in catalog.sections.get('sections', [])})

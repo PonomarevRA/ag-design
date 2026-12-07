@@ -9,7 +9,7 @@ import sqlite3
 from contextlib import closing
 from threading import Event, RLock, Thread
 
-from .search_documents import extract, digest
+from .search_documents import extract, digest, authored_phrase
 from .search_model import LocalE5, FINGERPRINT
 from . import search_index
 from .purpose_search import interpret
@@ -175,7 +175,7 @@ class Discovery:
             limit: Candidate budget1–8; defaults to4 independently of strict pagination.
 
         Returns:
-            Status plus advisory candidates. Exact identities pin first; RRF60 combines FTS/cosine ranks.
+            Status plus advisory candidates. Exact identities and authored chapter phrases pin first; RRF60 combines FTS/cosine ranks.
             A match is not applicability or qualification; missing/stale/busy/model failure falls back safely.
         """
         text(query, 'query', 256, empty=True)
@@ -224,13 +224,17 @@ class Discovery:
                 item['methods'].append(method)
                 if method == 'e5-cosine':
                     item['cosine'], item['snippet'] = score, snippet
-        exact = set()
+        priority = {}
         for key, item in eligible.items():
             names = [item['id'], item.get('name', item.get('title', '')), item.get('exportName', '')]
-            if query.strip().casefold() in {name.casefold() for name in names if name}:
-                exact.add(key)
-                ranked.setdefault(key, {'score': 0., 'methods': ['exact-identity'], 'snippet': item['summary'], 'cosine': None})
-        keys = sorted(ranked, key=lambda key: (key not in exact, -ranked[key]['score'], key))[:limit]
+            identity_match = query.strip().casefold() in {name.casefold() for name in names if name}
+            phrase_match = kind == 'sections' and authored_phrase(query, item)
+            if identity_match or phrase_match:
+                priority[key] = 0 if identity_match else 1
+                method = 'exact-identity' if identity_match else 'authored-phrase'
+                evidence = ranked.setdefault(key, {'score': 0., 'methods': [], 'snippet': item['summary'], 'cosine': None})
+                evidence['methods'].insert(0, method)
+        keys = sorted(ranked, key=lambda key: (priority.get(key, 2), -ranked[key]['score'], key))[:limit]
         for key in keys:
             item, evidence = eligible[key], ranked[key]
             result['candidates'].append({'id': item['id'], 'kind': kind, 'title': item.get('name', item.get('title')),
