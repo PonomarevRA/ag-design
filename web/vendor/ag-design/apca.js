@@ -1,4 +1,4 @@
-// ../../ag299-unified/work/node_modules/colorparsley/src/colorparsley.js
+// node_modules/colorparsley/src/colorparsley.js
 /** @preserve
 /////    CoLoR PaRsLeY  a simple set of color parsing thingies!
 /////           Beta 0.1.8   Revision date: June 04, 2022
@@ -377,7 +377,7 @@ function parseString(colorString = "#abcdef") {
   }
 }
 
-// ../../ag299-unified/work/node_modules/apca-w3/src/apca-w3.js
+// node_modules/apca-w3/src/apca-w3.js
 /** @preserve
 /////    SAPC APCA - Advanced Perceptual Contrast Algorithm
 /////           Beta 0.1.9 W3 • contrast function only

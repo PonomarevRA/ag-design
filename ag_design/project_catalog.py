@@ -2,11 +2,12 @@
 
 import json
 import re
+import unicodedata
 import uuid
 
 from .catalog_tags import normalize_tags
 from .errors import DesignError
-from .validation import encode, identifier, object_fields, string_list, text
+from .validation import IDENTIFIER, encode, identifier, object_fields, string_list, text
 
 PROJECT_COMPONENTS = '/api/v1/agent/project-components'
 PROJECT_COMPONENT_WRITE = PROJECT_COMPONENTS + '/save'
@@ -134,17 +135,28 @@ class ProjectCatalog:
         return {'projectId': project_id, 'items': items,
                 'nextOffset': offset + limit if len(rows) > limit else None}
 
-    def search_items(self, project_id, *, limit=256):
-        """Read one project's complete bounded metadata for reuse search; report omissions explicitly."""
+    def search_items(self, project_id, *, limit=256, query=''):
+        """
+        Return up to limit records from project_id and flag omitted candidates.
+
+        Resolve a literal query by primary key before applying the browsing cap.
+        Keep that row inside the cap even if it sorts after the visible prefix.
+        Invalid project IDs and limits raise DesignError.
+        """
         identifier(project_id, 'projectId')
         if type(limit) is not int or not 1 <= limit <= 256:
             raise DesignError('invalid_limit', 'Use a project search limit from 1 to 256')
+        literal = unicodedata.normalize('NFKC', query).strip().casefold()
         with self.owner.lock:
-            rows = self.owner.connection.execute(
+            connection = self.owner.connection
+            exact = self._read(connection, project_id, literal) if IDENTIFIER.fullmatch(literal) else None
+            rows = connection.execute(
                 'SELECT component_id, revision, definition FROM project_components '
                 'WHERE project_id=? ORDER BY component_id LIMIT ?',
                 (project_id, limit + 1),
             ).fetchall()
+        if exact and len(rows) > limit and literal > rows[limit - 1]['component_id']:
+            rows[limit - 1] = exact
         items = [
             {'id': row['component_id'], 'projectId': project_id, 'revision': row['revision'],
              **json.loads(row['definition'])}

@@ -1,22 +1,8 @@
 import { resolveI18n } from "./i18n.js";
 import { applyControlGeometry } from "./geometry.js";
+import { createLanguageGlobe, languageName } from "./language-switcher-core.js";
+export { languageName };
 let sequence = 0;
-
-/** Autonyms stay readable even when the surrounding interface is in an unfamiliar language. */
-export function languageName(locale) {
-  const canonical = Intl.getCanonicalLocales(locale)[0];
-  if (!canonical) throw new TypeError("A language tag is required");
-  if (canonical === "en") return "English";
-  if (canonical === "ru") return "Русский";
-  try {
-    return (
-      new Intl.DisplayNames([canonical], { type: "language" }).of(canonical) ||
-      canonical
-    );
-  } catch {
-    return canonical;
-  }
-}
 
 /** Switch an explicit enabled locale in place. The host owns persistence, navigation and content translation.
  * Compact uses a native select; inline exposes all choices; auto exposes a pair and compacts larger sets.
@@ -79,17 +65,7 @@ export function createLanguageSwitcher({
   choices.setAttribute("role", "group");
   choices.setAttribute("aria-labelledby", caption.id);
   // The globe is supplemental. Visible names and an associated label carry the meaning.
-  const globe = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  globe.setAttribute("viewBox", "0 0 24 24");
-  globe.setAttribute("aria-hidden", "true");
-  globe.setAttribute("focusable", "false");
-  const path = document.createElementNS(globe.namespaceURI, "path");
-  path.setAttribute(
-    "d",
-    "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3c4 5 4 13 0 18-4-5-4-13 0-18Z",
-  );
-  globe.append(path);
-  row.append(globe);
+  row.append(createLanguageGlobe(document));
   // Preserve the DOM shape of explicit legacy variants; only auto needs both interchangeable controls.
   if (variant !== "inline") row.append(select);
   if (variant !== "compact") row.append(choices);

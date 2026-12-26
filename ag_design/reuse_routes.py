@@ -12,28 +12,20 @@ from .validation import identifier, query_parameters, text
 REUSE_PATH = '/api/v1/reuse'
 
 
-def project_items(state, project_id):
-    """Merge matching local declarations and the connected book without sending previews."""
+def project_items(state, project_id, query=''):
+    """
+    Return separate book and registry candidates for project_id from application state.
+
+    Preserve the literal query ID even in a truncated registry. The second
+    return value flags incomplete coverage, including for an empty search page.
+    """
     if project_id is None:
         return [], False
-    local = state.project_catalog.search_items(project_id)
+    local = state.project_catalog.search_items(project_id, query=query)
     book = state.project_books.search_items(project_id)
-    by_id = {item['id']: {**item, 'hasProjectBook': True} for item in book['items']}
-    for component in local['items']:
-        book_item = by_id.get(component['id'])
-        if book_item is None:
-            by_id[component['id']] = component
-            continue
-        combined = {**book_item, **component}
-        for field in ('tags', 'baseComponentIds'):
-            combined[field] = list(dict.fromkeys([*book_item.get(field, []), *component.get(field, [])]))
-        for field in ('codeFacts', 'locations'):
-            combined[field] = list(book_item.get(field, []))
-            for fact in component.get(field, []):
-                if fact not in combined[field]:
-                    combined[field].append(fact)
-        by_id[component['id']] = combined
-    return list(by_id.values()), local['truncated'] or book['truncated']
+    candidates = [{**item, 'source': 'book', 'hasProjectBook': True} for item in book['items']]
+    candidates.extend({**item, 'source': 'registry', 'hasProjectBook': False} for item in local['items'])
+    return candidates, local['truncated'] or book['truncated']
 
 
 def install_reuse_routes(app, catalog, library=None):
@@ -59,10 +51,10 @@ def install_reuse_routes(app, catalog, library=None):
             grids = grid_catalog()['items'] if kind == 'grids' else []
             profiles = library.collection('profiles') if kind == 'colors' and library else []
             results, coverage = find_guidance(sections, kind=kind, query=query, tags=tags,
-                                              grids=grids, profiles=profiles)
+                                              grids=grids, profiles=profiles, project_id=project_id)
             return {'items': results[:limit], 'total': len(results), 'truncated': len(results) > limit,
                     'searchMode': 'lexical', 'catalogRevision': revision, 'coverage': coverage}
-        items, truncated = project_items(app.state, project_id)
+        items, truncated = project_items(app.state, project_id, query)
         result = find_reuse(catalog, items, app.state.decision_journal.search_items(),
                             query=query, project_id=project_id, tags=tags, limit=limit)
         return {**result, 'projectItemsTruncated': truncated}

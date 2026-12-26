@@ -338,6 +338,7 @@ var builtinMessages = {
     "window.toolbar": "Window toolbar",
     "window.content": "Window content",
     "window.overview": "Overview",
+    "window.more": "More actions",
     "tree.collapse": "Collapse",
     "tree.expand": "Expand",
     "board.controls": "Board controls",
@@ -818,6 +819,7 @@ var builtinMessages = {
     "window.toolbar": "\u041F\u0430\u043D\u0435\u043B\u044C \u043E\u043A\u043D\u0430",
     "window.content": "\u0421\u043E\u0434\u0435\u0440\u0436\u0438\u043C\u043E\u0435 \u043E\u043A\u043D\u0430",
     "window.overview": "\u041E\u0431\u0437\u043E\u0440",
+    "window.more": "\u0414\u0440\u0443\u0433\u0438\u0435 \u043A\u043E\u043C\u0430\u043D\u0434\u044B",
     "tree.collapse": "\u0421\u0432\u0435\u0440\u043D\u0443\u0442\u044C",
     "tree.expand": "\u0420\u0430\u0437\u0432\u0435\u0440\u043D\u0443\u0442\u044C",
     "board.controls": "\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435 \u0434\u043E\u0441\u043A\u043E\u0439",
@@ -1079,7 +1081,7 @@ function matchLocale(requested, available) {
   const canonical = tag(requested);
   if (available.includes(canonical)) return canonical;
   const language = canonical.split("-")[0];
-  return available.find((item) => item.split("-")[0] === language) ?? null;
+  return available.find((item2) => item2.split("-")[0] === language) ?? null;
 }
 function createI18n(options = {}) {
   let state, disposed = false;
@@ -1146,11 +1148,11 @@ function createI18n(options = {}) {
     }
     return message.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (token, name) => {
       if (!Object.hasOwn(params, name)) return token;
-      const item = params[name];
-      if (typeof item === "number" && Number.isFinite(item))
-        return new Intl.NumberFormat(state.locale).format(item);
-      if (typeof item === "string" || typeof item === "boolean")
-        return String(item);
+      const item2 = params[name];
+      if (typeof item2 === "number" && Number.isFinite(item2))
+        return new Intl.NumberFormat(state.locale).format(item2);
+      if (typeof item2 === "string" || typeof item2 === "boolean")
+        return String(item2);
       throw new TypeError("Message values must be finite scalars");
     });
   }
@@ -1298,6 +1300,7 @@ var paths = Object.freeze({
   "wrap-text": "M3 6h18M3 12h15a3 3 0 0 1 0 6h-4m2-2-2 2 2 2M3 18h4",
   "list-ordered": "M9 6h12M9 12h12M9 18h12M3 4h1v4M3 10h2v2H3v2h2M3 16h2v4H3m2-2H3",
   copy: "M9 5V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-1M5 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z",
+  hamburger: "M4 6h16M4 12h16M4 18h16",
   close: "M6 6l12 12M18 6 6 18",
   minimize: "M5 12h14",
   expand: "M6 18 18 6M8 6h10v10",
@@ -1310,7 +1313,12 @@ var paths = Object.freeze({
   "panel-left": "M9 4v16M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z",
   "panel-right": "M15 4v16M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z",
   refresh: "M20 5v5h-5m5 0a8 8 0 1 0 0 5",
-  plus: "M12 5v14M5 12h14"
+  plus: "M12 5v14M5 12h14",
+  branch: "M6 4v16M6 9h4a7 7 0 0 1 7 7v4m-3-3 3 3 3-3",
+  "insert-node": "M12 3v5m0 8v5M5 8h14v8H5z",
+  check: "m5 12 4 4L19 6",
+  play: "m8 5 12 7-12 7z",
+  trash: "M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"
 });
 var aliases = Object.freeze({
   "\xD7": "close",
@@ -1570,16 +1578,16 @@ function createSelect({
   density = "compact",
   onChange
 } = {}) {
-  const text = (item, maximum) => typeof item === "string" && item.length <= maximum;
+  const text = (item2, maximum) => typeof item2 === "string" && item2.length <= maximum;
   if (!text(label, 180) || !label.trim() || !Array.isArray(options) || options.length > 500 || !text(hint, 2048) || !text(error, 2048) || placeholder !== void 0 && !text(placeholder, 180) || typeof disabled !== "boolean" || typeof required !== "boolean" || onChange !== void 0 && typeof onChange !== "function")
     throw new TypeError("A labelled bounded native select is required");
   const known = /* @__PURE__ */ new Map();
-  for (const item of options) {
-    if (!item || !text(item.value, 80) || !item.value || known.has(item.value) || !text(item.label, 180) || !item.label.trim() || item.disabled !== void 0 && typeof item.disabled !== "boolean" || item.group !== void 0 && (!text(item.group, 180) || !item.group.trim()))
+  for (const item2 of options) {
+    if (!item2 || !text(item2.value, 80) || !item2.value || known.has(item2.value) || !text(item2.label, 180) || !item2.label.trim() || item2.disabled !== void 0 && typeof item2.disabled !== "boolean" || item2.group !== void 0 && (!text(item2.group, 180) || !item2.group.trim()))
       throw new TypeError("Options need distinct values and literal labels");
-    known.set(item.value, { ...item });
+    known.set(item2.value, { ...item2 });
   }
-  let current = value === void 0 ? placeholder !== void 0 ? "" : options.find((item) => !item.disabled)?.value ?? "" : value;
+  let current = value === void 0 ? placeholder !== void 0 ? "" : options.find((item2) => !item2.disabled)?.value ?? "" : value;
   function valid(next) {
     return typeof next === "string" && (next === "" && placeholder !== void 0 || known.has(next) && !known.get(next).disabled);
   }
@@ -1606,19 +1614,19 @@ function createSelect({
     select.append(option);
   }
   let group = null, groupName = null;
-  for (const item of options) {
-    if (item.group !== groupName) {
-      groupName = item.group;
-      group = item.group ? document.createElement("optgroup") : null;
+  for (const item2 of options) {
+    if (item2.group !== groupName) {
+      groupName = item2.group;
+      group = item2.group ? document.createElement("optgroup") : null;
       if (group) {
-        group.label = item.group;
+        group.label = item2.group;
         select.append(group);
       }
     }
     const option = document.createElement("option");
-    option.value = item.value;
-    option.textContent = item.label;
-    option.disabled = !!item.disabled;
+    option.value = item2.value;
+    option.textContent = item2.label;
+    option.disabled = !!item2.disabled;
     (group || select).append(option);
   }
   for (const option of select.options)
@@ -4340,8 +4348,7 @@ var OPEN_TAGS = Object.freeze({
   s_open: "s"
 });
 
-// web/vendor/ag-design/language-switcher.js
-var sequence2 = 0;
+// web/vendor/ag-design/language-switcher-core.js
 function languageName(locale) {
   const canonical = Intl.getCanonicalLocales(locale)[0];
   if (!canonical) throw new TypeError("A language tag is required");
@@ -4353,6 +4360,22 @@ function languageName(locale) {
     return canonical;
   }
 }
+function createLanguageGlobe(document) {
+  const globe = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  globe.setAttribute("viewBox", "0 0 24 24");
+  globe.setAttribute("aria-hidden", "true");
+  globe.setAttribute("focusable", "false");
+  const path = document.createElementNS(globe.namespaceURI, "path");
+  path.setAttribute(
+    "d",
+    "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3c4 5 4 13 0 18-4-5-4-13 0-18Z"
+  );
+  globe.append(path);
+  return globe;
+}
+
+// web/vendor/ag-design/language-switcher.js
+var sequence2 = 0;
 function createLanguageSwitcher({
   document = globalThis.document,
   i18n,
@@ -4391,17 +4414,7 @@ function createLanguageSwitcher({
   choices.className = "ag-language-switcher__choices";
   choices.setAttribute("role", "group");
   choices.setAttribute("aria-labelledby", caption.id);
-  const globe = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  globe.setAttribute("viewBox", "0 0 24 24");
-  globe.setAttribute("aria-hidden", "true");
-  globe.setAttribute("focusable", "false");
-  const path = document.createElementNS(globe.namespaceURI, "path");
-  path.setAttribute(
-    "d",
-    "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3c4 5 4 13 0 18-4-5-4-13 0-18Z"
-  );
-  globe.append(path);
-  row.append(globe);
+  row.append(createLanguageGlobe(document));
   if (variant !== "inline") row.append(select);
   if (variant !== "compact") row.append(choices);
   row.append(single);

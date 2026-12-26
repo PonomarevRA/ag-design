@@ -19,7 +19,7 @@ import shutil
 import sqlite3
 
 from .element_libraries import ElementLibraries, release_order
-from .library import atomic_json, read_json
+from .library import atomic_json, library_owner, read_json
 from .studio_cache import unpack
 
 ARCHIVE = re.compile(
@@ -541,7 +541,8 @@ def apply_retention(
         ValueError: Running owner, stale preview, unsafe recovery path or changed original bytes.
         OSError: Recovery or mutation failure; completed edits are restored from verified recovery copies.
     """
-    with stopped_owner(data_dir):
+    # Match application startup order. Another data directory may still serve this library.
+    with library_owner(safe_path(library_dir)), stopped_owner(data_dir):
         plan, projected = plan_retention(
             source_root, library_dir, data_dir, consumer_roots
         )

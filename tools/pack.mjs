@@ -1,3 +1,4 @@
+import { bindImplementations } from "./component-identity.mjs";
 import { normalizeCommunityArchive } from "./community-archive.mjs";
 import { buildPalette } from "./build-palette.mjs";
 import { buildStyleComponents } from "./build-style-components.mjs";
@@ -158,6 +159,11 @@ export async function pack(
     await buildStyleComponents(root);
     await buildCmsEditor(root);
   }
+  const hasCatalog = await lstat(path.join(root, "catalog/sections.json")).then(
+    () => true, error => {
+      if (error.code === "ENOENT") return false;
+      throw error;
+    });
   const destination = path.join(root, "dist");
   await mkdir(destination, { recursive: true });
   const receipts = [];
@@ -187,6 +193,12 @@ export async function pack(
     if (community) {
       const bytes = await normalizeCommunityArchive(path.join(destination, entry.filename));
       entry.integrity = "sha512-" + createHash("sha512").update(bytes).digest("base64");
+    }
+    if (name === "rules" && hasCatalog) {
+      // The full app owns the catalog. Library-only exports have no Python projection.
+      execFileSync(process.env.PYTHON || (process.platform === "win32" ? "python" : "python3"),
+        ["-B", "tools/rules_book.py", "--archive", path.join(destination, entry.filename)],
+        { cwd: root, stdio: ["ignore", "ignore", "inherit"] });
     }
     await copyFile(
       path.join(destination, entry.filename),
@@ -283,6 +295,9 @@ export async function pack(
     const artifact = receipts.find(
       (item) => item.name === "@ag-design/components",
     );
+    const manifest = path.join(vendor, "manifest.json");
+    const bound = await bindImplementations(root, manifest, catalog.items, artifact.sha256);
+    await writeFile(manifest, bound);
     for (const item of catalog.items) item.artifactHash = artifact.sha256;
     await writeFile(catalogPath, JSON.stringify(catalog, null, 2) + "\n");
   }

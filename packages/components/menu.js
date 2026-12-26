@@ -266,11 +266,16 @@ export function createMenu({
     if (button && element.contains(button))
       activate(records.get(button.dataset.menuItem));
   }
+  /** Let touch clicks open the submenu after release instead of obscuring the tap target. */
   function hovered(event) {
-    if (!opened) return;
+    if (!opened || event.pointerType === "touch") return;
     const button = event.target.closest?.("[data-menu-item]"),
       record = button && records.get(button.dataset.menuItem);
-    if (!record) return;
+    if (!record || record.submenu?.panel.hidden === false) return;
+    // Transfer focus before hiding its branch. Hover alone must not move focus elsewhere.
+    const active = records.get(document.activeElement?.dataset?.menuItem);
+    if (active?.button === document.activeElement && active.menu.depth > record.menu.depth)
+      record.button.focus();
     if (record.data.disabled) {
       closeDeeper(record.menu.depth);
       return;

@@ -13,12 +13,46 @@ export function workspaceRoute(view) {
   return { view, mode: "editor" };
 }
 
+/** Keep the three interactive samples independent of the active document and its review drafts. */
+export function auditSampleGroup(trackedPreview) {
+  return h(
+    "section",
+    { className: "audit-target", "aria-label": "Проверяемые компоненты" },
+    trackedPreview("button", { presentation: "interactive" }),
+    trackedPreview("field", { presentation: "interactive" }),
+    trackedPreview("sidebar", { presentation: "interactive" }),
+  );
+}
+
+/** Keep one scanner per workspace while each manual draft gets a fresh review form. */
+export function createWorkspaceReview({ renderAudit, renderInterfaceReview, isPageCurrent }) {
+  let scanner;
+  return async function showReview(container, isCurrent) {
+    if (!isCurrent() || !isPageCurrent()) return;
+    const review = h("section", { className: "interface-review" });
+    if (!scanner) {
+      const samples = h("div", { className: "workspace-sample-audit" });
+      scanner = h("details", { className: "workspace-sample-scanner" },
+        h("summary", {}, "Сканер тестовых образцов"),
+        h("p", { className: "muted" }, "Проверяет фиксированные образцы компонентов. Результат не относится автоматически к текущей композиции."),
+        samples);
+      renderAudit(samples);
+    }
+    container.replaceChildren(review, scanner);
+    await renderInterfaceReview(review, {
+      isCurrent: () => isCurrent() && isPageCurrent(),
+      reviewContext: container.reviewContext,
+    });
+  };
+}
+
 /** Retain editor/map views; automated assessment and explicitly bound manual evidence belong to the editor. */
 export function createInterfaceWorkspace({
   components,
   profiles,
   palette = "design",
   initialMode = "editor",
+  initialDocumentId = null,
   renderReview,
   onAddScreen,
   sandboxFactory = createSandbox,
@@ -195,6 +229,7 @@ export function createInterfaceWorkspace({
       profiles,
       palette,
       initialMode: "composition",
+      initialDocumentId,
       assessmentHost: automaticHost,
     });
     controllers.push(editor);

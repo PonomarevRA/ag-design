@@ -10,12 +10,14 @@ from functools import wraps
 
 from .catalog_text import normalized
 from .config import resource_root
+from .design_policy import component_guidelines
 from .errors import DesignError
 from .purpose_search import component_index, interpret, match_component, annotate_page, annotate_reuse
 from .validation import encode, finite_number, identifier, object_fields, page, string_list, text
 
 SCHEMA = 'ag-design/catalog-v1'
 SECTIONS = ('components', 'rules', 'usage', 'debt', 'sections', 'styles')
+MAX_COLLECTION_ITEMS = 2000
 
 
 def synchronized(method):
@@ -40,19 +42,27 @@ class Catalog:
     @synchronized
     def reload(self):
         """Publish a fully validated replacement; failed reloads retain the prior coherent catalog."""
-        replacement = object.__new__(Catalog)
-        replacement.directory = self.directory
-        replacement._load()
+        replacement = self.validated_snapshot(self.directory)
         self.__dict__.update(sections=replacement.sections, by_id=replacement.by_id, revision=replacement.revision, search_index=replacement.search_index, core_components=replacement.core_components)
         if self.discovery is not None:
             self.discovery.refresh(self)
 
-    def _load(self):
-        """Reload validated metadata after an explicit library mutation; request files are never executable."""
+    @classmethod
+    def validated_snapshot(cls, directory, *, staged_usage=None):
+        """Validate all references before publishing a reload or an offline usage repair."""
+        replacement = object.__new__(cls)
+        replacement.directory = directory
+        replacement._load(staged_usage=staged_usage)
+        return replacement
+
+    def _load(self, *, staged_usage=None):
+        """Read declarative metadata, substituting only a trusted recovery file when staging a repair."""
         self.sections = {}
         digest = hashlib.sha256()
         for section in SECTIONS:
             path = self.directory / f'{section}.json'
+            if section == 'usage' and staged_usage is not None:
+                path = staged_usage
             if section in ('sections', 'styles') and not path.exists():
                 self.sections[section] = []
                 continue
@@ -62,7 +72,7 @@ class Catalog:
             try:
                 value = json.loads(raw)
                 object_fields(value, {'schemaVersion', 'items'}, {'schemaVersion', 'items'})
-                if value['schemaVersion'] != SCHEMA or not isinstance(value['items'], list) or len(value['items']) > 2000:
+                if value['schemaVersion'] != SCHEMA or not isinstance(value['items'], list) or len(value['items']) > MAX_COLLECTION_ITEMS:
                     raise ValueError('Invalid catalog envelope')
                 items = self._validate_section(section, value['items'])
             except (ValueError, UnicodeError, DesignError) as error:
@@ -215,13 +225,17 @@ class Catalog:
 
     @synchronized
     def list(self, section, *, limit=50, offset=0, **filters):
-        """Filter source facts exactly; keep strict lexical items separate from optional current discovery candidates."""
+        """Filter facts and lexical hits. Component rule pages also explain one-way book links."""
         items = []
         query = normalized(filters.pop('q', '')).strip()
         tokens = query.split()
         interpretation = interpret(query) if section == 'components' and query else None
         match_details, related, filtered = {}, [], []
-        for item in self.sections[section]:
+        source = self.sections[section]
+        if section == 'rules' and filters.get('componentId'):
+            component = self.get(filters.pop('componentId'))
+            source = component_guidelines(source, component)
+        for item in source:
             matches = True
             for name, expected in filters.items():
                 if expected is None or expected == '':
@@ -230,9 +244,6 @@ class Catalog:
                     actual = item.get('tags', [])
                 elif name == 'platform':
                     actual = item.get('platforms', [])
-                elif name == 'componentId' and section == 'rules':
-                    # Empty componentIds means a global guideline, applicable to every known component.
-                    actual = item['componentIds'] or [expected]
                 elif name == 'libraryId':
                     actual = item.get(name, 'ag-core')
                 else:

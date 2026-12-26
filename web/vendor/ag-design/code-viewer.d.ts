@@ -33,6 +33,8 @@ export interface CodeViewerController {
     code: string,
     options?: { addToHistory?: boolean; emitChange?: boolean },
   ): void;
+  /** Select and reveal an inclusive 1-based line range after whenIdle. */
+  revealLines(fromLine: number, toLine?: number): boolean;
   setLanguage(language: string): void;
   setOptions(options: CodeViewerAppearance): void;
   focus(): void;

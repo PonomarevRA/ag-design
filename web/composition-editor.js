@@ -117,6 +117,7 @@ export function createCompositionEditor({
   profiles,
   palette = "design",
   legacyDocument,
+  initialDocumentId = null,
   assessmentHost,
   client,
   storage,
@@ -1690,6 +1691,15 @@ export function createCompositionEditor({
     if (!disposed) pollTimer = setTimeout(poll, 2000);
   }
   const initialization = execute(async () => {
+    if (initialDocumentId !== null) {
+      try {
+        accept(await client.inspect({documentId: initialDocumentId}));
+        if (state) notify("Документ готов. Выберите объект и запустите измерения.");
+      } catch {
+        notify("Документ по ссылке недоступен. Проверьте ссылку или откройте другой документ.");
+      }
+      return;
+    }
     let saved = null;
     try {
       saved = storage?.getItem("ag-design:composition:document:v2");

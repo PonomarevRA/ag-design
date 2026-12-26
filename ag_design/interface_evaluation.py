@@ -86,7 +86,7 @@ def _observations(value):
     return result
 
 
-def _evaluate_summary(value):
+def _evaluate_summary(value, *, advisory_only=()):
     """Compute conservative AG score and coverage; missing evidence and critical failures cannot average away."""
     observations = _observations(value)
     passed = failed = unknown = excluded = 0
@@ -111,7 +111,8 @@ def _evaluate_summary(value):
             catastrophic = catastrophic or row['severity'] == 4
         elif status == 'unknown':
             unknown += weight
-        if critical and status == 'fail':
+        # A recommendation can lower the weight of a verified parent without proving a critical defect.
+        if critical and status == 'fail' and key not in advisory_only:
             critical_failures.append(key)
         elif critical and status in ('unknown', 'not-applicable'):
             critical_unknowns.append(key)
@@ -146,6 +147,7 @@ def rubric():
             'legacyPolicyVersion': LEGACY_POLICY_VERSION,
             'requirementsPolicyVersion': policy['policyVersion'], 'requirementsHash': policy['policyHash'],
             'requirements': policy['rules'], 'metrics': policy['metrics'],
+            'requirementsEvaluation': policy['evaluation'],
             'hostIntegrationReview': host_review_contract(),
             'detailedEvidence': 'requirementObservations lower parent scores; mandatory failures block qualification'}
 
@@ -165,14 +167,13 @@ def evaluate_interface(value):
         if review_fields.intersection(value):
             raise DesignError('invalid_evaluation', 'Legacy policy does not consume detailed review evidence', 422)
         return _evaluate_summary(base)
-    from .layout_width_review import evaluate_width_review, width_requirements
+    from .layout_width_review import evaluate_width_review
     supplied = value.get('requirementObservations', [])
-    evaluate_requirements(supplied)  # Reject duplicate/invalid caller rules before replacing owned width statuses.
     coverage = evaluate_changed_blocks(value['changedBlockReview']) if 'changedBlockReview' in value else None
     changed = value.get('changedBlockReview', {})
     required_blocks = {row.get('blockId') for row in changed.get('inventory', []) if isinstance(row, dict)}
     widths = evaluate_width_review(value.get('layoutWidthReview'), revision=changed.get('revision'), required_blocks=required_blocks)
-    details = evaluate_requirements(width_requirements(supplied, widths))
+    details = evaluate_requirements(supplied, width_review=widths)
     result = _score_detailed(base, details, coverage=coverage)
     result['layoutWidthReview'] = widths
     if 'hostIntegrationReview' in value:
@@ -189,8 +190,11 @@ def _score_detailed(base, details, *, coverage=None):
     """Score validated parent evidence using a server-computed requirement result."""
     from .requirement_evaluation import merge_parent_observations
 
-    observations = merge_parent_observations(base['observations'], details)
-    result = _evaluate_summary({**base, 'observations': observations})
+    observations, advisory_only = merge_parent_observations(base['observations'], details)
+    result = _evaluate_summary({**base, 'observations': observations}, advisory_only=advisory_only)
+    result['advisoryOnlyChecks'] = sorted(advisory_only)
+    if details['advisoryFailures'] and result['decision'] == 'ready':
+        result['decision'] = 'revise'
     result.update(policyVersion=POLICY_VERSION, requirements=details)
     if details['gate'] == 'fail':
         result['decision'] = 'blocked'

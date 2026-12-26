@@ -21,10 +21,13 @@ export interface EventBus {
     reason?: "capacity" | "disposed";
     coalesced?: boolean;
   };
+  /** Observe currently active subscriptions without inspecting queued events. */
+  hasSubscribers(topic: string): boolean;
+  /** By default includes pending events. "now" observes only new publications and replacements. */
   subscribe<T>(
     topic: string,
     handler: (event: EventEnvelope<T>) => void,
-    options?: { signal?: AbortSignal },
+    options?: { signal?: AbortSignal; from?: "pending" | "now" },
   ): () => void;
   /** Cooperatively drain one bounded slice; running JS callbacks cannot be preempted. */
   flush(): number;

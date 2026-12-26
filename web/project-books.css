@@ -136,3 +136,39 @@
 .project-book-variant--live .project-book-actions {
   align-items: start;
 }
+
+
+.project-book-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 16px;
+}
+
+.project-books :is(.project-book-panel, .project-book-overview, .project-book-component) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.project-book-overview ul {
+  padding: 0;
+  margin-block: 0 1rem;
+  list-style: none;
+}
+
+.project-book-overview li {
+  display: grid;
+  gap: .25rem;
+  padding-block: .75rem;
+  border-block-start: 1px solid var(--ag-border, currentColor);
+}
+
+.project-books a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  padding-block: .25rem;
+}
+
+.project-book-source ul {
+  padding-inline-start: 1.25rem;
+}

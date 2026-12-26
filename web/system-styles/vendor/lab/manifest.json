@@ -1,11 +1,11 @@
 {
   "package": "@ag-design/components",
-  "version": "0.43.1-community.2",
+  "version": "0.44.0-community.2",
   "files": {
-    "components.js": "e977cd19a312fa322c66af05c7ce00549534e1425f6001a1f1670e69135d59ad",
-    "components.css": "043b315e4dcb90f536bcc2e5b7240466d0aaf9f8460fc397e88a38bfdfc7782a",
+    "components.js": "f32770e3729f45f3600addda558ac6deb5becd1f139799c996dd44df07180eea",
+    "components.css": "ed95c603d8cec52adc4f9b2e7ca72877a8fc3649b476a96e270a81a70c2c0f44",
     "audit.js": "01c0d2db43113531c33056c456a36f14310d05d616b09aaebd4bb3e1e243ff21",
-    "locale.js": "e2ad9025a33387db703520758fd084b3d736dc1b5ff324eb423c409c2ebb805d",
+    "locale.js": "f66b404a298949dc5d869f8519611ee2d568cf7ee23cecc7d71a69d19bc594b2",
     "choices.js": "ad90a882dcd606ef046df30be410d3a0e331f48a47ed4f7e76988ea6b502d865",
     "bento.js": "e7ea920bb85f0e730a1ba23158d5dad3fb486ff68a68fdea4ca58608ea75c592"
   }

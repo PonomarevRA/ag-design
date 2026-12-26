@@ -3,6 +3,7 @@ const paths = Object.freeze({
   "wrap-text": "M3 6h18M3 12h15a3 3 0 0 1 0 6h-4m2-2-2 2 2 2M3 18h4",
   "list-ordered": "M9 6h12M9 12h12M9 18h12M3 4h1v4M3 10h2v2H3v2h2M3 16h2v4H3m2-2H3",
   copy: "M9 5V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-1M5 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z",
+  hamburger: "M4 6h16M4 12h16M4 18h16",
   close: "M6 6l12 12M18 6 6 18",
   minimize: "M5 12h14",
   expand: "M6 18 18 6M8 6h10v10",
@@ -16,7 +17,11 @@ const paths = Object.freeze({
   "panel-right": "M15 4v16M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z",
   refresh: "M20 5v5h-5m5 0a8 8 0 1 0 0 5",
   plus: "M12 5v14M5 12h14",
+  branch: "M6 4v16M6 9h4a7 7 0 0 1 7 7v4m-3-3 3 3 3-3",
+  "insert-node": "M12 3v5m0 8v5M5 8h14v8H5z",
+  check: "m5 12 4 4L19 6",
   play: "m8 5 12 7-12 7z",
+  trash: "M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7",
 });
 const aliases = Object.freeze({
   "×": "close", "−": "minimize", "↗": "expand", "↙": "restore",

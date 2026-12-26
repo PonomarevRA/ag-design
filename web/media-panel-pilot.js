@@ -1,31 +1,43 @@
+import { createCodeDisclosure } from "./code-disclosure.js";
 import { h } from "./dom.js";
 import {
-  bindTooltip,
-  createButton,
   createSegmentedChoice,
   createStatus,
   createWindowToolbar,
 } from "./vendor/ag-design/index.js";
 
-const commands = [
-  { id: "retry", label: "Повторить этап" },
-  { id: "play", label: "Воспроизвести", icon: "play" },
-  { id: "refresh", label: "Обновить", icon: "refresh" },
-  { id: "expand", label: "Развернуть", icon: "expand" },
-  { id: "copy", label: "Скопировать", icon: "copy" },
-  { id: "report", label: "Открыть отчёт", icon: "analysis-report" },
-  { id: "download", label: "Скачать", icon: "arrow-down" },
-];
+const mediaPanel = {
+  title: "Анализ видео", identity: "AG Media",
+  item: "Интервью.mp4", task: "Распознавание речи", completed: "Этап завершён",
+  commands: [
+    { id: "retry", label: "Повторить этап" },
+    { id: "play", label: "Воспроизвести", icon: "play" },
+    { id: "refresh", label: "Обновить", icon: "refresh" },
+    { id: "expand", label: "Развернуть", icon: "expand" },
+    { id: "copy", label: "Скопировать", icon: "copy" },
+    { id: "report", label: "Открыть отчёт", icon: "analysis-report" },
+    { id: "download", label: "Скачать", icon: "arrow-down" },
+  ],
+};
+const queuePanel = {
+  title: "Очередь задач", identity: "Тестовый проект",
+  item: "Задача 17", task: "Обработка отчёта", completed: "Обработка завершена",
+  commands: [
+    { id: "retry", label: "Повторить задачу" },
+    { id: "refresh", label: "Обновить очередь", icon: "refresh" },
+    { id: "report", label: "Открыть результат", icon: "analysis-report" },
+    { id: "copy", label: "Скопировать номер", icon: "copy" },
+  ],
+};
 const states = [
   { value: "normal", label: "Обычное" },
   { value: "blocked", label: "Недоступно" },
   { value: "compact", label: "Узкая панель" },
 ];
-let panelSequence = 0;
 
-/** Keep the actions and data fixed while varying presentation and the chosen demo state. */
-function toolbarOptions(variantId, state) {
-  const actions = commands.map((command) => {
+/** Derive layout and availability from a fixed local preset, variant ID and preview state. */
+function toolbarOptions(preset, variantId, state) {
+  const actions = preset.commands.map((command) => {
     const action = { id: command.id, label: command.label };
     if (variantId !== "a" && command.icon) {
       action.icon = command.icon;
@@ -38,8 +50,8 @@ function toolbarOptions(variantId, state) {
   let visibleActionCount = actions.length;
   if (state === "compact" || variantId === "c") visibleActionCount = 1;
   return {
-    title: "Анализ видео",
-    identity: "AG Media",
+    title: preset.title,
+    identity: preset.identity,
     visibleActionCount,
     overflowLabel: "Ещё действия",
     actions,
@@ -78,120 +90,27 @@ function codeExample({ actions, ...settings }) {
   return lines.join("\n");
 }
 
-/** Reveal a read-only code example beside the icon and restore focus when it closes. */
-function createCodeDisclosure(variantId) {
-  const panelId = `media-panel-code-${++panelSequence}`;
-  const label = `Пример кода · вариант ${variantId.toUpperCase()}`;
-  const code = h("code");
-  const pre = h(
-    "pre",
-    { tabindex: 0, "aria-label": "Код подключения панели" },
-    code,
-  );
-  const message = h("p", {
-    className: "media-panel-pilot__copy-status",
-    role: "status",
-    hidden: true,
-  });
-  const opener = createButton({
-    label,
-    icon: "</>",
-    iconOnly: true,
-    variant: "quiet",
-    onClick: toggle,
-  });
-  opener.classList.add("media-panel-pilot__code-button");
-  opener.setAttribute("aria-controls", panelId);
-  opener.setAttribute("aria-expanded", "false");
-  opener.removeAttribute("title");
-  const close = createButton({
-    label: "Закрыть",
-    variant: "quiet",
-    onClick: () => setOpen(false),
-  });
-  const copy = createButton({
-    label: "Скопировать код",
-    icon: "copy",
-    onClick: copyExample,
-  });
-  const panel = h(
-    "section",
-    {
-      id: panelId,
-      className: "media-panel-pilot__code",
-      hidden: true,
-      "aria-label": label,
-    },
-    h("div", { className: "media-panel-pilot__code-actions" }, copy, close),
-    pre,
-    message,
-  );
-  const trigger = h(
-    "div",
-    { className: "media-panel-pilot__code-trigger" },
-    opener,
-  );
-  const tooltip = bindTooltip({
-    trigger: opener,
-    container: trigger,
-    text: "Показать код подключения",
-  });
-
-  /** An open disclosure moves focus to its first action and returns it to the opener on close. */
-  function setOpen(open) {
-    opener.setAttribute("aria-expanded", String(open));
-    panel.hidden = !open;
-    message.hidden = true;
-    if (open) copy.focus();
-    else opener.focus();
-  }
-
-  /** Toggle the local disclosure with the same native button for pointer and keyboard. */
-  function toggle() {
-    setOpen(panel.hidden);
-  }
-
-  /** Keep the snippet visibly selectable if the current host denies clipboard access. */
-  async function copyExample() {
-    const snippet = code.textContent;
-    let copied = false;
-    try {
-      await navigator.clipboard.writeText(snippet);
-      copied = true;
-    } catch {
-      /* Fall back to the visible, selectable example. */
-    }
-    if (panel.hidden || !panel.isConnected || snippet !== code.textContent)
-      return;
-    if (!copied) pre.focus();
-    message.textContent = copied
-      ? "Код скопирован."
-      : "Выделите код и скопируйте вручную.";
-    message.hidden = false;
-  }
-
-  panel.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    event.preventDefault();
-    event.stopPropagation();
-    setOpen(false);
-  });
-  return {
-    panel,
-    trigger,
-    dispose: () => tooltip.dispose(),
-    /** Follow preview changes even if the code stays open while the reviewer switches state. */
-    update(options) {
-      code.textContent = codeExample(options);
-      message.hidden = true;
-    },
-  };
-}
-
 /** Mount a self-contained AG Media fixture; demo commands never reach the media service. */
 export function renderMediaPanelPreview(variantId, { signal } = {}) {
+  return renderToolbarPreview(mediaPanel, variantId, signal);
+}
+
+/** Render the synthetic queue using only installed commands and the owner's lifetime. */
+export function renderQueuePreview(variantId, { signal } = {}) {
+  return renderToolbarPreview(queuePanel, variantId, signal);
+}
+
+/**
+ * Mount one isolated interactive preview with a synchronized code disclosure.
+ * @param {object} preset Local toolbar metadata. Imported books never supply commands.
+ * @param {string} variantId One of a, b or c.
+ * @param {AbortSignal} [signal] Disposes menus, tooltips and listeners on abort.
+ * @returns {HTMLElement} A detached preview ready to mount.
+ * @throws {RangeError} If the variant ID is unknown.
+ */
+function renderToolbarPreview(preset, variantId, signal) {
   if (!["a", "b", "c"].includes(variantId))
-    throw new RangeError("Unknown AG Media preview variant");
+    throw new RangeError("Unknown toolbar preview variant");
   const root = h("section", {
     className: "media-panel-pilot",
     "data-variant": variantId,
@@ -199,20 +118,20 @@ export function renderMediaPanelPreview(variantId, { signal } = {}) {
     "aria-label": `Живое превью · вариант ${variantId.toUpperCase()}`,
   });
   const stage = h("div", { className: "media-panel-pilot__stage" });
-  const status = createStatus({ label: "Этап завершён", tone: "success" });
+  const status = createStatus({ label: preset.completed, tone: "success" });
   const feedback = h("p", {
     className: "media-panel-pilot__feedback",
     role: "status",
     hidden: true,
   });
-  const disclosure = createCodeDisclosure(variantId);
+  const disclosure = createCodeDisclosure(`Пример кода · вариант ${variantId.toUpperCase()}`);
   const choice = createSegmentedChoice({
     label: "Состояние превью",
     options: states,
     value: "normal",
     onChange: updatePreview,
   });
-  const initialOptions = toolbarOptions(variantId, "normal");
+  const initialOptions = toolbarOptions(preset, variantId, "normal");
   const toolbar = createWindowToolbar(liveOptions(initialOptions));
   const context = h(
     "div",
@@ -220,8 +139,8 @@ export function renderMediaPanelPreview(variantId, { signal } = {}) {
     h(
       "div",
       { className: "media-panel-pilot__media" },
-      h("strong", {}, "Интервью.mp4"),
-      h("span", {}, "Распознавание речи"),
+      h("strong", {}, preset.item),
+      h("span", {}, preset.task),
     ),
     status,
   );
@@ -237,7 +156,7 @@ export function renderMediaPanelPreview(variantId, { signal } = {}) {
     feedback,
     disclosure.panel,
   );
-  disclosure.update(initialOptions);
+  disclosure.update(codeExample(initialOptions));
   if (signal?.aborted) dispose();
   else signal?.addEventListener("abort", dispose, { once: true });
   return root;
@@ -264,15 +183,15 @@ export function renderMediaPanelPreview(variantId, { signal } = {}) {
 
   /** Apply the same sample data to toolbar and snippet, including the narrow command count. */
   function updatePreview(state) {
-    const options = toolbarOptions(variantId, state);
+    const options = toolbarOptions(preset, variantId, state);
     root.dataset.state = state;
     status.textContent =
-      state === "blocked" ? "Повтор недоступен" : "Этап завершён";
+      state === "blocked" ? "Повтор недоступен" : preset.completed;
     status.dataset.tone = state === "blocked" ? "accent" : "success";
     feedback.textContent =
       state === "blocked" ? "Дождитесь завершения текущей обработки." : "";
     feedback.hidden = !feedback.textContent;
     toolbar.setContext(liveOptions(options));
-    disclosure.update(options);
+    disclosure.update(codeExample(options));
   }
 }

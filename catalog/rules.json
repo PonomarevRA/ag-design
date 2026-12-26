@@ -2445,7 +2445,7 @@
     {
       "id": "enterprise-selection",
       "title": "Select или combobox",
-      "summary": "Короткий закрытый список — native select; поиск по длинному списку — combobox. Фильтрация списка сама по себе не разрешает произвольный ответ. AG dropdown-select сейчас single-choice и не принимает freeform: multi-select и свободный ввод требуют отдельного проверенного контракта.",
+      "summary": "Короткий одиночный выбор без поиска — AG select/createSelect. Локальный поиск или динамические варианты через setOptions — dropdown-select/createDropdownSelect. Для команд используйте menu/createMenu. Перед разметкой откройте точный AG ID, проверьте закреплённый экспорт и текущий допуск. Мультивыбор и свободный ввод требуют отдельного проверенного контракта.",
       "severity": "manual",
       "check": "manual",
       "sourceUrl": "https://fluent2.microsoft.design/components/web/react/core/combobox/usage",
@@ -3748,6 +3748,52 @@
         "composition",
         "section:atomic-design-composition",
         "stage:plan",
+        "stage:review"
+      ]
+    },
+    {
+      "id": "engineering-compact-density",
+      "title": "Компактная плотность инженерных блоков",
+      "summary": "Для инженерных экранов с мышью и клавиатурой начните с compact (32 CSS px у поддерживающих контролов). Уменьшайте внутри группы служебные отступы и повторяющиеся шапки. Сохраняйте иерархию, доступные цели и перенос при узкой ширине/200% текста. Для touch начните с 44 CSS px.",
+      "severity": "manual",
+      "check": "manual",
+      "sourceUrl": "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
+      "componentIds": [
+        "data-table",
+        "select",
+        "dropdown-select",
+        "run-view",
+        "event-inspector",
+        "workflow-editor"
+      ],
+      "tags": [
+        "engineering",
+        "density",
+        "section:engineering-interface-density",
+        "stage:layout",
+        "stage:review"
+      ]
+    },
+    {
+      "id": "engineering-icon-first-actions",
+      "title": "Иконные команды в инженерных блоках",
+      "summary": "Для знакомых вторичных команд с ясным объектом по умолчанию используйте иконную кнопку AG с полным hit target, локализованным именем, фокусом и состоянием. Для веб-подсказки используйте настраиваемые 250 мс при наведении и показ при фокусе. Неоднозначные, значимые и опасные действия сохраняют видимый текст.",
+      "severity": "manual",
+      "check": "manual",
+      "sourceUrl": "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html",
+      "componentIds": [
+        "button",
+        "window-toolbar",
+        "step-player",
+        "event-inspector",
+        "workflow-editor"
+      ],
+      "tags": [
+        "engineering",
+        "icon-only",
+        "tooltip",
+        "section:engineering-interface-density",
+        "stage:component",
         "stage:review"
       ]
     },

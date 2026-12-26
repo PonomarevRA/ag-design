@@ -4,6 +4,34 @@ import { evidenceRow, observation } from "./review-fields.js";
 
 let reviewSequence = 0;
 
+/** Keep numeric observations distinct from qualitative evidence and accepted exclusions. */
+function evidenceSummary(report) {
+  const details = report.requirements;
+  const summary = details?.evidenceSummary;
+  if (!summary) return null;
+  return h(
+    "div",
+    {},
+    h(
+      "p",
+      {},
+      `Получено ответов ${summary.received} из ${summary.total}. Проверено ${summary.checked} (${details.coverage}%), из них измерено численно ${summary.measured}. Исключено ${summary.excluded}. Не проверено ${summary.unknown}.`,
+    ),
+    h(
+      "p",
+      { className: "muted" },
+      "Оценка основана на переданных свидетельствах. Независимая проверка не проводилась.",
+    ),
+    report.layoutWidthReview?.missingReview
+      ? h(
+          "p",
+          {},
+          "Для проверки ширины передайте замеры четырёх сценариев через API или в отчёте проверки.",
+        )
+      : null,
+  );
+}
+
 /** Review both the fixed summary rubric and detailed requirements using the server's current policy. */
 export async function renderInterfaceReview(
   container,
@@ -45,7 +73,7 @@ export async function renderInterfaceReview(
     h(
       "p",
       { className: "muted" },
-      "Детальные правила влияют на оценку и допуск. Неизвестные проверки не дают баллов; обязательный провал блокирует готовность. Это оценка AG, не сертификация WCAG или Apple.",
+      "Детальные правила влияют на оценку и допуск. Непроверенные условия не дают баллов. Нарушение обязательного правила блокирует допуск, отклонение от рекомендации требует доработки.",
     ),
     h(
       "label",
@@ -117,7 +145,7 @@ export async function renderInterfaceReview(
       h("summary", {}, `Детальные правила: ${children.length}`),
     );
     for (const rule of children) {
-      const detail = evidenceRow(rule.title, rule.metric);
+      const detail = evidenceRow(rule.title, rule.metric, rule.exclusion);
       detail.element.append(
         h("p", { className: "muted" }, rule.method),
         h(
@@ -136,7 +164,11 @@ export async function renderInterfaceReview(
     { type: "submit", className: "ag-button ag-button--primary" },
     "Рассчитать оценку",
   );
-  const result = h("div", { className: "review-result", role: "status" });
+  const result = h("div", {
+    className: "review-result",
+    role: "status",
+    "data-ag-width": "fill",
+  });
   form.append(h("footer", { className: "review-submit" }, submit), result);
   let inputRevision = 0,
     resultRevision = null,
@@ -220,6 +252,20 @@ export async function renderInterfaceReview(
         );
         return;
       }
+      if (
+        rubric.requirementsHash &&
+        rubric.requirementsHash !== report.requirements?.policyHash
+      ) {
+        result.dataset.stale = "true";
+        result.replaceChildren(
+          h(
+            "p",
+            { role: "alert" },
+            "Политика проверки изменилась. Откройте оценку заново и перепроверьте свидетельства.",
+          ),
+        );
+        return;
+      }
       resultRevision = submittedRevision;
       const decisions = {
         blocked: "Блокирующие проблемы",
@@ -235,8 +281,9 @@ export async function renderInterfaceReview(
         h(
           "p",
           {},
-          `Оценка: ${report.score ?? "—"} / 100 · Покрытие: ${report.coverage}% · Обязательные правила: ${report.requirements?.gate ?? "—"}`,
+          `Оценка ${report.score ?? "—"} / 100 · Покрытие общих критериев по весу ${report.coverage}% · Обязательные правила ${report.requirements?.gate ?? "—"}`,
         ),
+        evidenceSummary(report),
         findings,
         h(
           "details",

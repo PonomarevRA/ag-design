@@ -21,3 +21,18 @@ Use `auditInterface` per rendered block for supported automated checks and inven
 
 
 Before completing any UI change, read component-width-audit. Run auditInterface(root).layoutWidths for every changed root AND meaningful inner column. Submit layout_width_review for normal/narrow(actual<=320CSSpx)/text200/narrow-text200. Preserve current revision, IDs and purpose/minimum; inspect unchecked and require layoutWidthReview.gate=pass plus completionGate=pass. Report unmeasured/inferred/unsupported targets honestly; do not replace actual font growth with a textScale label. design_report_checks uses designReview.layoutWidthReview.
+
+## Проверка внедрения в существующий экран
+
+До подключения компонента выберите соседние поля, заголовки, точки перекрытия и элементы, которым должен вернуться фокус. Снимите исходный интерфейс и повторите измерения после подключения в том же браузере, с той же шириной и высотой области просмотра, темой, увеличением текста, прокруткой и состоянием данных. Дождитесь шрифтов и завершения раскладки. Сравнивайте геометрию и слои в одинаковых состояниях. Для нового диалога отдельно проверьте открытие и закрытие с клавиатуры.
+
+Передайте `host_integration_review` в `design_evaluate_interface` или `hostIntegrationReview` в HTTP-запросе. Укажите разные `baselineRevision` и `revision`. Для совместной оценки передайте тот же идентификатор кандидата в `changed_block_review` и `layout_width_review`. Для Git-ревизий используйте общий префикс `git-` перед SHA во всех трёх отчётах. Каждая запись `inventory` содержит `scenarioId`, `elementId` и `checkId`. Объявите четыре вида проверок для каждого сценария. Снимки `before` и `after` содержат `revision`, `viewports` в форме `{scenarioId: {width, height}}` в CSS-пикселях и `observations` с теми же тремя идентификаторами и полем `value`. Используйте стабильные обезличенные идентификаторы и оставляйте `value: null`, когда замер невозможен.
+
+| `checkId` | Что измерить и передать в `value` |
+| --- | --- |
+| `geometry` | `{x, y, width, height}` из `getBoundingClientRect()`. Допуск по каждой координате и размеру составляет 1 CSS px. Исчезновение видимого поля считается ошибкой. |
+| `typography` | `{fontFamily, fontSize, fontWeight, lineHeight, letterSpacing}` из `getComputedStyle()` для одного элемента. |
+| `layers` | `{x, y, stack}` с порядком элементов сверху вниз из `elementsFromPoint(x, y)` в одной точке. Сопоставьте элементы с синтетическими идентификаторами значимых слоёв и сохраните порядок. Для проверки нового диалога отдельно подтвердите, что он оказывается над фоном и сохраняет доступ к своим действиям. |
+| `focus` | В `before` передайте `{activeElementId}` после фокусировки исходного элемента. В `after` откройте слой с клавиатуры, замерьте `enteredLayer` по фактическому фокусу внутри слоя, закройте по Escape и замерьте `returnedElementId`. |
+
+Просмотрите `hostIntegrationReview.cases` и `hostIntegrationReview.unchecked`. Обнаруженное изменение блокирует завершение текущей оценки. Пропущенные замеры или несопоставимые ревизии и размеры окна оставляют итог неизвестным. Сохраняйте свидетельства в отчёте задачи и отдельно проверяйте контраст, работу с ассистивными технологиями и визуальное перекрытие, которое может отсутствовать в hit-test.

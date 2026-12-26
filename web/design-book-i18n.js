@@ -1,6 +1,7 @@
 /** Owned book chrome only. Authored source/translated chapters are selected by the server, never DOM-translated. */
 const messages = {
   ru: {
+    backToRecommendations: "К результатам подбора",
     searchPlaceholder: "Задача, формы, App Intents, WebMCP…",
     searchName: "Найти раздел дизайн-бука",
     navigation: "Разделы дизайн-бука",
@@ -55,6 +56,7 @@ const messages = {
     error: "Не удалось загрузить раздел. Повторите выбор раздела.",
   },
   en: {
+    backToRecommendations: "Back to recommendations",
     searchPlaceholder: "Tasks, forms, App Intents, WebMCP…",
     searchName: "Find a design-book chapter",
     navigation: "Design-book chapters",

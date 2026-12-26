@@ -138,10 +138,8 @@
 }
 
 .media-panel-pilot__code-button .ag-button__icon {
-  font:
-    600 1rem/1 ui-monospace,
-    monospace;
-  inline-size: auto;
+  inline-size: 18px;
+  block-size: 18px;
 }
 
 .media-panel-pilot__code {

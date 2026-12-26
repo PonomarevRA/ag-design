@@ -6,14 +6,15 @@ from itertools import chain
 
 from .catalog_tags import normalize_tag, normalize_tags
 from .errors import DesignError
-from .purpose_search import STOP, words
-from .validation import identifier, text
+from .purpose_search import STOP, interpret, words
+from .validation import IDENTIFIER, identifier, text
 
 MAX_RESULTS = 30
 MATCH_GROUPS = {
     'toolbar': 'toolbar titlebar тулбар тулбара шапка шапку шапкой',
     'panel': 'panel panels панель панели панелью панелей',
-    'icon': 'icon icons иконка иконки иконку иконками иконок',
+    'icon': 'icon icons иконка иконки иконку иконкой иконками иконок',
+    'analysis': 'analysis анализ анализа анализу анализом анализе',
     'menu': 'menu menus меню',
     'focus': 'focus фокус фокуса фокусом фокусе',
     'filter': 'filter filters filtered filterable фильтр фильтра фильтрами фильтры фильтров отфильтрованный фильтруемый',
@@ -27,7 +28,9 @@ PHRASES = (
     (r'\b(?:панел(?:ь|и|ью) действий|action bar)\b', 'toolbar'),
     (r'\b(?:пуст(?:ое|ого|ым|ом) состояни(?:е|я|ем|и)|нет данных|без результатов|empty[- ]state|no matches)\b',
      'empty'),
-    (r'\bicon[- ]buttons?\b', 'icon'),
+    # Inside a toolbar request the icons describe child actions. Standalone
+    # "icon button" keeps the button type so it ranks above icon artwork.
+    (r'\btoolbar(?: with)? icon[- ]buttons?\b', 'toolbar icon'),
 )
 LIMITATIONS = [
     'Совпадения основаны на метаданных каталога и сохранённых решениях.',
@@ -40,10 +43,20 @@ def _literal(value):
     return unicodedata.normalize('NFKC', value).strip().casefold()
 
 
-def _terms(value):
-    """Extend the catalog tokenizer with reviewed RU/EN terms for the reuse workflow."""
+def _phrases(value):
+    """
+    Replace known positive phrases in value before detecting ambiguous negation.
+
+    Only the matched words are consumed, leaving any other prohibition visible.
+    """
     for pattern, replacement in PHRASES:
         value = re.sub(pattern, replacement, value, flags=re.IGNORECASE)
+    return value
+
+
+def _terms(value):
+    """Extend the catalog tokenizer with reviewed RU/EN terms for the reuse workflow."""
+    value = _phrases(value)
     return list(dict.fromkeys(MATCH_WORDS.get(word, word) for word in words(value) if word not in QUERY_STOP))
 
 
@@ -73,14 +86,17 @@ def _component(item):
     if project:
         title, summary = item['title'], item['purpose']
         reference_fields = ('baseComponentIds', 'codeFacts', 'locations', 'revision', 'hasProjectBook',
-                            'bookRevision', 'reviewStatus', 'readyForIntegration')
+                            'source', 'bookRevision', 'reviewStatus', 'reviewRevision', 'baseChecks',
+                            'readyForIntegration')
         refs = {name: item[name] for name in reference_fields if name in item}
         primary = [item['id'], title]
-        supporting = [summary, item.get('description', ''), item.get('notes', ''), *item.get('states', []),
+        supporting = [summary, project, item.get('description', ''), item.get('notes', ''), *item.get('states', []),
                       *refs.get('baseComponentIds', []), *refs.get('locations', [])]
     else:
         title, summary = item['name'], item['summary']
         refs = {name: item[name] for name in ('exportName', 'version', 'package')}
+        if item.get('libraryId'):
+            refs['libraryId'] = item['libraryId']
         design = item.get('design', {})
         if 'lifecycle' in design:
             refs['lifecycle'] = design['lifecycle']
@@ -88,8 +104,8 @@ def _component(item):
         supporting = [summary, item['category'], *item.get('anatomy', []), *item.get('variants', []),
                       *item.get('states', []), design.get('intendedUse', '')]
         # Broad rule IDs (such as all keyboard rules) are shared across unrelated components.
-        if 'enterprise-toolbar-overflow' in item['rules']:
-            supporting.append('toolbar overflow menu')
+        if 'toolbar' in item.get('tags', []) and 'enterprise-toolbar-overflow' in item['rules']:
+            supporting.append('overflow menu')
     result = {'id': item['id'], 'kind': 'component', 'title': title, 'summary': summary,
               **_catalog_tags(item.get('tags', [])), 'refs': refs}
     if project:
@@ -111,13 +127,48 @@ def _decision(item):
     return result, primary, supporting
 
 
+def _match_reasons(result, project_id, exact_identity, exact_source, applied_tags, matching_facts):
+    """
+    Explain matched terms, explicit identity or source and gaps on one result.
+
+    Include applied_tags, up to three matching_facts and project_id provenance.
+    A source library or past decision does not imply admission in another project.
+    """
+    reasons = []
+    if exact_identity:
+        reasons.append('Точное совпадение по идентификатору, названию или экспорту.')
+    if exact_source:
+        reasons.append('Точное совпадение по пути или имени символа.')
+    if applied_tags:
+        reasons.append('Теги · ' + ', '.join(applied_tags))
+    if result['matchedTerms']:
+        reasons.append('Совпавшие термины · ' + ', '.join(result['matchedTerms']))
+    if result['unmatchedTerms']:
+        reasons.append('Нет подтверждения · ' + ', '.join(result['unmatchedTerms']))
+    if project_id and result.get('projectId') == project_id:
+        reasons.append('Из выбранного проекта.')
+    elif result.get('projectId'):
+        reasons.append('Источник · ' + result['projectId'] + '. Допуск в вашем проекте не подтверждён.')
+    elif result['refs'].get('libraryId'):
+        reasons.append('Библиотека · ' + result['refs']['libraryId'] + '. Допуск в проекте не подтверждён.')
+    for fact in matching_facts[:3]:
+        reasons.append(f"Статическая ссылка · {fact['symbol']} · {fact['path']}")
+    return reasons
+
+
 def _matches(result, primary, supporting, literal, query_tag, terms, required_tags, project_id):
-    """Score a term once at its strongest evidence and prefer the addressed project on ties."""
+    """
+    Return a rank tuple for result or None if it does not meet the required_tags or query.
+
+    Compare literal text and query_tag first, then score terms from primary
+    identity, tags and supporting fields. Prefer project_id on coverage ties.
+    """
     tags = result['tags']
     filterable = result['filterableTags']
     if not set(required_tags).issubset(filterable):
         return None
     facts = result['refs'].get('codeFacts', [])
+    exact_id = literal == _literal(result['id'])
     exact_identity = bool(literal) and any(literal == _literal(value) for value in primary)
     exact_source = bool(literal) and any(
         literal in (_literal(fact['symbol']), _literal(fact['path'])) for fact in facts
@@ -150,25 +201,16 @@ def _matches(result, primary, supporting, literal, query_tag, terms, required_ta
             strength += 4
         elif term in tag_terms:
             strength += 3
-    reasons = []
-    if exact_identity:
-        reasons.append('Точное совпадение по идентификатору, названию или экспорту.')
-    if exact_source:
-        reasons.append('Точное совпадение по пути или имени символа.')
-    applied_tags = required_tags or ([matched_tag] if exact_tag else [])
-    if applied_tags:
-        reasons.append('Теги · ' + ', '.join(applied_tags))
-    if matched:
-        reasons.append('Совпавшие термины · ' + ', '.join(matched))
     result['matchedTerms'] = matched
     result['unmatchedTerms'] = [term for term in terms if term not in matched]
+    if IDENTIFIER.fullmatch(literal) and any(term.isdecimal() for term in result['unmatchedTerms']):
+        # A similarly named numbered component cannot satisfy a different literal ID.
+        return None
+    result['matchStatus'] = 'partial' if result['unmatchedTerms'] else 'complete'
+    applied_tags = required_tags or ([matched_tag] if exact_tag else [])
+    result['reasons'] = _match_reasons(result, project_id, exact_identity, exact_source, applied_tags, matching_facts)
     from_selected_project = project_id is not None and result.get('projectId') == project_id
-    if from_selected_project:
-        reasons.append('Из выбранного проекта.')
-    for fact in matching_facts[:3]:
-        reasons.append(f"Статическая ссылка · {fact['symbol']} · {fact['path']}")
-    result['reasons'] = reasons
-    return exact, exact_tag, len(matched), int(from_selected_project), strength
+    return int(exact_id), exact, exact_tag, len(matched), int(from_selected_project), strength
 
 
 def find_reuse(catalog, project_items, decisions, *, query='', project_id=None, tags=(), limit=12):
@@ -182,6 +224,11 @@ def find_reuse(catalog, project_items, decisions, *, query='', project_id=None, 
     required_tags = normalize_tags(tag_values)
     terms = _terms(query)
     literal = _literal(query)
+    coverage = {'normalizedTerms': terms, 'requiredTags': required_tags, 'limitations': LIMITATIONS.copy()}
+    negative = interpret(_phrases(query))['ambiguousNegation']
+    if negative:
+        coverage['ambiguousNegation'] = True
+        coverage['limitations'].append('Уточните запрос. Метаданные не подтверждают отсутствие свойства.')
     query_tag = _filterable_tag(query) if literal else None
     with catalog.lock:
         revision = catalog.revision
@@ -190,6 +237,8 @@ def find_reuse(catalog, project_items, decisions, *, query='', project_id=None, 
     accepted = (_decision(item) for item in decisions if item.get('status') == 'accepted')
     ranked = []
     for result, primary, supporting in chain(components, accepted):
+        if negative and _literal(result['id']) != literal:
+            continue
         relevance = _matches(result, primary, supporting, literal, query_tag, terms, required_tags, project_id)
         if relevance is not None:
             ranked.append((tuple(-part for part in relevance), result.get('projectId', ''),
@@ -197,5 +246,4 @@ def find_reuse(catalog, project_items, decisions, *, query='', project_id=None, 
     ranked.sort(key=lambda hit: hit[:-1])
     return {'searchMode': 'lexical', 'catalogRevision': revision, 'total': len(ranked),
             'truncated': len(ranked) > limit, 'items': [hit[-1] for hit in ranked[:limit]],
-            'coverage': {'normalizedTerms': terms, 'requiredTags': required_tags,
-                         'limitations': LIMITATIONS.copy()}}
+            'coverage': coverage}

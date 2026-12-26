@@ -1,6 +1,6 @@
 """Compose the independent local catalog API, durable evidence store and static design UI."""
 
-from contextlib import asynccontextmanager
+from contextlib import ExitStack, asynccontextmanager, closing
 from dataclasses import asdict
 from pathlib import Path
 import secrets
@@ -10,6 +10,7 @@ import os
 import sqlite3
 import sys
 import uuid
+from threading import Lock
 from time import perf_counter
 
 from fastapi import FastAPI, Request
@@ -36,7 +37,8 @@ from .studio_workspace import StudioWorkspace
 from .studio_routes import STUDIO_PATHS, install as install_studio_routes
 from .project_catalog import PROJECT_CATALOG_WRITES, PROJECT_COMPONENTS, ProjectCatalog
 from .project_books import (
-    PROJECT_BOOKS, PROJECT_BOOK_AGENT_WRITES, PROJECT_BOOK_DELEGATE, PROJECT_BOOK_REVIEW, ProjectBooks,
+    PROJECT_BOOKS, PROJECT_BOOK_AGENT_WRITES, PROJECT_BOOK_DECISION_DRAFT, PROJECT_BOOK_DELEGATE,
+    PROJECT_BOOK_REVIEW, ProjectBooks,
 )
 from .project_catalog_routes import install as install_project_catalog
 from .design_decisions import DECISION_DRAFT_PATH, DECISION_PATH, DecisionJournal, install_decision_routes
@@ -48,13 +50,31 @@ CSP = "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'sel
 
 
 def create_app(data_dir=None, *, catalog_dir=None, web_dir=None, origin=None, library_dir=None, search_model_dir=None):
-    """Create isolated testable catalog/storage owners; only lifespan publishes live endpoint discovery."""
+    """Reserve one service lifetime before seeding, releasing both owners on any setup failure."""
+    from .library import Library, library_owner, library_path
+
     directory = Path(data_dir) if data_dir is not None else default_data_dir()
-    from .library import Library
-    library = None
-    if catalog_dir is None:
-        location = library_dir or os.environ.get('AG_DESIGN_LIBRARY_DIR') or (directory.parent / (directory.name + '-library') if data_dir is not None else None)
-        library = Library(location)
+    owners = ExitStack()
+    try:
+        library = data_owner = None
+        if catalog_dir is None:
+            location = library_dir or os.environ.get('AG_DESIGN_LIBRARY_DIR')
+            if not location and data_dir is not None:
+                location = directory.parent / (directory.name + '-library')
+            root = library_path(location)
+            root.mkdir(parents=True, exist_ok=True)
+            # Acquire in the same order as offline maintenance. Even route setup can install bundles.
+            owner = owners.enter_context(library_owner(root))
+            data_owner = owners.enter_context(Store.reserve(directory))
+            library = Library(root, _owner=owner)
+        return _build_app(directory, catalog_dir, web_dir, origin, search_model_dir, library, data_owner, owners)
+    except BaseException:
+        owners.close()
+        raise
+
+
+def _build_app(directory, catalog_dir, web_dir, origin, search_model_dir, library, data_owner, owners):
+    """Install routes while the writable library is owned. Defer SQLite work to lifespan startup."""
     catalog = Catalog(library.directory if library else catalog_dir)
     from .discovery import Discovery as SearchDiscovery
     from .search_model import default_model_dir
@@ -62,14 +82,30 @@ def create_app(data_dir=None, *, catalog_dir=None, web_dir=None, origin=None, li
     if not search_model_dir and os.environ.get('AG_DESIGN_SEARCH_MODE') == 'fts':
         model_dir = None
     discovery_search = SearchDiscovery(directory / 'search-cache', model_dir=model_dir)
+    owners.callback(discovery_search.close)
     catalog.discovery = discovery_search
     configured_origin = local_origin(origin) if origin else None
     instance_id, ui_token = uuid.uuid4().hex, secrets.token_urlsafe(32)
+    active = Lock()
 
     @asynccontextmanager
     async def lifespan(app):
-        """Acquire one external data owner, publish only its identity and close both resources on every exit."""
-        store = Store(directory)
+        """Release the database before the library, even if startup or shutdown fails."""
+        if not active.acquire(blocking=False):
+            raise DesignError('storage_in_use', 'This application is already running', 503)
+        try:
+            with owners:
+                if data_owner is not None and data_owner.closed:
+                    raise DesignError('storage_closed', 'Create a new application after shutdown', 503)
+                store = owners.enter_context(closing(Store(directory, _owner=data_owner)))
+                async with serve(app, store):
+                    yield
+        finally:
+            active.release()
+
+    @asynccontextmanager
+    async def serve(app, store):
+        """Publish discovery only for a running application with exclusive storage."""
         discovery = studio = telemetry = maintenance = update_worker = None
         try:
             discovery_search.refresh(catalog)
@@ -81,7 +117,7 @@ def create_app(data_dir=None, *, catalog_dir=None, web_dir=None, origin=None, li
             if configured_origin and getattr(sys, 'frozen', False) and os.getenv('AG_DESIGN_DISABLE_UPDATE_CHECK') != '1':
                 update_worker = asyncio.create_task(app.state.native_updates.run_periodic(), name='ag-design-native-updates')
             app.state.project_catalog = ProjectCatalog(store)
-            app.state.project_books = ProjectBooks(store)
+            app.state.project_books = ProjectBooks(store, catalog)
             app.state.decision_journal = DecisionJournal(store)
             app.state.compositions = CompositionStore(store,catalog)
             app.state.grid_captures = GridCaptureStore(app.state.compositions)
@@ -102,7 +138,6 @@ def create_app(data_dir=None, *, catalog_dir=None, web_dir=None, origin=None, li
             maintenance = asyncio.create_task(clean_temporary_graphs())
             yield
         finally:
-            discovery_search.close()
             if update_worker:
                 update_worker.cancel()
                 await asyncio.gather(update_worker, return_exceptions=True)
@@ -117,11 +152,8 @@ def create_app(data_dir=None, *, catalog_dir=None, web_dir=None, origin=None, li
                     if discovery:
                         discovery.close()
                 finally:
-                    try:
-                        if telemetry:
-                            await telemetry.close()
-                    finally:
-                        store.close()
+                    if telemetry:
+                        await telemetry.close()
 
     app = FastAPI(title='Ag Design',version=__version__,lifespan=lifespan)
     from desktop_support.activity import install_activity
@@ -131,7 +163,7 @@ def create_app(data_dir=None, *, catalog_dir=None, web_dir=None, origin=None, li
     private_catalog_paths = (
         PROJECT_CATALOG_WRITES.keys() | PROJECT_BOOK_AGENT_WRITES |
         {PROJECT_COMPONENTS, PROJECT_BOOKS, PROJECT_BOOK_DELEGATE, PROJECT_BOOK_REVIEW,
-         DECISION_PATH, DECISION_DRAFT_PATH, REUSE_PATH}
+         PROJECT_BOOK_DECISION_DRAFT, DECISION_PATH, DECISION_DRAFT_PATH, REUSE_PATH}
     )
     app.add_middleware(TelemetryMiddleware, owner=lambda: app.state.telemetry, excluded_paths=private_catalog_paths)
     app.state.catalog = catalog

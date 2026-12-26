@@ -5,6 +5,8 @@ import { bindResizablePanel } from "./resizable-panel-localized.js";
 export function bindWindowShell({
   document = globalThis.document,
   identity = "",
+  locale,
+  i18n,
   header,
   titleSource,
   detailTitleSource,
@@ -41,6 +43,9 @@ export function bindWindowShell({
   const toolbar = createWindowToolbar({
     document,
     identity,
+    title: identity,
+    locale,
+    i18n,
     onBack: () => step(-1),
     onForward: () => step(1),
   });
@@ -54,7 +59,7 @@ export function bindWindowShell({
   for (const action of actions) {
     const element = find(action.selector);
     if (!element) continue;
-    moved.push([element, element.parentNode, element.nextSibling]);
+    moved.push([element, element.parentNode, element.nextSibling, element.dataset.agWindowCommand]);
     element.dataset.agWindowCommand = action.id;
     commandHost.append(element);
   }
@@ -65,6 +70,7 @@ export function bindWindowShell({
       identityControl,
       identityControl.parentNode,
       identityControl.nextSibling,
+      identityControl.dataset.agWindowCommand,
     ]);
     toolbar.element
       .querySelector(".ag-window-toolbar__navigation")
@@ -190,8 +196,9 @@ export function bindWindowShell({
     });
     if (next === signature) return;
     signature = next;
-    toolbar.element.querySelector(".ag-window-toolbar__title").textContent =
-      current.title;
+    const heading = toolbar.element.querySelector(".ag-window-toolbar__title");
+    heading.textContent = current.title;
+    heading.title = current.title;
     back.disabled = !state.canBack;
     forward.disabled = !state.canForward;
     document.documentElement.dataset.agWindowTitle = current.title;
@@ -244,13 +251,15 @@ export function bindWindowShell({
       view.removeEventListener("popstate", schedule);
       view.removeEventListener("pywebviewready", schedule);
       for (const dispose of disposers) dispose();
-      for (const [element, parent, next] of moved) {
+      // Restore a displaced next sibling first, so adjacent commands retain their tab order.
+      for (const [element, parent, next, command] of moved.reverse()) {
         if (parent?.isConnected)
           parent.insertBefore(
             element,
             next?.parentNode === parent ? next : null,
           );
-        delete element.dataset.agWindowCommand;
+        if (command === undefined) delete element.dataset.agWindowCommand;
+        else element.dataset.agWindowCommand = command;
       }
       toolbar.dispose();
       target.classList.remove("ag-window-shell-host");

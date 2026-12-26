@@ -8,6 +8,7 @@ import json
 from .config import resource_root
 from .errors import DesignError
 from .host_integration_review import host_review_contract
+from .layout_width_review import MINIMUM_FONT_SCALE, NARROW_MAXIMUM, SCENARIOS, TEXT_BASES
 from .validation import identifier
 
 VARIANTS = {
@@ -43,26 +44,68 @@ def _policy():
         key = identifier(rule.get('id'), 'ruleId')
         if key in seen or type(rule.get('mandatory')) is not bool:
             raise DesignError('invalid_policy', 'Invalid or repeated requirement', 503)
+        exclusion = rule.get('exclusion')
+        if 'exclusion' not in rule or ('*' in rule['componentIds'] and exclusion is not None):
+            raise DesignError('invalid_policy', 'Universal requirements cannot be excluded', 503)
+        if exclusion is not None:
+            if not isinstance(exclusion, dict) or not exclusion.get('condition') or not exclusion.get('code'):
+                raise DesignError('invalid_policy', 'Missing requirement exclusion grounds', 503)
         seen.add(key)
     return {**value, 'policyHash': hashlib.sha256(raw).hexdigest()}
 
 
+def _component_rules(rules, component_id):
+    """Use the full policy until the component has an explicit profile, even for an existing card."""
+    targeted = component_id != '*' and any(component_id in rule['componentIds'] for rule in rules)
+    if not targeted:
+        return 'protective', rules
+    selected = []
+    for rule in rules:
+        ids = rule['componentIds']
+        if '*' in ids or component_id in ids:
+            selected.append(rule)
+    return 'targeted', selected
+
+
 def requirements(component=None):
-    """Return independent policy data, optionally limited to the actual catalog component's applicability."""
+    """Select the executable rules independently of the card's editorial references."""
     value = deepcopy(_policy())
     if component is not None:
-        known = set()
-        for rule in value['rules']:
-            known.update(rule['componentIds'])
-        applicable = []
-        for rule in value['rules']:
-            ids = rule['componentIds']
-            # Unknown/new components start with the full contract, rather than escaping purpose-specific rules.
-            if component['id'] not in known or '*' in ids or component['id'] in ids:
-                applicable.append(rule)
-        value['rules'] = applicable
+        profile, selected = _component_rules(value['rules'], component['id'])
+        value['rules'] = selected
         value['componentId'] = component['id']
+        value['applicability'] = {
+            'profile': profile,
+            'declaredRuleIds': list(component.get('rules', [])),
+            'mandatoryRuleIds': [rule['id'] for rule in selected if rule['mandatory']],
+            'recommendedRuleIds': [rule['id'] for rule in selected if not rule['mandatory']],
+        }
     return value
+
+
+def component_guidelines(guidelines, component):
+    """Yield card references and scoped book guidance with independent executable policy effects.
+
+    The book uses an empty component list for global guidance. A one-way card link
+    is discoverable without changing that scope or granting qualification.
+    """
+    component_id = component['id']
+    declared = set(component['rules'])
+    profile, selected = _component_rules(_policy()['rules'], component_id)
+    effects = {rule['id']: 'mandatory' if rule['mandatory'] else 'recommended' for rule in selected}
+    for rule in guidelines:
+        key = rule['id']
+        targets = rule['componentIds']
+        applicable = not targets or component_id in targets
+        if not applicable and key not in declared:
+            continue
+        yield {**rule, 'relationship': {
+            'declared': key in declared,
+            'applicable': applicable,
+            'global': not targets,
+            'policyProfile': profile,
+            'policyEffect': effects.get(key),
+        }}
 
 
 def authoring_brief(component=None):
@@ -136,9 +179,14 @@ def authoring_brief(component=None):
                 'captureImport': "import {auditInterface,auditLayoutWidths} from '@ag-design/components/audit'",
                 'report': 'auditInterface(localRoot).layoutWidths',
                 'declarations': 'data-ag-width=fill|content; optional data-ag-width-min-em=0.5..100; allocate a wrapper for multi-track fill slots',
-                'scenarios': ['normal', 'narrow', 'text200', 'narrow-text200'],
-                'narrowViewportMaximumCssPx': 320,
-                'textEvidence': 'measured fontSize>=1.99*normal per visible target; a textScale label is insufficient',
+                'scenarios': list(SCENARIOS),
+                'pairedBaselines': dict(TEXT_BASES),
+                'minimumFontScale': MINIMUM_FONT_SCALE,
+                'narrowViewportMaximumCssPx': NARROW_MAXIMUM,
+                'normalViewportMinimumExclusiveCssPx': NARROW_MAXIMUM,
+                'textEvidence': 'At the same viewport compare text200 with normal and narrow-text200 with narrow. '
+                                f'Each visible target requires measured fontSize >= {MINIMUM_FONT_SCALE} times its paired base.',
+                'coverage': 'missingCases counts unchecked addresses once. Check incompleteScenarios and missingReview separately.',
                 'argument': 'layout_width_review',
                 'qualificationArgument': 'report.designReview.layoutWidthReview',
                 'completion': 'layoutWidthReview.gate=pass; inspect cases/unchecked plus changedBlockReview and completionGate',

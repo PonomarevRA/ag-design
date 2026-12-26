@@ -43,6 +43,7 @@ export function createEventBus({
     rejected: 0,
     errors: 0,
   };
+  let lastSubscription = 0;
   let disposed = false,
     flushing = false,
     subscriptionCount = 0,
@@ -75,8 +76,13 @@ export function createEventBus({
     if (event.coalesceId !== undefined) coalesced.delete(event.coalesceId);
     event.node = null;
   }
-  /** Subscribe until explicit unsubscribe, signal abort or bus disposal; newly added handlers do not join the current dispatch. */
-  function subscribe(topic, handler, { signal } = {}) {
+  /** Check for live listeners before creating an optional, expensive payload. */
+  function hasSubscribers(topic) {
+    return topics.has(identity(topic, "topic"));
+  }
+  /** Use from="now" to skip pre-subscription data even when clocks have equal timestamps. */
+  function subscribe(topic, handler, { signal, from = "pending" } = {}) {
+    if (from !== "pending" && from !== "now") throw new TypeError("from");
     checkSignal(signal);
     identity(topic, "topic");
     if (typeof handler !== "function") throw new TypeError("handler");
@@ -84,7 +90,12 @@ export function createEventBus({
     if (subscriptionCount >= maxSubscriptions)
       throw new RangeError("maxSubscriptions");
     let live = true;
-    const record = { handler, stop };
+    const record = {
+      handler,
+      stop,
+      order: ++lastSubscription,
+      after: from === "now" ? counts.published : 0,
+    };
     let set = topics.get(topic);
     if (!set) {
       set = new Set();
@@ -124,7 +135,7 @@ export function createEventBus({
       old.payload = payload;
       old.createdAt = stamp;
       old.expiresAt = stamp + ttlMs;
-      counts.published++;
+      old.sequence = ++counts.published;
       counts.coalesced++;
       return { accepted: true, coalesced: true };
     }
@@ -134,6 +145,7 @@ export function createEventBus({
     }
     const event = {
       topic,
+      sequence: ++counts.published,
       payload,
       priority: tier,
       createdAt: stamp,
@@ -143,7 +155,6 @@ export function createEventBus({
     };
     event.node = pending.push(event, tier);
     if (id !== undefined) coalesced.set(id, event);
-    counts.published++;
     arm();
     return { accepted: true, coalesced: false };
   }
@@ -169,6 +180,11 @@ export function createEventBus({
           counts.expired++;
           continue;
         }
+        const handlers = topics.get(event.topic);
+        if (!handlers) {
+          counts.delivered++;
+          continue;
+        }
         const envelope = Object.freeze({
           topic: event.topic,
           payload: event.payload,
@@ -176,10 +192,12 @@ export function createEventBus({
           createdAt: event.createdAt,
           expiresAt: event.expiresAt,
         });
-        const handlers = Array.from(topics.get(event.topic) ?? []);
+        // Set iteration skips removed handlers but includes appended ones.
+        // Stop at the first new record to preserve the dispatch boundary without a copy.
+        const cutoff = lastSubscription;
         for (const record of handlers) {
-          if (disposed) break;
-          if (!topics.get(event.topic)?.has(record)) continue;
+          if (disposed || record.order > cutoff) break;
+          if (record.after >= event.sequence) continue;
           try {
             const result = record.handler(envelope);
             if (result && typeof result.then === "function")
@@ -211,6 +229,7 @@ export function createEventBus({
   return {
     publish,
     subscribe,
+    hasSubscribers,
     flush,
     dispose,
     get stats() {

@@ -371,6 +371,25 @@ export function createCodeViewer(input = {}) {
     if (emitChange) changed("api");
   }
 
+  /** Select and reveal a 1-based inclusive line range in the loaded source without moving focus. */
+  function revealLines(fromLine, toLine = fromLine) {
+    if (disposed || !view) return false;
+    if (
+      !Number.isInteger(fromLine) ||
+      !Number.isInteger(toLine) ||
+      fromLine < 1 ||
+      fromLine > toLine ||
+      toLine > view.state.doc.lines
+    ) return false;
+    const first = view.state.doc.line(fromLine);
+    const last = view.state.doc.line(toLine);
+    view.dispatch({
+      selection: { anchor: first.from, head: last.to },
+      scrollIntoView: true,
+    });
+    return true;
+  }
+
   /** Unknown hints normalize to plaintext through the local registry; this never downloads a grammar. */
   function setLanguage(next) {
     if (disposed) return;
@@ -545,6 +564,7 @@ export function createCodeViewer(input = {}) {
       return value;
     },
     setCode,
+    revealLines,
     setLanguage,
     setOptions,
     focus,

@@ -71,7 +71,8 @@ async function readJson(file) {
 /** Compare stable definitions and omit defaults supplied by storage. */
 function signature(entry) {
   const def = { ...entry };
-  for (const key of ["approval", "reviewStatus", "readyForIntegration"]) delete def[key];
+  for (const key of ["approval", "previousChoice", "reviewKey", "reviewRevision", "baseChecks",
+    "reviewStatus", "readyForIntegration"]) delete def[key];
   for (const key of Object.keys(def).sort()) {
     if (def[key] === "" || Array.isArray(def[key]) && !def[key].length) delete def[key];
   }

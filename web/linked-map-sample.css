@@ -1,0 +1,104 @@
+.linked-map-sample__map {
+  position: relative;
+  isolation: isolate;
+  min-block-size: 12rem;
+  inline-size: 100%;
+
+  aspect-ratio: 5 / 3;
+  border-radius: var(--ag-radius, 8px);
+  background: color-mix(in srgb, var(--ag-accent) 7%, var(--ag-surface-alt));
+}
+
+.linked-map-sample__map > svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  fill: none;
+  pointer-events: none;
+}
+
+.linked-map-sample__map path {
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.linked-map-sample__river {
+  stroke: color-mix(in srgb, #4e8cbe 42%, var(--ag-surface-alt));
+  stroke-width: 24;
+}
+
+.linked-map-sample__streets {
+  stroke: var(--ag-border);
+  stroke-width: 1;
+}
+
+.linked-map-sample__route {
+  stroke: var(--ag-muted);
+  stroke-width: 2;
+  stroke-dasharray: 3 4;
+}
+
+.linked-map-sample__route.is-active {
+  stroke: var(--ag-accent);
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+
+.linked-map-sample__origin {
+  fill: var(--ag-text);
+}
+
+.linked-map-sample__map .linked-map-sample__marker {
+  position: absolute;
+  z-index: 1;
+  /* Keep the marker anchored when the shared button applies its pressed transform. */
+  translate: -50% -50%;
+  padding-inline: 6px;
+  background: var(--ag-surface);
+  border-color: var(--ag-border);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.linked-map-sample__map .linked-map-sample__marker[data-active] {
+  z-index: 2;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.17em;
+  border-color: var(--ag-accent);
+  background: color-mix(in srgb, var(--ag-accent) 18%, var(--ag-surface));
+}
+
+.linked-map-sample__details {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+.linked-map-sample__details dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  inline-size: 100%;
+  margin: 0;
+}
+
+.linked-map-sample__details dt {
+  color: var(--ag-muted);
+}
+
+.linked-map-sample__details dd {
+  margin: 0;
+}
+
+.linked-map-sample__overview {
+  margin: 12px;
+}
+
+@media (pointer: coarse) {
+  .linked-map-sample__map .linked-map-sample__marker {
+    --ag-control-height: 44px;
+  }
+}

@@ -4,6 +4,13 @@ Import factories from `@ag-design/components`; import `@ag-design/components/sty
 
 CSS imports must precede other style rules: `@import "./select.css";`, `@import "./tabs.css";`, `@import "./menu.css";`.
 
+## Choose the dropdown before markup
+
+- Use `select` / `createSelect` for a small closed single-choice list with the browser's native picker.
+- Use `dropdown-select` / `createDropdownSelect` for local search or dynamic options. For a closed list without search, inspect `searchable: false`. The plain native factory has `setValue`; `setOptions` belongs to the dropdown factory.
+- Use `menu` / `createMenu` for commands. A few short choices can use `segmented-choice` when all values fit.
+- Call `design_component` with the exact ID even when a broad query misses. Check `design_checks` and the consumer's pinned package export. For native fallback, record the specific reason and use the shared closed-select indicator, label, focus and state styles.
+
 ## Native select
 
 ```js

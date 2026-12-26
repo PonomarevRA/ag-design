@@ -1,10 +1,16 @@
 """Qualified usage writes and a bounded read-only summary of declared integration locations."""
 
 from copy import deepcopy
+import hashlib
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
+from .catalog import Catalog, MAX_COLLECTION_ITEMS
+from .config import resource_root
 from .errors import DesignError
-from .library import read_json, atomic_json
-from .qualification import history
+from .library import atomic_json, library_owner, library_path, read_json
+from .qualification import admission_issue
 from .validation import page
 
 
@@ -62,20 +68,13 @@ def register_usage(library, catalog, store, value):
 
     Hold library and qualification locks through admission and persistence, so competing
     writes cannot duplicate an identity or admit usage across a newly recorded failure.
+    At capacity an exact retry still succeeds, while new IDs fail before any file change.
     """
     item = deepcopy(value)
-    with library.lock, store.lock:
+    with library.writer(), store.lock:
         catalog._validate_item('usage', item)
         component = catalog.get(item['componentId'])
-        claims = history(store, component)
-        latest = None
-        for claim in claims['items']:
-            if claim['current'] and claim['stage'] == 'consumer' and claim.get('consumerId') == item['consumerId']:
-                latest = claim
-                break
-        admitted = bool(latest and latest['outcome'] == 'pass'
-                        and latest['version'] == item['version'] and claims['readyForConsumer'])
-        if not admitted:
+        if item['version'] != component['version'] or admission_issue(store, component, item['consumerId']):
             raise DesignError('consumer_check_required', 'Record current passing product verification before registering usage', 409)
         path = library.directory / 'usage.json'
         data = read_json(path)
@@ -86,8 +85,55 @@ def register_usage(library, catalog, store, value):
             if existing == item:
                 return deepcopy(existing)
             raise DesignError('library_conflict', 'Usage id already has different fields; read the existing usage or choose a new id', 409)
+        if len(data['items']) >= MAX_COLLECTION_ITEMS:
+            raise DesignError('library_full', 'Usage collection is full', 413)
         data['items'].append(item)
         catalog._validate_section('usage', data['items'])
         atomic_json(path, data)
         catalog.reload()
         return item
+
+
+def recover_usage_overflow(directory, *, expected_sha256, expected_last_id):
+    """Undo one confirmed legacy overflow in a stopped, external library.
+
+    Require the operator's file hash and last appended ID. Preserve all original bytes,
+    including the unacknowledged row, in a new sibling archive and return its path.
+    Refuse other corruption, missing seeds or an existing archive without replacing usage.
+    """
+    root = library_path(directory)
+    with library_owner(root):
+        return _restore_confirmed_usage(root, expected_sha256, expected_last_id)
+
+
+def _restore_confirmed_usage(root, expected_sha256, expected_last_id):
+    """Validate, archive and atomically replace only the confirmed overflow under exclusive ownership."""
+    path = root / 'usage.json'
+    data = read_json(path)
+    fingerprint = hashlib.sha256(path.read_bytes()).hexdigest()
+    if fingerprint != expected_sha256:
+        raise DesignError('library_conflict', 'Usage changed since inspection', 409)
+    items = data.get('items') if isinstance(data, dict) else None
+    if not isinstance(items, list) or len(items) != MAX_COLLECTION_ITEMS + 1:
+        raise DesignError('invalid_library', 'Expected one excess usage entry', 503)
+    last = items.pop()
+    if not isinstance(last, dict) or last.get('id') != expected_last_id:
+        raise DesignError('library_conflict', 'Unexpected final usage entry', 409)
+    archive = root / f'usage-overflow-{fingerprint}.json'
+    with TemporaryDirectory(dir=root) as staging:
+        candidate = Path(staging) / 'usage.json'
+        atomic_json(candidate, data)
+        snapshot = Catalog.validated_snapshot(root, staged_usage=candidate)
+        snapshot._validate_section('usage', [last])
+        retained = {item['id'] for item in items}
+        if last['id'] in retained or last['componentId'] not in snapshot.by_id:
+            raise DesignError('invalid_library', 'Invalid final usage entry', 503)
+        seeds = read_json(resource_root() / 'catalog' / 'usage.json')
+        if any(seed['id'] not in retained for seed in seeds['items']):
+            raise DesignError('invalid_library', 'Missing usage seeds would overflow on startup', 503)
+        # A hard link keeps the exact original even if publication fails. Never clobber a backup.
+        os.link(path, archive, follow_symlinks=False)
+        if archive.is_symlink() or hashlib.sha256(archive.read_bytes()).hexdigest() != fingerprint:
+            raise DesignError('library_conflict', 'Usage changed during recovery', 409)
+        os.replace(candidate, path)
+    return archive

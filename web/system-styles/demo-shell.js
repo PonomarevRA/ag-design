@@ -1,3 +1,4 @@
+import { createMobileNavigation } from "../vendor/ag-design/mobile-navigation.js";
 import { disposeOnPageExit } from "./demo-page-lifecycle.js";
 import { createDemoState, resetDemoState } from "./demo-state.js";
 import { mountDemoRecords } from "./demo-records.js";
@@ -10,6 +11,41 @@ function element(doc, tag, text, className) {
   if (text !== undefined) node.textContent = text;
   if (className) node.className = className;
   return node;
+}
+
+/** Mirror the existing sidebar destinations in a narrow-screen drawer. */
+function mountSidebarMenu(doc, sidebarNav, signal) {
+  if (!sidebarNav) return;
+  const items = Array.from(sidebarNav.querySelectorAll("a[href]"), (link) => {
+    const caption = link.cloneNode(true);
+    caption
+      .querySelectorAll('[aria-hidden="true"], .nav-count')
+      .forEach((part) => part.remove());
+    return {
+      id: link.hash,
+      href: link.getAttribute("href"),
+      label: caption.textContent.trim(),
+    };
+  });
+  if (!items.length) return;
+  const menu = createMobileNavigation({
+    document: doc,
+    label: "Разделы примера",
+    variant: "drawer",
+    items,
+  });
+  menu.element.classList.add("demo-mobile-nav", "demo-side-menu");
+  sidebarNav.parentElement.classList.add("demo-with-mobile-menu");
+  sidebarNav.before(menu.element);
+  const narrow = doc.defaultView.matchMedia?.("(max-width: 760px)");
+  narrow?.addEventListener(
+    "change",
+    (event) => {
+      if (!event.matches) menu.close();
+    },
+    { signal },
+  );
+  return menu;
 }
 
 /** Attach real local views/settings to an existing scenario without rebuilding its controls or drafts. */
@@ -100,6 +136,9 @@ export function mountDemoSystem({ document: doc, onApply, getNewRecord } = {}) {
   );
   headingRow.append(title, badge);
   const description = element(doc, "p", config.description, "demo-muted");
+  const sidebarNav = doc.querySelector(
+    style === "periwinkle-cms" ? ".cms-header > nav" : "aside nav",
+  );
   const nav = element(doc, "nav", undefined, "demo-system-nav");
   nav.setAttribute("aria-label", "Экраны системы");
   const labels = {
@@ -114,7 +153,8 @@ export function mountDemoSystem({ document: doc, onApply, getNewRecord } = {}) {
     link.dataset.demoView = id;
     nav.append(link);
   }
-  heading.append(breadcrumb, headingRow, description, nav);
+  heading.append(breadcrumb, headingRow, description);
+  if (!sidebarNav) heading.append(nav);
   main.prepend(heading);
   const records = mountDemoRecords({
     document: doc,
@@ -227,7 +267,8 @@ export function mountDemoSystem({ document: doc, onApply, getNewRecord } = {}) {
     doc.documentElement.dataset.demoDensity = settings.density;
     doc.documentElement.dataset.demoMotion = settings.motion;
   }
-  let fitnessShell = null;
+  let fitnessShell;
+  let sidebarMenu;
   /** Switch only declared view groups; arbitrary hashes remain ordinary anchors in the work view. */
   function route(focus = false) {
     const hash = win.location.hash;
@@ -264,17 +305,19 @@ export function mountDemoSystem({ document: doc, onApply, getNewRecord } = {}) {
         link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     }
+    if (focus) sidebarMenu?.close();
     fitnessShell?.update(hash, view, focus);
     store.save();
     if (focus && hash.startsWith("#demo-"))
       title.focus({ preventScroll: false });
     else if (focus && hash)
       doc.getElementById(hash.slice(1))?.scrollIntoView?.({ block: "start" });
-    const sideLinks = [...doc.querySelectorAll('aside nav a[href^="#"]')];
+    const sideLinks = [...(sidebarNav?.querySelectorAll('a[href^="#"]') ?? [])];
     const currentSide =
-      view === "records" || view === "settings"
-        ? sideLinks.find((link) => link.hash === `#demo-${view}`)
-        : sideLinks.find((link) => link.hash === hash) || sideLinks[0];
+      view === "work"
+        ? sideLinks.find((link) => link.hash === hash) || sideLinks[0]
+        : sideLinks.find((link) => link.hash === `#demo-${view}`);
+    sidebarMenu?.setCurrent(currentSide?.hash);
     for (const link of sideLinks) {
       if (link === currentSide) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
@@ -326,10 +369,14 @@ export function mountDemoSystem({ document: doc, onApply, getNewRecord } = {}) {
   win.addEventListener("hashchange", () => route(true), {
     signal: events.signal,
   });
-  const stopExitCleanup = disposeOnPageExit(win, () => {
+  /** Release both menu instances and the demo's owned handlers on final page exit. */
+  function disposeDemo() {
     events.abort();
+    sidebarMenu?.dispose();
+    fitnessShell?.dispose();
     records.dispose();
-  });
+  }
+  const stopExitCleanup = disposeOnPageExit(win, disposeDemo);
   doc.documentElement.classList.add("demo-system-ready");
   if (kind === "cms")
     for (const link of doc.querySelectorAll(
@@ -338,36 +385,28 @@ export function mountDemoSystem({ document: doc, onApply, getNewRecord } = {}) {
       link.href =
         link.hash === "#cms-media" ? "#demo-records" : "#demo-settings";
     }
-  const sidebarNav = doc.querySelector("aside nav");
+  if (kind === "cms") {
+    const secondaryNav = doc.querySelector(
+      style === "periwinkle-cms" ? "aside nav" : ".cms-header > nav",
+    );
+    if (sidebarNav && secondaryNav) secondaryNav.hidden = true;
+  }
   if (sidebarNav)
-    for (const view of ["records", "settings"]) {
+    for (const view of ["records", "settings", "components"]) {
       if (sidebarNav.querySelector(`a[href="#demo-${view}"]`)) continue;
       const link = element(doc, "a");
       link.href = `#demo-${view}`;
       link.className = sidebarNav.querySelector("a")?.className || "";
-      const icon = element(doc, "span", view === "records" ? "▤" : "⚙");
+      const icon = element(
+        doc,
+        "span",
+        { records: "▤", settings: "⚙", components: "▦" }[view],
+      );
       icon.setAttribute("aria-hidden", "true");
       link.append(icon, doc.createTextNode(labels[view]));
       sidebarNav.append(link);
     }
-  const sideMenu = sidebarNav
-    ? element(doc, "details", undefined, "demo-side-menu")
-    : null;
-  const menuMedia = sideMenu ? win.matchMedia?.("(min-width: 761px)") : null;
-  /** Keep ordinary desktop navigation and expose the same links through a native narrow-screen disclosure. */
-  function responsiveMenu() {
-    if (sideMenu && !sideMenu.contains(doc.activeElement))
-      sideMenu.open = menuMedia ? menuMedia.matches : win.innerWidth > 760;
-  }
-  if (sideMenu) {
-    const summary = element(doc, "summary", "Разделы");
-    sidebarNav.before(sideMenu);
-    sideMenu.append(summary, sidebarNav);
-    responsiveMenu();
-    menuMedia?.addEventListener("change", responsiveMenu, {
-      signal: events.signal,
-    });
-  }
+  sidebarMenu = mountSidebarMenu(doc, sidebarNav, events.signal);
   if (kind === "fitness")
     fitnessShell = mountFitnessShell({ document: doc, main, heading, title });
   appearance();
@@ -376,8 +415,7 @@ export function mountDemoSystem({ document: doc, onApply, getNewRecord } = {}) {
     records,
     dispose() {
       stopExitCleanup();
-      events.abort();
-      records.dispose();
+      disposeDemo();
     },
   };
 }

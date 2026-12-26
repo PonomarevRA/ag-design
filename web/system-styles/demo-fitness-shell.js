@@ -1,3 +1,5 @@
+import { createMobileNavigation } from "../vendor/ag-design/mobile-navigation.js";
+
 /** Give the fitness demo a phone-sized application shell while preserving its native routes and data controls. */
 export function mountFitnessShell({ document: doc, main, heading, title }) {
   const scroll = doc.createElement("div");
@@ -11,32 +13,24 @@ export function mountFitnessShell({ document: doc, main, heading, title }) {
   heading.querySelector(".demo-breadcrumb").textContent = "CORAL PULSE";
   heading.querySelector(".demo-local-badge").hidden = true;
   heading.querySelector(".demo-muted").hidden = true;
-  const actions = doc.createElement("div");
-  actions.className = "fitness-header-actions";
-  const settings = doc.createElement("a");
-  settings.href = "#demo-settings";
-  settings.textContent = "Настройки";
-  const about = doc.createElement("details");
-  about.className = "fitness-about";
-  const summary = doc.createElement("summary");
-  summary.textContent = "О демо";
-  const menu = doc.createElement("div");
+  const navigation = createMobileNavigation({
+    document: doc,
+    label: "Дополнительная навигация Coral Pulse",
+    variant: "sheet",
+    swipeToClose: true,
+    items: [
+      { id: "settings", href: "#demo-settings", label: "Настройки" },
+      { id: "components", href: "#demo-components", label: "Компоненты AG" },
+      { id: "styles", href: "/#styles", label: "Все стили ↗" },
+    ],
+  });
+  navigation.element.classList.add("demo-mobile-nav", "fitness-header-actions");
   const notice = doc.createElement("p");
+  notice.className = "fitness-menu-note";
   notice.textContent =
     "Локальное демо. Данные синтетические; устройства и сервисы не подключены.";
-  menu.append(notice);
-  for (const [href, label] of [
-    ["#demo-components", "Компоненты AG"],
-    ["/#styles", "Все стили ↗"],
-  ]) {
-    const link = doc.createElement("a");
-    link.href = href;
-    link.textContent = label;
-    menu.append(link);
-  }
-  about.append(summary, menu);
-  actions.append(settings, about);
-  heading.append(actions);
+  navigation.element.querySelector(".ag-popup__body").append(notice);
+  heading.append(navigation.element);
   const tabs = doc.createElement("nav");
   tabs.className = "fitness-app-tabs";
   tabs.setAttribute("aria-label", "Разделы Coral Pulse");
@@ -92,12 +86,11 @@ export function mountFitnessShell({ document: doc, main, heading, title }) {
         link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     }
-    if (view === "settings") settings.setAttribute("aria-current", "page");
-    else settings.removeAttribute("aria-current");
+    navigation.setCurrent(view);
     if (focus) {
-      about.open = false;
+      navigation.close();
       scroll.scrollTop = 0;
     }
   }
-  return { update };
+  return { update, dispose: navigation.dispose };
 }

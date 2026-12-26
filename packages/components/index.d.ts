@@ -185,6 +185,9 @@ export interface ToolbarAction {
   onClick?: (event: MouseEvent) => void;
 }
 export interface ToolbarContext {
+  /** Current visibility from the host. Omit when the panel state is unknown. */
+  leftExpanded?: boolean;
+  rightExpanded?: boolean;
   title?: string;
   canBack?: boolean;
   canForward?: boolean;
@@ -202,8 +205,11 @@ export function createWindowToolbar(options?: {
   onForward?: () => void;
   onToggleLeft?: () => void;
   onToggleRight?: () => void;
+  /** Current visibility from the host. Omit when the panel state is unknown. */
+  leftExpanded?: boolean;
+  rightExpanded?: boolean;
   actions?: ToolbarAction[];
-  /** Enable the overflow menu by providing a non-negative integer. */
+  /** Inline limit (default 6). Remaining actions stay available in the menu. Zero moves all actions there. */
   visibleActionCount?: number;
   overflowLabel?: string;
 }): {
@@ -236,6 +242,8 @@ export function createCardConnections(options: {
   cards: Map<string, HTMLElement>;
   edges: CardEdge[];
   onSelect?: (edge: CardEdge) => void;
+  routing?: "sides" | "downward";
+  showList?: boolean;
 }): {
   element: SVGElement;
   unknownCount: number;
@@ -1143,6 +1151,7 @@ export * from "./history.js";
 export * from "./i18n.js";
 
 export { createLanguageSwitcher, languageName } from "./language-switcher.js";
+export { createHeaderLanguageSwitcher } from "./header-language-switcher.js";
 
 /** Carrier-local declared point, using one unit consistently. */
 export interface GoldenCanonAnchor {
@@ -1297,3 +1306,24 @@ export function layoutAxisTicks(options: TimeAxisFormat & {
 export { createBentoGrid } from "./bento-grid.js";
 export type { BentoItem, BentoGridOptions, BentoGridController } from "./bento-grid.js";
 export { createLayoutDropPreview } from "./layout-drop-preview.js";
+
+export type MobileNavigationVariant = "disclosure" | "drawer" | "sheet";
+export interface MobileNavigationOptions {
+  document?: Document;
+  label?: string;
+  variant?: MobileNavigationVariant;
+  swipeToClose?: boolean;
+  currentId?: string;
+  items: ReadonlyArray<{ id: string; label: string; href: string }>;
+}
+export function createMobileNavigation(options: MobileNavigationOptions): {
+  element: HTMLDivElement;
+  setCurrent(id?: string): void;
+  close(): void;
+  dispose(): void;
+};
+
+export * from "./run-controls.js";
+
+export * from "./linked-map-workspace.js";
+export * from "./workspace-shell.js";

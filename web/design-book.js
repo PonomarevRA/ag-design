@@ -1,6 +1,6 @@
 import { h } from "./dom.js";
 import { get, getAll } from "./api.js";
-import { createLanguageSwitcher } from "./vendor/ag-design/index.js";
+import { createButton, createLanguageSwitcher } from "./vendor/ag-design/index.js";
 import { getLocaleRuntime } from "./locale-preferences.js";
 import { bookMessages } from "./design-book-i18n.js";
 import { createBookArticle } from "./book-article.js";
@@ -19,6 +19,7 @@ export async function renderDesignBook(
     runtime = getLocaleRuntime(container.ownerDocument),
     onContext = () => {},
     initialSection = "",
+    onBack,
   } = {},
 ) {
   const doc = container.ownerDocument,
@@ -46,6 +47,7 @@ export async function renderDesignBook(
     onSelect: (chapter) => { void select(chapter, { focus: true }); },
   });
   const intro = h("header", { className: "book-intro" }, title, introText, learningMap.element);
+  let focusInitial = Boolean(initialSection && onBack);
   let sections = [],
     ordered = [],
     selected = initialSection,
@@ -56,6 +58,8 @@ export async function renderDesignBook(
   const alive = () => !disposed && isCurrent(),
     ui = () => bookMessages(i18n.locale),
     openGroups = new Set(["start", "other"]);
+  const back = onBack ? createButton({ label: ui().backToRecommendations, variant: "secondary", onClick: onBack }) : null;
+  back?.classList.add("book-recommendation-back");
   const language = createLanguageSwitcher({
     document: doc,
     i18n,
@@ -115,10 +119,11 @@ export async function renderDesignBook(
     h("div", { className: "book-main" }, intro, article),
   );
   container.classList.add("book-reader");
-  container.replaceChildren(status, shell);
+  container.replaceChildren(...(back ? [back, status, shell] : [status, shell]));
   /** Relabel existing search and locale nodes; a one-language policy recovers focus to the retained search. */
   function chrome() {
     const t = ui();
+    if (back) back.textContent = t.backToRecommendations;
     title.textContent = t.title;
     introText.textContent = t.intro;
     onContext({ title: t.pageTitle, description: t.pageDescription });
@@ -297,7 +302,11 @@ export async function renderDesignBook(
         messages: ui(),
       });
       const target = sections.find((s) => s.id === selected) ?? ordered[0];
-      if (target) await select(target, { restoreOffset });
+      if (target) {
+        const focus = focusInitial;
+        focusInitial = false;
+        await select(target, { focus, restoreOffset });
+      }
       else {
         position.textContent = "";
         stream.invalidate();

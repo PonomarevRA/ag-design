@@ -1,6 +1,8 @@
 import { get, post } from "./api.js";
+import { coverage, projectOverview, sourceFacts } from "./project-inventory.js";
 import { h } from "./dom.js";
-import { renderMediaPanelPreview } from "./media-panel-pilot.js";
+import { renderMediaPanelPreview, renderQueuePreview } from "./media-panel-pilot.js";
+import { decisionOffer } from "./project-book-decision.js";
 import { createButton } from "./vendor/ag-design/index.js";
 import { projectBookDiff, readProjectBook } from "./project-book-files.js";
 
@@ -20,6 +22,13 @@ export async function renderProjectBooks(container, { signal, openBase }) {
   container.replaceChildren(h("section", { className: "project-books", "aria-label": "Дизайн-буки проектов" },
     toolbar, message, alert, preview, detail));
   let activeProject = null;
+  let index = [];
+  let libraries;
+  /** Keep the book readable if a separate local inventory endpoint is unavailable. */
+  const optional = async path => {
+    try { return await get(path, { signal }); }
+    catch { return null; }
+  };
   let activeBookController;
   signal.addEventListener("abort", () => activeBookController?.abort(), { once: true });
   let generation = 0;
@@ -27,7 +36,25 @@ export async function renderProjectBooks(container, { signal, openBase }) {
   /** Only the newest selection can update this mounted screen. */
   const isCurrent = own => own === generation && !signal.aborted;
   const projectUrl = id => `project-books?projectId=${encodeURIComponent(id)}`;
-  const read = id => get(projectUrl(id), { signal });
+  /**
+   * Read all components before rendering a review or comparing an incoming folder.
+   * @param {string} id Selected project ID.
+   * @returns {Promise<object>} One consistent book with the initial registry page.
+   * @throws {Error} If the book changes or its cursor stops advancing.
+   */
+  async function read(id) {
+    const result = await get(projectUrl(id), { signal });
+    const project = result.project;
+    while (project?.nextOffset != null) {
+      const offset = project.nextOffset;
+      const page = await get(`${projectUrl(id)}&view=book&offset=${offset}`, { signal });
+      if (page.project?.revision !== project.revision || offset !== project.components.length ||
+          !page.project.components.length) throw new Error("Книга изменилась. Откройте проект заново.");
+      project.components.push(...page.project.components);
+      project.nextOffset = page.project.nextOffset;
+    }
+    return result;
+  }
 
   function showError(error) {
     if (signal.aborted) return;
@@ -38,6 +65,7 @@ export async function renderProjectBooks(container, { signal, openBase }) {
   /** Load all bounded index pages so an imported project is selectable even after the first page. */
   async function loadIndex(preferred) {
     const items = [];
+    libraries = await optional("libraries");
     let offset = 0;
     do {
       const page = await get(`project-books?offset=${offset}`, { signal });
@@ -45,8 +73,10 @@ export async function renderProjectBooks(container, { signal, openBase }) {
       offset = page.nextOffset;
     } while (offset !== null);
     if (signal.aborted) return;
-    projects.replaceChildren(h("option", { value: "" }, "Выберите проект"),
-      ...items.map(item => h("option", { value: item.projectId }, item.title)));
+    index = items;
+    projects.replaceChildren(h("option", { value: "" }, "Обзор"),
+      ...items.map(item => h("option", { value: item.projectId },
+        item.revision ? item.title : `${item.title} · без книги`)));
     if (items.some(item => item.projectId === preferred)) projects.value = preferred;
     await showProject(projects.value);
   }
@@ -62,21 +92,48 @@ export async function renderProjectBooks(container, { signal, openBase }) {
     detail.replaceChildren();
     activeProject = null;
     if (!id) {
-      message.textContent = projects.options.length > 1 ? "Выберите дизайн-бук." : "Подключите папку design проекта.";
+      message.textContent = "Выберите проект, чтобы увидеть исходники и согласования.";
+      detail.replaceChildren(projectOverview(index, libraries));
       return;
     }
     message.textContent = "Открываем дизайн-бук…";
     try {
-      const { project } = await read(id);
+      const [{ project, registry }, usage] = await Promise.all([
+        read(id), optional(`usage?consumerId=${encodeURIComponent(id)}&limit=50`),
+      ]);
+      const records = registry?.items ?? [];
+      let offset = registry?.nextOffset;
+      while (offset != null && records.length < 250 && isCurrent(own)) {
+        const more = await get(`${projectUrl(id)}&view=registry&offset=${offset}`, { signal });
+        records.push(...(more.registry?.items ?? []));
+        offset = more.registry?.nextOffset;
+      }
       if (!isCurrent(own)) return;
       activeProject = project;
-      if (!project) {
+      if (!project && !records.length) {
         message.textContent = "Дизайн-бук проекта недоступен.";
         return;
       }
-      message.textContent = `Компонентов: ${project.components.length}. Стилей: ${project.styles.length}.`;
+      message.textContent = project
+        ? `Компонентов в книге · ${project.components.length}. Стилей · ${project.styles.length}. Отдельных записей · ${records.length}${offset != null ? "+" : ""}.`
+        : "Есть записи компонентов. Подключите папку design, чтобы добавить книгу проекта.";
       activeBookController = new AbortController();
-      detail.replaceChildren(renderBook(project, { openBase, submit, signal: activeBookController.signal }));
+      const actions = { openBase, submit, index, signal: activeBookController.signal };
+      const overview = coverage(project, records, usage, libraries);
+      detail.replaceChildren(project ? renderBook(project, actions, overview) : h("h2", {}, id));
+      if (!project) detail.append(overview);
+      if (records.length) {
+        const section = h("section", { className: "project-book-panel", "data-ag-width": "fill" }, h("h3", {}, "Отдельные записи проекта"),
+          h("p", { className: "muted" }, "Хранятся отдельно от книги. Совпадающие идентификаторы не объединяются."));
+        for (const record of records) {
+          section.append(h("details", { className: "project-book-component" },
+            h("summary", {}, record.title, h("small", { className: "muted" }, `${record.id} · ${record.revision.slice(0, 8)}`)),
+            h("p", {}, record.purpose), sourceFacts(record, index),
+            record.locations.map(location => h("p", {}, location)), record.baseComponentIds.map(openBase)));
+        }
+        if (offset != null) section.append(h("p", {}, "Показаны первые 250 записей. Остальные доступны через MCP."));
+        detail.append(section);
+      }
     } catch (error) {
       if (isCurrent(own)) showError(error);
     }
@@ -166,7 +223,7 @@ export async function renderProjectBooks(container, { signal, openBase }) {
 }
 
 /** Show local component definitions, color sources and one project-level delegation control. */
-function renderBook(project, actions) {
+function renderBook(project, actions, overview) {
   const cards = h("section", { className: "project-book-panel", "aria-label": "Компоненты проекта" },
     h("h3", {}, "Компоненты"),
     ...project.components.map(component => renderComponent(project, component, actions)));
@@ -176,7 +233,7 @@ function renderBook(project, actions) {
   const styles = h("section", { className: "project-book-panel", "aria-label": "Стили проекта" },
     h("h3", {}, "Стили и цветовые схемы"),
     ...(project.styles.length ? project.styles.map(renderStyle) : [h("p", {}, "Стили не объявлены.")]));
-  return h("div", { className: "project-book-detail" }, identity, renderDelegation(project, actions.submit), cards, styles);
+  return h("div", { className: "project-book-detail" }, identity, overview, cards, styles, renderDelegation(project, actions.submit));
 }
 
 /** User grants agent choice in two steps and can revoke it immediately. */
@@ -213,6 +270,20 @@ function renderDelegation(project, submit) {
   return block;
 }
 
+/**
+ * Resolve only locally installed, versioned examples at their exact project address.
+ * @param {string} projectId Project owning the book.
+ * @param {object} component Imported component declaration.
+ * @returns {Function|null} Trusted renderer, or null for static review.
+ */
+function previewFactory(projectId, component) {
+  if (projectId === "ag-media-panel-pilot" && component.id === "analysis-toolbar" &&
+      component.liveExample === "ag-media-panel-v1") return renderMediaPanelPreview;
+  if (projectId === "queue-review-fixture" && component.id === "queue-controls" &&
+      component.liveExample === "ag-queue-controls-v1") return renderQueuePreview;
+  return null;
+}
+
 /** Pair a fixed review image with the installed live fixture when the book explicitly references it. */
 function renderVariant(project, component, variant, { submit, focusId, liveExample, signal }) {
   const id = variant.id.toUpperCase();
@@ -226,7 +297,7 @@ function renderVariant(project, component, variant, { submit, focusId, liveExamp
     label: selected ? `Утверждён ${id}` : `Утвердить ${id}`,
     onClick: () => void submit("review", {
       projectId: project.projectId, componentId: component.id,
-      variantId: variant.id, expectedRevision: project.revision,
+      variantId: variant.id, expectedRevision: project.revision, expectedReviewKey: component.reviewKey,
     }, `Вариант ${id} утверждён.`, choose, focusId),
   });
   // The persisted review still confirms the same revision and its fixed visual evidence.
@@ -241,7 +312,7 @@ function renderVariant(project, component, variant, { submit, focusId, liveExamp
     h("summary", {}, "Снимок для согласования"), image);
   let demo;
   try {
-    demo = renderMediaPanelPreview(variant.id, { signal });
+    demo = liveExample(variant.id, { signal });
   } catch {
     snapshot.open = true;
     demo = h("p", { role: "status" }, "Живой пример недоступен. Открыт сохранённый снимок.");
@@ -250,8 +321,26 @@ function renderVariant(project, component, variant, { submit, focusId, liveExamp
     caption, demo, h("div", { className: "project-book-actions" }, choose, snapshot));
 }
 
-/** Show component guidance and its revision-bound review. */
-function renderComponent(project, component, { openBase, submit, signal }) {
+/**
+ * Explain the current admission issue for each declared base without confusing
+ * a successful visual review with a product check.
+ * @param {object} check Version, ID and first unfulfilled gate for one base.
+ * @returns {string} A summary of design-system and project evidence.
+ */
+function baseStatus(check) {
+  const { componentId, version, issue } = check;
+  if (!version) return `${componentId} · база не найдена`;
+  const identity = `${componentId} · v${version}`;
+  if (issue === null) return `${identity} · проверки в AG Design и проекте пройдены`;
+  const [stage, reason] = String(issue).split(":");
+  const reasons = { missing: "нет отчёта", failed: "проверка не пройдена",
+    "stale-policy": "изменились требования", "version-mismatch": "другая версия" };
+  const target = stage === "consumer" ? "проверка в AG Design пройдена, в проекте" : "в AG Design";
+  return `${identity} · ${target} · ${reasons[reason] ?? "нет действующего допуска"}`;
+}
+
+/** Show component guidance, visual choice and independently verified dependencies. */
+function renderComponent(project, component, { openBase, submit, signal, index }) {
   const focusId = `project-book-component-${component.id}`;
   const approval = component.approval;
   let status = component.variants.length ? "Ожидает выбора A/B/C" : "Документация компонента";
@@ -260,13 +349,21 @@ function renderComponent(project, component, { openBase, submit, signal }) {
     status = `Вариант ${approval.variant.toUpperCase()} · ${origin}`;
   }
   const bases = component.baseComponentIds.map(openBase);
-  const liveExample = project.projectId === "ag-media-panel-pilot" &&
-    component.id === "analysis-toolbar" && component.liveExample === "ag-media-panel-v1";
+  const prior = component.previousChoice;
+  const checks = component.baseChecks ?? [];
+  const liveExample = previewFactory(project.projectId, component);
   const variants = component.variants.map(variant =>
     renderVariant(project, component, variant, { submit, focusId, liveExample, signal }));
-  return h("details", { className: "project-book-component", open: liveExample },
+  return h("details", { className: "project-book-component", open: Boolean(liveExample) },
     h("summary", { id: focusId }, component.title, h("small", { className: "muted" }, status)),
+    approval && component.reviewRevision ? h("p", {}, `Выбрано в редакции ${component.reviewRevision.slice(0, 8)}.`) : null,
+    approval && component.reviewKey ? decisionOffer(project, component, signal) : null,
+    prior ? h("p", {}, `Ранее выбран вариант ${prior.variant.toUpperCase()}. Подтвердите выбор для текущей версии.`) : null,
+    h("p", {}, component.readyForIntegration ? "Допуск к интеграции подтверждён." : "Допуск к интеграции не подтверждён."),
+    checks.length ? h("ul", {}, checks.map(check => h("li", {}, baseStatus(check)))) :
+      h("p", { className: "muted" }, "Базовые компоненты не указаны."),
     h("p", {}, component.purpose),
+    sourceFacts(component, index),
     component.description ? h("p", { className: "project-book-description" }, component.description) : null,
     component.states.length ? h("p", {}, `Состояния · ${component.states.join(", ")}`) : null,
     component.locations.length ? h("ul", {}, component.locations.map(path => h("li", {}, h("code", {}, path)))) : null,

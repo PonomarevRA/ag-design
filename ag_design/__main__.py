@@ -14,6 +14,8 @@ def main(argv=None):
     parser.add_argument('--data-dir',type=Path)
     parser.add_argument('--library-dir',type=Path,help='Separate component/profile library directory')
     parser.add_argument('--port',type=int,default=None)
+    parser.add_argument('--mcp-profile', choices=('full', 'colors'), default='full',
+                        help='Tool set exposed by --mcp (default: full)')
     parser.add_argument('--strict-port',action='store_true',help='Fail on an occupied port instead of selecting an owned ephemeral port')
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--mcp',action='store_true')
@@ -21,9 +23,11 @@ def main(argv=None):
     options = parser.parse_args(argv)
     if options.port is not None and not 0 <= options.port <= 65535:
         parser.error('Port must be from 0 to 65535')
+    if options.mcp_profile != 'full' and not options.mcp:
+        parser.error('--mcp-profile requires --mcp')
     if options.mcp:
         from .mcp_server import build_mcp
-        build_mcp(directory=options.data_dir).run()
+        build_mcp(directory=options.data_dir, profile=options.mcp_profile).run()
         return
     from .app import create_app
     from functools import partial

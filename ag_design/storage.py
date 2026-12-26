@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+import stat
 from threading import RLock
 import uuid
 
@@ -25,22 +26,62 @@ CREATE INDEX IF NOT EXISTS record_component ON record_components(component_id,re
 '''
 
 
+def acquire_owner(path, *, kind):
+    """Return an exclusively locked descriptor. Close it to release ownership without unlinking.
+
+    The lock inode must remain stable across restarts. Refuse links and special files before
+    taking a nonblocking lock, then verify the opened identity before any protected writes.
+    """
+    unsafe = DesignError('unsafe_' + kind, 'Unsafe directory lock file', 503)
+    if path.is_symlink() or (path.exists() and not path.is_file()):
+        raise unsafe
+    flags = os.O_CREAT | os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0)
+    stream = os.fdopen(os.open(path, flags, 0o600), 'r+b')
+    try:
+        opened = os.fstat(stream.fileno())
+        if not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1:
+            raise unsafe
+        try:
+            if os.name == 'nt':
+                import msvcrt
+                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as error:
+            raise DesignError(kind + '_in_use', f'This {kind} directory is already in use', 503) from error
+        if not os.path.samestat(opened, path.lstat()):
+            raise unsafe
+        return stream
+    except BaseException:
+        stream.close()
+        raise
+
+
 class Store:
     """Serialize short transactions; confirmed writes commit before HTTP acknowledgement."""
 
-    def __init__(self, directory, settings=None):
-        """Own only this service's database/lock; another process may not open the same data directory."""
+    @staticmethod
+    def reserve(directory):
+        """Lock the data root before library upgrades without opening or pruning the database."""
+        root = Path(directory).expanduser().resolve()
+        root.mkdir(parents=True, exist_ok=True)
+        return acquire_owner(root / 'ag-design.lock', kind='storage')
+
+    def __init__(self, directory, settings=None, *, _owner=None):
+        """Open SQLite under a startup reservation or acquire the data lock for direct use."""
         self.directory = Path(directory).expanduser().resolve()
         self.directory.mkdir(parents=True, exist_ok=True)
         self.settings = settings or Settings.load(self.directory)
         self.lock, self.closed = RLock(), False
         self.connection = self.owner = None
+        # The startup stack retains a borrowed lock until background workers also stop.
+        self._owns_lock = _owner is None
         for name in ('design.sqlite3','design.sqlite3-wal','design.sqlite3-shm','ag-design.lock'):
             if (self.directory / name).is_symlink():
                 raise DesignError('unsafe_storage', 'Storage symlinks are not supported', 503)
         try:
-            self.owner = (self.directory / 'ag-design.lock').open('a+b')
-            self._lock_owner()
+            self.owner = _owner or self.reserve(self.directory)
             self.connection = sqlite3.connect(self.directory / 'design.sqlite3', timeout=2, check_same_thread=False, isolation_level=None)
             self.connection.row_factory = sqlite3.Row
             for pragma in ('foreign_keys=ON','journal_mode=WAL','synchronous=FULL','wal_autocheckpoint=128','journal_size_limit=1048576'):
@@ -53,28 +94,8 @@ class Store:
             with self.transaction() as connection:
                 self._prune(connection)
         except BaseException:
-            if self.connection is not None:
-                self.connection.close()
-            if self.owner is not None:
-                self.owner.close()
+            self.close()
             raise
-
-    def _lock_owner(self):
-        """Acquire a nonblocking platform-local file lock, released by closing this owned descriptor."""
-        try:
-            if os.name == 'nt':
-                import msvcrt
-                self.owner.seek(0)
-                if not self.owner.read(1):
-                    self.owner.write(b'0')
-                    self.owner.flush()
-                self.owner.seek(0)
-                msvcrt.locking(self.owner.fileno(), msvcrt.LK_NBLCK, 1)
-            else:
-                import fcntl
-                fcntl.flock(self.owner.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError as error:
-            raise DesignError('storage_in_use', 'This data directory is already in use', 503) from error
 
     @contextmanager
     def transaction(self):
@@ -144,9 +165,13 @@ class Store:
         return {kind:counts.get(kind,0) for kind in ('notes','audits','performance')}
 
     def close(self):
-        """Release the owned connection and process lock once; committed data survives restart."""
+        """Close SQLite and any directly acquired lock, including after partial initialization."""
         with self.lock:
             if not self.closed:
                 self.closed = True
-                self.connection.close()
-                self.owner.close()
+                try:
+                    if self.connection is not None:
+                        self.connection.close()
+                finally:
+                    if self._owns_lock and self.owner is not None:
+                        self.owner.close()

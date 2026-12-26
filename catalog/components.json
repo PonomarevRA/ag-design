@@ -13,7 +13,7 @@
         "меню",
         "навигация"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createSidebarController",
       "platforms": [
@@ -96,7 +96,7 @@
           "https://www.artlebedev.ru/backstage/navigation-rules/"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597",
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85",
       "anatomy": [
         "Постоянная ведущая рейка",
         "Иконка и подпись раздела",
@@ -114,6 +114,95 @@
       ]
     },
     {
+      "id": "mobile-navigation",
+      "name": "Мобильное бургер-меню",
+      "summary": "Три варианта компактной навигации на одном примере: раскрытие, боковая панель и нижняя панель.",
+      "category": "navigation",
+      "tags": [
+        "navigation",
+        "mobile",
+        "burger-menu",
+        "hamburger",
+        "drawer",
+        "bottom-sheet",
+        "disclosure",
+        "бургер меню",
+        "мобильное меню",
+        "компактная навигация"
+      ],
+      "version": "0.44.0-community.2",
+      "package": "@ag-design/components",
+      "exportName": "createMobileNavigation",
+      "platforms": [
+        "web"
+      ],
+      "rules": [
+        "predictable-navigation",
+        "accessible-name",
+        "disclosure-state",
+        "keyboard-flow",
+        "zoom-reflow",
+        "target-size",
+        "layout-group-spacing"
+      ],
+      "extensions": [
+        "variant",
+        "items",
+        "currentId",
+        "setCurrent",
+        "CSS variables",
+        "swipeToClose для нижней панели"
+      ],
+      "usageExample": "createMobileNavigation({variant:\"drawer\",currentId:\"courses\",items:[{id:\"courses\",label:\"Мои курсы\",href:\"/courses\"}]})",
+      "budget": {
+        "mountP95Ms": 4,
+        "interactionP95Ms": 16,
+        "retainedBytesPerInstance": 65536
+      },
+      "colorProfiles": [
+        "atlas",
+        "memory",
+        "observer",
+        "tasks",
+        "design"
+      ],
+      "anatomy": [
+        "Кнопка с иконкой из трёх линий",
+        "Область навигации со ссылками",
+        "Текущий раздел",
+        "Кнопка закрытия модальной панели"
+      ],
+      "variants": [
+        "Раскрытие в потоке",
+        "Боковая панель",
+        "Нижняя панель · опциональный свайп вниз"
+      ],
+      "states": [
+        "Закрыто",
+        "Открыто",
+        "Текущая страница",
+        "Фокус клавиатуры"
+      ],
+      "design": {
+        "intendedUse": "Второстепенные переходы в компактной шапке. Раскрытие подходит для короткого списка, боковая панель для длинного, нижняя для контекстных ссылок.",
+        "rationale": "Знакомая иконка без рамки экономит место в шапке. Читаемые ссылки и заметный текущий раздел сохраняют ориентацию.",
+        "alternatives": [
+          "Для частых разделов верхнего уровня используйте постоянно видимую навигацию.",
+          "Для команд над объектом используйте меню действий."
+        ],
+        "limitations": "Маршрутизация и вложенная иерархия принадлежат приложению. Проверьте длинные названия, фокус, касания и безопасные зоны в продукте.",
+        "lifecycle": "candidate",
+        "sources": [
+          "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/",
+          "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+          "https://developer.apple.com/design/human-interface-guidelines/tab-bars",
+          "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
+          "https://mui.com/material-ui/react-app-bar/"
+        ]
+      },
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
+    },
+    {
       "id": "button",
       "name": "Кнопка",
       "summary": "Одинаковая геометрия для основного, обычного, опасного и тихого действия.",
@@ -127,7 +216,7 @@
         "confirmation button",
         "confirm action"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createButton",
       "platforms": [
@@ -205,7 +294,7 @@
           "https://www.artlebedev.ru/backstage/navigation-rules/"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597",
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85",
       "anatomy": [
         "Текст действия или подписанная иконка",
         "Видимый фокус и состояние disabled"
@@ -237,7 +326,7 @@
         "поле",
         "поиск"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createField",
       "platforms": [
@@ -324,7 +413,7 @@
           "https://www.artlebedev.ru/backstage/navigation-rules/"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597",
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85",
       "anatomy": [
         "Видимая подпись",
         "Поле ввода",
@@ -354,7 +443,7 @@
         "state",
         "статус"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createStatus",
       "platforms": [
@@ -419,7 +508,7 @@
           "https://www.artlebedev.ru/backstage/navigation-rules/"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597",
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85",
       "anatomy": [
         "Читаемый текст состояния",
         "Дополняющий смысловой цвет"
@@ -444,7 +533,7 @@
         "пусто",
         "загрузка"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createEmptyState",
       "platforms": [
@@ -510,7 +599,7 @@
           "https://www.artlebedev.ru/backstage/navigation-rules/"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597",
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85",
       "anatomy": [
         "Понятный заголовок",
         "Причина отсутствия данных",
@@ -534,7 +623,7 @@
         "notice",
         "ошибка"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createNotice",
       "platforms": [
@@ -600,7 +689,7 @@
           "https://www.artlebedev.ru/backstage/navigation-rules/"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597",
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85",
       "anatomy": [
         "Текст результата или причины",
         "Контекстный live region"
@@ -627,7 +716,7 @@
         "попап",
         "диалог"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createPopup",
       "platforms": [
@@ -710,7 +799,7 @@
           "https://www.artlebedev.ru/backstage/navigation-rules/"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597",
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85",
       "anatomy": [
         "Постоянная компактная шапка",
         "Кнопка закрытия",
@@ -739,7 +828,7 @@
         "агент",
         "чат"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createAgentActivityChat",
       "platforms": [
@@ -805,7 +894,7 @@
           "https://www.artlebedev.ru/backstage/navigation-rules/"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597",
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85",
       "anatomy": [
         "Компактная шапка «Агенты»",
         "Агент и задача",
@@ -840,7 +929,7 @@
         "панель",
         "меню"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "bindResizablePanel",
       "platforms": [
@@ -908,7 +997,7 @@
           "https://www.artlebedev.ru/backstage/navigation-rules/"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597",
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85",
       "anatomy": [
         "Содержимое существующей панели",
         "Внутренняя граница separator",
@@ -936,7 +1025,7 @@
         "header",
         "шапка"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createWindowToolbar",
       "platforms": [
@@ -1016,7 +1105,7 @@
           "https://www.artlebedev.ru/backstage/navigation-rules/"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597",
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85",
       "anatomy": [
         "Реальная история назад/вперёд",
         "Контекстный заголовок",
@@ -1046,7 +1135,7 @@
         "граф",
         "связь"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createCardConnections",
       "platforms": [
@@ -1112,7 +1201,7 @@
           "https://www.artlebedev.ru/backstage/navigation-rules/"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597",
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85",
       "anatomy": [
         "Явные ID узлов",
         "Направленные реальные рёбра",
@@ -1144,7 +1233,7 @@
         "роль",
         "проблемы"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createIssueSummary",
       "platforms": [
@@ -1231,7 +1320,7 @@
         "длинный заголовок",
         "dispose"
       ],
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "section-stack",
@@ -1246,7 +1335,7 @@
         "отступы",
         "композиция"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createSectionStack",
       "platforms": [
@@ -1345,7 +1434,7 @@
         "заполненная группа",
         "пустая группа"
       ],
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "state-panel",
@@ -1364,7 +1453,7 @@
         "semantic interface",
         "интерфейсы для агентов"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createStatePanel",
       "platforms": [
@@ -1453,7 +1542,7 @@
         "ошибка с повтором",
         "dispose"
       ],
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "inline-help",
@@ -1471,7 +1560,7 @@
         "help beside text",
         "inline contextual help"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createInlineHelp",
       "platforms": [
@@ -1568,7 +1657,7 @@
           "https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "segmented-choice",
@@ -1586,7 +1675,7 @@
         "semantic interface",
         "интерфейсы для агентов"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createSegmentedChoice",
       "platforms": [
@@ -1685,7 +1774,7 @@
           "https://www.w3.org/WAI/ARIA/apg/patterns/radio/"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "breadcrumbs",
@@ -1700,7 +1789,7 @@
         "хлебные крошки",
         "где я"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createBreadcrumbs",
       "platforms": [
@@ -1784,7 +1873,7 @@
           "https://www.artlebedev.ru/backstage/navigation-rules/"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "progress",
@@ -1800,7 +1889,7 @@
         "загрузка",
         "объём работы"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createProgress",
       "platforms": [
@@ -1886,7 +1975,7 @@
           "https://developer.android.com/develop/ui/compose/components/progress"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "board-viewport",
@@ -1909,7 +1998,7 @@
         "background",
         "pattern"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createBoardViewport",
       "platforms": [
@@ -2000,7 +2089,7 @@
         "lifecycle": "draft",
         "sources": []
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "skeleton",
@@ -2012,7 +2101,7 @@
         "offline",
         "общие"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createSkeleton",
       "platforms": [
@@ -2087,7 +2176,7 @@
         "lifecycle": "draft",
         "sources": []
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "motion",
@@ -2099,7 +2188,7 @@
         "offline",
         "общие"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createMotion",
       "platforms": [
@@ -2173,7 +2262,7 @@
         "lifecycle": "draft",
         "sources": []
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "drag-drop",
@@ -2185,7 +2274,7 @@
         "offline",
         "общие"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createDragDrop",
       "platforms": [
@@ -2259,7 +2348,7 @@
         "lifecycle": "draft",
         "sources": []
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "layout-drop-preview",
@@ -2278,7 +2367,7 @@
         "container queries",
         "фабрика"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createLayoutDropPreview",
       "platforms": [
@@ -2344,7 +2433,7 @@
           "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "ascii-background",
@@ -2365,7 +2454,7 @@
         "лендинг",
         "бегущая строка"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createAsciiBackground",
       "platforms": [
@@ -2461,7 +2550,7 @@
           "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "ambient-chart",
@@ -2476,7 +2565,7 @@
         "свечение",
         "offline"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createAmbientChart",
       "platforms": [
@@ -2572,7 +2661,7 @@
         "lifecycle": "draft",
         "sources": []
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "loading-indicator",
@@ -2591,7 +2680,7 @@
         "semantic interface",
         "интерфейсы для агентов"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createLoadingIndicator",
       "platforms": [
@@ -2678,7 +2767,7 @@
         "lifecycle": "draft",
         "sources": []
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "render-window",
@@ -2706,7 +2795,7 @@
         "gallery",
         "long feed"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createRenderWindow",
       "platforms": [
@@ -2790,7 +2879,7 @@
           "https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "agent-conversation",
@@ -2814,7 +2903,7 @@
         "переписка",
         "журнал работы"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createAgentConversation",
       "platforms": [
@@ -2921,7 +3010,7 @@
         "ошибка",
         "ограниченное окно"
       ],
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "numeric-badge",
@@ -2939,7 +3028,7 @@
         "частота",
         "нормализация"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createNumericBadge",
       "platforms": [
@@ -3024,7 +3113,7 @@
         "нет шкалы",
         "обновление"
       ],
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "select",
@@ -3034,9 +3123,15 @@
       "tags": [
         "management",
         "engineering",
-        "select"
+        "select",
+        "native select",
+        "native picker",
+        "dropdown",
+        "select-only",
+        "селект",
+        "без поиска"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createSelect",
       "platforms": [
@@ -3072,9 +3167,10 @@
         "intendedUse": "Системы управления и инженерные интерфейсы: Нативный выбор с группами, подписью, подсказкой и состояниями.",
         "rationale": "Предсказуемая семантика, явная идентичность/состояние, общий ритм и клавиатура вместо визуального копирования редактора.",
         "alternatives": [
-          "Нативные HTML-элементы для простых случаев."
+          "createDropdownSelect для локального поиска или замены вариантов через setOptions.",
+          "Нативный fallback с общим оформлением AG при адресно обоснованном обходе фабрики."
         ],
-        "limitations": "Данные и внешние действия принадлежат приложению. Browser/AT/host evidence отделены; функциональные тесты не сертифицируют интерфейс.",
+        "limitations": "Одно значение из заданных при создании вариантов. Есть setValue, setDisabled и setError; замена вариантов через setOptions отсутствует. Данные и внешние действия принадлежат приложению. Квалификация каталога, проверка потребителя и AT учитываются отдельно.",
         "lifecycle": "draft",
         "sources": [
           "https://www.w3.org/WAI/ARIA/apg/",
@@ -3097,7 +3193,7 @@
         "focus-visible",
         "empty"
       ],
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "tabs",
@@ -3109,7 +3205,7 @@
         "engineering",
         "tabs"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createTabs",
       "platforms": [
@@ -3171,7 +3267,7 @@
         "focus-visible",
         "empty"
       ],
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "menu",
@@ -3183,7 +3279,7 @@
         "engineering",
         "menu"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createMenu",
       "platforms": [
@@ -3244,7 +3340,7 @@
         "focus-visible",
         "empty"
       ],
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "data-table",
@@ -3256,7 +3352,7 @@
         "engineering",
         "data-table"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createDataTable",
       "platforms": [
@@ -3321,7 +3417,7 @@
         "focus-visible",
         "empty"
       ],
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "tree",
@@ -3338,7 +3434,7 @@
         "слои",
         "вложенность"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createTree",
       "platforms": [
@@ -3403,7 +3499,7 @@
         "focus-visible",
         "empty"
       ],
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "settings-panel",
@@ -3415,7 +3511,7 @@
         "engineering",
         "settings-panel"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createSettingsPanel",
       "platforms": [
@@ -3474,7 +3570,7 @@
         "focus-visible",
         "empty"
       ],
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "masonry-layout",
@@ -3494,7 +3590,7 @@
         "карточки",
         "лента"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createMasonryLayout",
       "platforms": [
@@ -3573,7 +3669,7 @@
         "скрыто",
         "disposed"
       ],
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "dropdown-select",
@@ -3594,7 +3690,7 @@
         "выбор",
         "форма"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createDropdownSelect",
       "platforms": [
@@ -3636,7 +3732,8 @@
         "intendedUse": "Выбор одного локального значения из списка с возможностью найти его по тексту.",
         "rationale": "Стилизованный combobox дополняет нативный select; значение формы и ввод поискового запроса разделены, ресурсы принадлежат экземпляру.",
         "alternatives": [
-          "createSelect для простого нативного выбора.",
+          "createSelect для короткого списка без поиска с нативным popup.",
+          "createMenu для выпадающих команд.",
           "Отдельный серверный поиск для больших справочников."
         ],
         "limitations": "Только одиночный выбор, до 500 локальных вариантов. Данные и persistence принадлежат host. AT, полный browser/performance qualification и внешняя consumer qualification не заявлены.",
@@ -3669,7 +3766,7 @@
         "ошибка",
         "disposed"
       ],
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "data-grid",
@@ -3694,7 +3791,7 @@
         "regular-table",
         "data-grid-component"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createDataGrid",
       "platforms": [
@@ -3771,7 +3868,7 @@
         "saving",
         "disposed"
       ],
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "code-viewer",
@@ -3788,7 +3885,7 @@
         "редактор",
         "readonly"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createCodeViewer",
       "platforms": [
@@ -3867,7 +3964,7 @@
         "error",
         "disposed"
       ],
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "markdown-viewer",
@@ -3883,7 +3980,7 @@
         "preview",
         "source"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createMarkdownViewer",
       "platforms": [
@@ -3948,7 +4045,7 @@
         "error",
         "disposed"
       ],
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "markdown-editor",
@@ -3964,7 +4061,7 @@
         "split",
         "файл"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createMarkdownEditor",
       "platforms": [
@@ -4030,7 +4127,7 @@
         "error",
         "disposed"
       ],
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "git-history",
@@ -4044,7 +4141,7 @@
         "история",
         "git"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createGitHistory",
       "platforms": [
@@ -4137,7 +4234,7 @@
         "граница снимка",
         "dispose"
       ],
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "task-history",
@@ -4151,7 +4248,7 @@
         "история",
         "задачи"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createTaskHistory",
       "platforms": [
@@ -4244,12 +4341,12 @@
         "граница снимка",
         "dispose"
       ],
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "language-switcher",
       "name": "Выбор языка",
-      "summary": "Самоназвания, пара или список по числу языков, спокойное оформление и примеры размещения в шапке/подвале меню.",
+      "summary": "Самоназвания языков, видимая пара, список и компактный глобус в шапке окна.",
       "category": "controls",
       "tags": [
         "language",
@@ -4257,9 +4354,10 @@
         "i18n",
         "язык",
         "локализация",
-        "настройки"
+        "настройки",
+        "window-header"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createLanguageSwitcher",
       "platforms": [
@@ -4278,7 +4376,8 @@
         "onChange",
         "dispose",
         "appearance",
-        "labelVisibility"
+        "labelVisibility",
+        "createHeaderLanguageSwitcher"
       ],
       "usageExample": "createLanguageSwitcher({i18n,variant:\"auto\",appearance:\"quiet\",onChange:()=>savePreferences()})",
       "budget": {
@@ -4301,9 +4400,10 @@
           "compact для ограниченного места и расширяемого списка",
           "Ссылки на эквивалентные страницы, если переключение меняет URL.",
           "auto с переходом пары в список при расширении локалей",
-          "quiet для служебной навигации; хост задаёт размещение"
+          "quiet для служебной навигации, размещение задаёт приложение",
+          "createHeaderLanguageSwitcher для узкой шапки с системным списком языков"
         ],
-        "limitations": "Меняет только locale контекста. Хост владеет переводом, навигацией и сохранением. Не выбор страны/валюты; screen reader/native qualification pending. Порог auto и закреплённый подвал — defaults AG; GOV.UK trial, не универсально доказанное лучшее место.",
+        "limitations": "Вариант для шапки передаёт выбранный язык приложению. Хост владеет переводом, навигацией и сохранением. Не выбор страны/валюты; screen reader/native qualification pending. Порог auto и закреплённый подвал — defaults AG; GOV.UK trial, не универсально доказанное лучшее место.",
         "lifecycle": "draft",
         "sources": [
           "https://designsystem.digital.gov/components/language-selector/",
@@ -4329,7 +4429,7 @@
         "single-locale",
         "focus-visible"
       ],
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "golden-canon-grid",
@@ -4345,7 +4445,7 @@
         "композиция",
         "pptx"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createGoldenCanonGrid",
       "platforms": [
@@ -4396,7 +4496,7 @@
         "miss",
         "disposed"
       ],
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "layout-grid-overlay",
@@ -4423,7 +4523,7 @@
         "композиция кадра",
         "14 grids"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createLayoutGridOverlay",
       "platforms": [
@@ -4482,7 +4582,7 @@
         "inherited axes",
         "disposed"
       ],
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "textarea",
@@ -4500,7 +4600,7 @@
         "комментарий",
         "заметка"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createTextarea",
       "platforms": [
@@ -4587,7 +4687,7 @@
           "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/textarea"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597",
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85",
       "anatomy": [
         "Постоянная видимая подпись",
         "Native textarea",
@@ -4630,7 +4730,7 @@
         "async component",
         "асинхронная загрузка"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createAsyncBoundary",
       "platforms": [
@@ -4722,7 +4822,7 @@
           "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "palette-builder",
@@ -4746,7 +4846,7 @@
         "hue",
         "linked-handles"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createPaletteBuilder",
       "platforms": [
@@ -4828,7 +4928,7 @@
           "https://github.com/Myndex/SAPC-APCA/blob/master/documentation/minimum_compliance.md"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "catalog-card",
@@ -4845,7 +4945,7 @@
         "презентация товара",
         "каталог"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createCatalogCard",
       "platforms": [
@@ -4921,7 +5021,7 @@
           "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "catalog-search-controls",
@@ -4941,7 +5041,7 @@
         "inline form",
         "поля в строке"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createCatalogSearchControls",
       "platforms": [
@@ -5026,7 +5126,7 @@
           "https://www.carbondesignsystem.com/building-blocks/core/components/form/guidelines"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "event-bus",
@@ -5045,7 +5145,7 @@
         "lifecycle",
         "hot gestures"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createEventBus",
       "platforms": [
@@ -5140,7 +5240,7 @@
           "https://web.dev/articles/inp"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "request-router",
@@ -5159,7 +5259,7 @@
         "lifecycle",
         "hot gestures"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createRequestRouter",
       "platforms": [
@@ -5255,7 +5355,7 @@
           "https://web.dev/articles/inp"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "grid-icon-draft",
@@ -5271,7 +5371,7 @@
         "keylines",
         "grid-first"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createGridIconDraft",
       "platforms": [
@@ -5356,7 +5456,7 @@
           "https://m1.material.io/style/icons.html"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "popover",
@@ -5371,7 +5471,7 @@
         "настройки вида",
         "compact controls"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createPopover",
       "platforms": [
@@ -5438,7 +5538,7 @@
           "https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com/-/blob/0bd5ecb28b58969a0951ec6c6cc9356073718994/packages/gitlab-ui/src/components/base/new_dropdowns/base_dropdown/base_dropdown.vue"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "sorting-control",
@@ -5453,7 +5553,7 @@
         "направление сортировки",
         "compact controls"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createSortingControl",
       "platforms": [
@@ -5518,7 +5618,7 @@
           "https://gitlab.com/gitlab-org/gitlab/-/blob/4a0d285e5e2958702347bb4231f8ba515bf639db/app/assets/javascripts/vue_shared/components/filtered_search_bar/filtered_search_bar_root.vue"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "conversation-card",
@@ -5534,7 +5634,7 @@
         "карточка диалога",
         "карточка результата"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createConversationCard",
       "platforms": [
@@ -5607,7 +5707,7 @@
           "https://developers.openai.com/plugins/reference"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "widget-list",
@@ -5623,7 +5723,7 @@
         "список результатов",
         "действия виджета"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createWidgetList",
       "platforms": [
@@ -5694,7 +5794,7 @@
           "https://developers.openai.com/api/docs/guides/chatkit-themes"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "text-block",
@@ -5712,7 +5812,7 @@
         "копирование",
         "выделение"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createTextBlock",
       "platforms": [
@@ -5777,7 +5877,7 @@
         "manual-copy",
         "disposed"
       ],
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "choice-chips",
@@ -5794,7 +5894,7 @@
         "radio",
         "scroll"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createChoiceChips",
       "platforms": [
@@ -5893,7 +5993,7 @@
           "https://www.w3.org/WAI/ARIA/apg/patterns/radio/"
         ]
       },
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     {
       "id": "bento-grid",
@@ -5911,7 +6011,7 @@
         "layout",
         "nested grid"
       ],
-      "version": "0.43.2-community.2",
+      "version": "0.44.0-community.2",
       "package": "@ag-design/components",
       "exportName": "createBentoGrid",
       "platforms": [
@@ -5978,7 +6078,616 @@
         "light",
         "dark"
       ],
-      "artifactHash": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
+    },
+    {
+      "id": "step-player",
+      "name": "Управление шагами",
+      "summary": "Пошаговая навигация, клавиатурный выбор и локальное воспроизведение записанной последовательности.",
+      "category": "controls",
+      "tags": [
+        "stepper",
+        "playback",
+        "replay",
+        "шаг"
+      ],
+      "version": "0.44.0-community.2",
+      "package": "@ag-design/components",
+      "exportName": "createStepPlayer",
+      "platforms": [
+        "web"
+      ],
+      "rules": [
+        "accessible-name",
+        "keyboard-flow",
+        "honest-states",
+        "design-rationale"
+      ],
+      "extensions": [
+        "host callbacks",
+        "bounded snapshots",
+        "dispose"
+      ],
+      "usageExample": "createStepPlayer({document,steps:[{id:'start',label:'Проверить вход'}]})",
+      "budget": {
+        "mountP95Ms": 50,
+        "interactionP95Ms": 35,
+        "retainedBytesPerInstance": 1048576
+      },
+      "colorProfiles": [
+        "atlas",
+        "memory",
+        "observer",
+        "tasks",
+        "design"
+      ],
+      "anatomy": [
+        "Предыдущий и следующий",
+        "Выбор шага",
+        "Позиция и воспроизведение"
+      ],
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "states": [
+        "Пусто",
+        "Выбрано",
+        "Пауза",
+        "Воспроизведение"
+      ],
+      "design": {
+        "intendedUse": "Пошаговая навигация, клавиатурный выбор и локальное воспроизведение записанной последовательности.",
+        "rationale": "Общая браузерная фабрика с локальной обработкой; рабочие данные и разрешения остаются у приложения.",
+        "limitations": "Draft. Синтетические примеры каталога. Квалификация потребителей и экранных дикторов проверяется отдельно.",
+        "lifecycle": "draft",
+        "sources": [
+          "https://www.w3.org/TR/WCAG22/"
+        ]
+      },
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
+    },
+    {
+      "id": "run-view",
+      "name": "Просмотр запуска",
+      "summary": "Последовательность, граф и инспектор записанного запуска с общим выбранным событием.",
+      "category": "data-visualization",
+      "tags": [
+        "trace",
+        "workflow",
+        "replay",
+        "span"
+      ],
+      "version": "0.44.0-community.2",
+      "package": "@ag-design/components",
+      "exportName": "createRunView",
+      "platforms": [
+        "web"
+      ],
+      "rules": [
+        "accessible-name",
+        "keyboard-flow",
+        "honest-states",
+        "design-rationale"
+      ],
+      "extensions": [
+        "host callbacks",
+        "bounded snapshots",
+        "dispose"
+      ],
+      "usageExample": "createRunView({document,run:{events:[{id:'start',label:'Начало'}]}})",
+      "budget": {
+        "mountP95Ms": 200,
+        "interactionP95Ms": 100,
+        "retainedBytesPerInstance": 1048576
+      },
+      "colorProfiles": [
+        "atlas",
+        "memory",
+        "observer",
+        "tasks",
+        "design"
+      ],
+      "anatomy": [
+        "Последовательность",
+        "Граф",
+        "Инспектор события"
+      ],
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "states": [
+        "Успех",
+        "Ошибка",
+        "Неполные данные",
+        "Пусто"
+      ],
+      "design": {
+        "intendedUse": "Последовательность, граф и инспектор записанного запуска с общим выбранным событием.",
+        "rationale": "Общая браузерная фабрика с локальной обработкой; рабочие данные и разрешения остаются у приложения.",
+        "limitations": "Draft. Синтетические примеры каталога. Квалификация потребителей и экранных дикторов проверяется отдельно.",
+        "lifecycle": "draft",
+        "sources": [
+          "https://www.w3.org/TR/WCAG22/"
+        ]
+      },
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
+    },
+    {
+      "id": "event-inspector",
+      "name": "Инспектор события",
+      "summary": "Вход, выход, статус, длительность и исходная запись выбранного события.",
+      "category": "data",
+      "tags": [
+        "diagnostics",
+        "log",
+        "payload",
+        "json"
+      ],
+      "version": "0.44.0-community.2",
+      "package": "@ag-design/components",
+      "exportName": "createEventInspector",
+      "platforms": [
+        "web"
+      ],
+      "rules": [
+        "accessible-name",
+        "keyboard-flow",
+        "honest-states",
+        "design-rationale"
+      ],
+      "extensions": [
+        "host callbacks",
+        "bounded snapshots",
+        "dispose"
+      ],
+      "usageExample": "createEventInspector({document,event:{id:'step',label:'Шаг',status:'Готово'}})",
+      "budget": {
+        "mountP95Ms": 50,
+        "interactionP95Ms": 35,
+        "retainedBytesPerInstance": 1048576
+      },
+      "colorProfiles": [
+        "atlas",
+        "memory",
+        "observer",
+        "tasks",
+        "design"
+      ],
+      "anatomy": [
+        "Сводка",
+        "Вход и выход",
+        "Ошибка",
+        "Переход к источнику"
+      ],
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "states": [
+        "Нет выбора",
+        "Заполнено",
+        "Скрытые данные",
+        "Обрезанные данные"
+      ],
+      "design": {
+        "intendedUse": "Вход, выход, статус, длительность и исходная запись выбранного события.",
+        "rationale": "Общая браузерная фабрика с локальной обработкой; рабочие данные и разрешения остаются у приложения.",
+        "limitations": "Draft. Синтетические примеры каталога. Квалификация потребителей и экранных дикторов проверяется отдельно.",
+        "lifecycle": "draft",
+        "sources": [
+          "https://www.w3.org/TR/WCAG22/"
+        ]
+      },
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
+    },
+    {
+      "id": "activity-calendar",
+      "name": "Календарь активности",
+      "summary": "Дневные корзины на календарной сетке с точными числами, явными пропусками и выбором дня.",
+      "category": "data-visualization",
+      "tags": [
+        "heatmap",
+        "activity",
+        "calendar",
+        "день"
+      ],
+      "version": "0.44.0-community.2",
+      "package": "@ag-design/components",
+      "exportName": "createActivityCalendar",
+      "platforms": [
+        "web"
+      ],
+      "rules": [
+        "accessible-name",
+        "keyboard-flow",
+        "honest-states",
+        "design-rationale"
+      ],
+      "extensions": [
+        "host callbacks",
+        "bounded snapshots",
+        "dispose"
+      ],
+      "usageExample": "createActivityCalendar({document,days:[{date:'2026-11-25',count:8}],timeZone:'Europe/Moscow'})",
+      "budget": {
+        "mountP95Ms": 50,
+        "interactionP95Ms": 35,
+        "retainedBytesPerInstance": 1048576
+      },
+      "colorProfiles": [
+        "atlas",
+        "memory",
+        "observer",
+        "tasks",
+        "design"
+      ],
+      "anatomy": [
+        "Дни и недели",
+        "Интенсивность",
+        "Точное значение"
+      ],
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "states": [
+        "Данные",
+        "Пропуск",
+        "Выбранный день",
+        "Пусто"
+      ],
+      "design": {
+        "intendedUse": "Дневные корзины на календарной сетке с точными числами, явными пропусками и выбором дня.",
+        "rationale": "Общая браузерная фабрика с локальной обработкой; рабочие данные и разрешения остаются у приложения.",
+        "limitations": "Draft. Синтетические примеры каталога. Квалификация потребителей и экранных дикторов проверяется отдельно.",
+        "lifecycle": "draft",
+        "sources": [
+          "https://www.w3.org/TR/WCAG22/"
+        ]
+      },
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
+    },
+    {
+      "id": "annotated-code",
+      "name": "Код с пояснениями",
+      "summary": "Просмотр исходника с пояснениями к диапазонам строк и переходом к ревизии.",
+      "category": "controls",
+      "tags": [
+        "source",
+        "annotation",
+        "code",
+        "explain"
+      ],
+      "version": "0.44.0-community.2",
+      "package": "@ag-design/components",
+      "exportName": "createAnnotatedCode",
+      "platforms": [
+        "web"
+      ],
+      "rules": [
+        "accessible-name",
+        "keyboard-flow",
+        "honest-states",
+        "design-rationale"
+      ],
+      "extensions": [
+        "host callbacks",
+        "bounded snapshots",
+        "dispose"
+      ],
+      "usageExample": "createAnnotatedCode({document,code:'return 1;',annotations:[{id:'result',fromLine:1,text:'Возвращаем результат'}]})",
+      "budget": {
+        "mountP95Ms": 200,
+        "interactionP95Ms": 100,
+        "retainedBytesPerInstance": 8388608
+      },
+      "colorProfiles": [
+        "atlas",
+        "memory",
+        "observer",
+        "tasks",
+        "design"
+      ],
+      "anatomy": [
+        "Исходный код",
+        "Выбор пояснения",
+        "Источник"
+      ],
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "states": [
+        "Подготовка",
+        "Данные",
+        "Нет пояснений"
+      ],
+      "design": {
+        "intendedUse": "Просмотр исходника с пояснениями к диапазонам строк и переходом к ревизии.",
+        "rationale": "Общая браузерная фабрика с локальной обработкой; рабочие данные и разрешения остаются у приложения.",
+        "limitations": "Draft. Синтетические примеры каталога. Квалификация потребителей и экранных дикторов проверяется отдельно.",
+        "lifecycle": "draft",
+        "sources": [
+          "https://www.w3.org/TR/WCAG22/"
+        ]
+      },
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
+    },
+    {
+      "id": "usage-quota",
+      "name": "Расход и квота",
+      "summary": "Измеренный расход, оценка стоимости, остаток и окна сброса с данными провайдера.",
+      "category": "data",
+      "tags": [
+        "quota",
+        "tokens",
+        "cost",
+        "usage"
+      ],
+      "version": "0.44.0-community.2",
+      "package": "@ag-design/components",
+      "exportName": "createUsageQuota",
+      "platforms": [
+        "web"
+      ],
+      "rules": [
+        "accessible-name",
+        "keyboard-flow",
+        "honest-states",
+        "design-rationale"
+      ],
+      "extensions": [
+        "host callbacks",
+        "bounded snapshots",
+        "dispose"
+      ],
+      "usageExample": "createUsageQuota({document,data:{measured:{value:5,unit:'токенов'}}})",
+      "budget": {
+        "mountP95Ms": 50,
+        "interactionP95Ms": 35,
+        "retainedBytesPerInstance": 1048576
+      },
+      "colorProfiles": [
+        "atlas",
+        "memory",
+        "observer",
+        "tasks",
+        "design"
+      ],
+      "anatomy": [
+        "Расход",
+        "Оценка",
+        "Окна квоты"
+      ],
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "states": [
+        "Есть данные",
+        "Нулевой остаток",
+        "Квота неизвестна"
+      ],
+      "design": {
+        "intendedUse": "Измеренный расход, оценка стоимости, остаток и окна сброса с данными провайдера.",
+        "rationale": "Общая браузерная фабрика с локальной обработкой; рабочие данные и разрешения остаются у приложения.",
+        "limitations": "Draft. Синтетические примеры каталога. Квалификация потребителей и экранных дикторов проверяется отдельно.",
+        "lifecycle": "draft",
+        "sources": [
+          "https://www.w3.org/TR/WCAG22/"
+        ]
+      },
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
+    },
+    {
+      "id": "time-range",
+      "name": "Диапазон времени",
+      "summary": "Выбор начала и конца интервала с клавиатуры и указателя, с необязательной текущей позицией.",
+      "category": "controls",
+      "tags": [
+        "timeline",
+        "time",
+        "range",
+        "media"
+      ],
+      "version": "0.44.0-community.2",
+      "package": "@ag-design/components",
+      "exportName": "createTimeRange",
+      "platforms": [
+        "web"
+      ],
+      "rules": [
+        "accessible-name",
+        "keyboard-flow",
+        "honest-states",
+        "design-rationale"
+      ],
+      "extensions": [
+        "host callbacks",
+        "bounded snapshots",
+        "dispose"
+      ],
+      "usageExample": "createTimeRange({document,bounds:[0,60000],value:[15000,30000],stepMs:1000})",
+      "budget": {
+        "mountP95Ms": 50,
+        "interactionP95Ms": 35,
+        "retainedBytesPerInstance": 1048576
+      },
+      "colorProfiles": [
+        "atlas",
+        "memory",
+        "observer",
+        "tasks",
+        "design"
+      ],
+      "anatomy": [
+        "Начало",
+        "Конец",
+        "Текущая позиция"
+      ],
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "states": [
+        "Диапазон",
+        "Точка",
+        "Внешнее обновление"
+      ],
+      "design": {
+        "intendedUse": "Выбор начала и конца интервала с клавиатуры и указателя, с необязательной текущей позицией.",
+        "rationale": "Общая браузерная фабрика с локальной обработкой; рабочие данные и разрешения остаются у приложения.",
+        "limitations": "Draft. Синтетические примеры каталога. Квалификация потребителей и экранных дикторов проверяется отдельно.",
+        "lifecycle": "draft",
+        "sources": [
+          "https://www.w3.org/TR/WCAG22/"
+        ]
+      },
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
+    },
+    {
+      "id": "workflow-editor",
+      "name": "Редактор ветвлений",
+      "summary": "Доска шагов, ветвления, вставка на связь, ссылки на выходы и проверка примеров.",
+      "category": "controls",
+      "tags": [
+        "workflow",
+        "automation",
+        "node editor",
+        "branch"
+      ],
+      "version": "0.44.0-community.2",
+      "package": "@ag-design/components",
+      "exportName": "createWorkflowEditor",
+      "platforms": [
+        "web"
+      ],
+      "rules": [
+        "accessible-name",
+        "keyboard-flow",
+        "honest-states",
+        "design-rationale"
+      ],
+      "extensions": [
+        "host callbacks",
+        "bounded snapshots",
+        "dispose"
+      ],
+      "usageExample": "createWorkflowEditor({document,blockTypes:[{id:'trigger',label:'Начало'}]})",
+      "budget": {
+        "mountP95Ms": 200,
+        "interactionP95Ms": 100,
+        "retainedBytesPerInstance": 1048576
+      },
+      "colorProfiles": [
+        "atlas",
+        "memory",
+        "observer",
+        "tasks",
+        "design"
+      ],
+      "anatomy": [
+        "Доска",
+        "Добавление шага",
+        "Инспектор входа",
+        "Проверка примера"
+      ],
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "states": [
+        "Пусто",
+        "Редактирование",
+        "Проверка",
+        "Результат",
+        "Ошибка"
+      ],
+      "design": {
+        "intendedUse": "Доска шагов, ветвления, вставка на связь, ссылки на выходы и проверка примеров.",
+        "rationale": "Общая браузерная фабрика с локальной обработкой; рабочие данные и разрешения остаются у приложения.",
+        "limitations": "Draft. Синтетические примеры каталога. Квалификация потребителей и экранных дикторов проверяется отдельно.",
+        "lifecycle": "draft",
+        "sources": [
+          "https://www.w3.org/TR/WCAG22/"
+        ]
+      },
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
+    },
+    {
+      "id": "linked-map-workspace",
+      "name": "Список, карта и подробности",
+      "summary": "Рабочая область со связанным списком, картой и инспектором. Демо подключает диспетчерскую к общей навигации.",
+      "category": "data-visualization",
+      "tags": [
+        "map",
+        "linked selection",
+        "workspace shell",
+        "extension",
+        "fleet",
+        "карта",
+        "рабочая область",
+        "диспетчерская"
+      ],
+      "version": "0.44.0-community.2",
+      "package": "@ag-design/components",
+      "exportName": "createLinkedMapWorkspace",
+      "platforms": [
+        "web"
+      ],
+      "rules": [
+        "layout-semantic-groups",
+        "keyboard-flow",
+        "honest-states"
+      ],
+      "extensions": [
+        "createWorkspaceShell",
+        "map adapter",
+        "inspector adapter",
+        "onSelect",
+        "dispose"
+      ],
+      "usageExample": "createLinkedMapWorkspace({document, items, mountMap, mountDetails})",
+      "budget": {
+        "mountP95Ms": 200,
+        "interactionP95Ms": 100,
+        "retainedBytesPerInstance": 1048576
+      },
+      "colorProfiles": [
+        "atlas",
+        "memory",
+        "observer",
+        "tasks",
+        "design"
+      ],
+      "anatomy": [
+        "Список записей",
+        "Адаптер карты",
+        "Инспектор записи"
+      ],
+      "variants": [
+        "Три колонки",
+        "Подробности снизу",
+        "Одна колонка"
+      ],
+      "states": [
+        "Выбор записи",
+        "Запись без координат",
+        "Пустой список"
+      ],
+      "design": {
+        "intendedUse": "Рабочая область со связанным списком, картой и инспектором. Демо подключает диспетчерскую к общей навигации.",
+        "rationale": "Один ID связывает строку, маркер и детали. Хост задаёт данные и провайдер карты.",
+        "limitations": "Черновик. В каталоге вымышленные маршруты и условная карта.",
+        "lifecycle": "draft",
+        "sources": [
+          "https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html",
+          "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html"
+        ]
+      },
+      "artifactHash": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     }
   ]
 }

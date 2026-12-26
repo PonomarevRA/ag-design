@@ -4,6 +4,9 @@ from .errors import DesignError
 from .validation import identifier, object_fields, finite_number, text
 
 SCENARIOS = ('normal', 'narrow', 'text200', 'narrow-text200')
+TEXT_BASES = {'text200': 'normal', 'narrow-text200': 'narrow'}
+NARROW_MAXIMUM = 320
+MINIMUM_FONT_SCALE = 2
 RULES = ('layout-width-integrity', 'layout-width-scenarios')
 
 
@@ -64,10 +67,103 @@ def _sample(value):
     return {'revision': value['revision'], 'targets': targets, 'viewport': viewport, 'truncated': report['truncated']}
 
 
+def _scenario_problem(sample, scenario, revision, expected_revision):
+    """Validate revision and CSS viewport independently of any caller-provided success label."""
+    if sample is None:
+        return 'missing'
+    if sample['revision'] != revision or (expected_revision is not None and expected_revision != revision):
+        return 'stale'
+    if sample['truncated']:
+        return 'truncated'
+    if scenario in ('narrow', 'narrow-text200'):
+        if sample['viewport'] > NARROW_MAXIMUM:
+            return 'narrow-viewport-not-demonstrated'
+    elif sample['viewport'] <= NARROW_MAXIMUM:
+        return 'normal-viewport-not-demonstrated'
+    return None
+
+
+def _check_pair(row, sample, base):
+    """Compare the same target at a fixed viewport without rounding 1.99x up to 2x.
+
+    An absent or invalid base is already unchecked at its own address. Keep the
+    measured geometry at the other address but mark that pair as unverified.
+    """
+    row['pairVerified'] = False
+    if base['status'] == 'unknown':
+        return
+    if sample['viewport'] != base['viewportWidth']:
+        row.update(status='unknown', reason='paired-viewport-mismatch')
+    elif base['status'] == 'not-applicable' or row['fontSize'] < MINIMUM_FONT_SCALE * base['fontSize']:
+        row.update(status='unknown', reason='enlarged-text-not-demonstrated')
+    else:
+        row['pairVerified'] = True
+
+
+def _block_cases(block_id, targets, samples, revision, expected_revision):
+    """Produce one case per unique address, resolving base measurements before enlarged text."""
+    indexed = {}
+    for scenario in SCENARIOS:
+        sample = samples.get(scenario)
+        problem = _scenario_problem(sample, scenario, revision, expected_revision)
+        for key in targets:
+            row = {'blockId': block_id, 'elementId': key, 'scenarioId': scenario,
+                   'status': 'unknown', 'reason': problem or 'missing'}
+            indexed[scenario, key] = row
+            if problem or key not in sample['targets']:
+                continue
+            fact = sample['targets'][key]
+            row.update(fact, viewportWidth=sample['viewport'])
+            original = indexed['normal', key]
+            # A declaration mismatch cannot erase a measured width failure.
+            if row['status'] != 'fail' and 'mode' in original:
+                if (original['mode'], original['minEm']) != (fact['mode'], fact['minEm']):
+                    row.update(status='unknown', reason='declaration-changed')
+            if scenario in TEXT_BASES and row['status'] == 'pass':
+                _check_pair(row, sample, indexed[TEXT_BASES[scenario], key])
+    return list(indexed.values())
+
+
+def _summarize(cases, exclusions):
+    """Count unchecked addresses once and identify scenarios lacking visible, paired evidence."""
+    unchecked = []
+    measured = set()
+    incomplete = set()
+    scopes = set()
+    failed = False
+    max_deficit = None
+    for row in cases:
+        scope = (row['blockId'], row['scenarioId'])
+        scopes.add(scope)
+        if row['status'] == 'unknown':
+            unchecked.append(row)
+            incomplete.add(scope)
+        elif row['status'] in ('pass', 'fail'):
+            measured.add(scope)
+            failed = failed or row['status'] == 'fail'
+        if row.get('pairVerified') is False:
+            incomplete.add(scope)
+        if row.get('deficitPx') is not None:
+            max_deficit = max(max_deficit or 0, row['deficitPx'])
+    # Hidden-only and incomplete scopes are not extra missing target addresses.
+    incomplete.update(scopes - measured)
+    gate = 'pass'
+    if failed:
+        gate = 'fail'
+    elif incomplete or not measured:
+        gate = 'unknown'
+    return {'gate': gate, 'cases': cases, 'unchecked': unchecked, 'missingReview': False,
+            'maxDeficitPx': max_deficit, 'missingCases': len(unchecked),
+            'incompleteScenarios': [{'blockId': block, 'scenarioId': scenario} for block, scenario in sorted(incomplete)],
+            'exclusions': exclusions,
+            'trust': 'caller-reported numeric geometry; not browser attestation or AT qualification'}
+
+
 def evaluate_width_review(value, *, revision=None, required_blocks=()):
     """Return unchecked block/element/scenario addresses; absent/stale/unproven text scaling cannot pass."""
     if value is None:
-        return {'gate': 'unknown', 'cases': [], 'unchecked': [], 'missingReview': True, 'maxDeficitPx': None, 'missingCases': 1}
+        return {'gate': 'unknown', 'cases': [], 'unchecked': [], 'missingReview': True, 'maxDeficitPx': None,
+                'missingCases': 0, 'incompleteScenarios': []}
     object_fields(value, {'revision', 'blocks', 'exclusions'}, {'revision', 'blocks'})
     current_revision = identifier(value['revision'], 'revision')
     if not isinstance(value['blocks'], list) or not 1 <= len(value['blocks']) <= 8:
@@ -83,9 +179,8 @@ def evaluate_width_review(value, *, revision=None, required_blocks=()):
         if key in excluded:
             raise DesignError('invalid_width_review', 'Duplicate width exclusion', 422)
         excluded.add(key)
-    cases, unchecked = [], []
+    cases = []
     seen_blocks = set()
-    max_deficit = None
     for block in value['blocks']:
         object_fields(block, {'blockId', 'targets', 'samples'}, {'blockId', 'targets', 'samples'})
         block_id = identifier(block['blockId'], 'blockId')
@@ -113,33 +208,7 @@ def evaluate_width_review(value, *, revision=None, required_blocks=()):
                     targets.append(key)  # Discovered but omitted targets cannot disappear from completion coverage.
         if len(cases) + len(targets) * 4 > 128:
             raise DesignError('invalid_width_review', 'Width coverage exceeds128cases; partition explicit scopes', 422)
-        baseline = samples.get('normal', {}).get('targets', {})
-        for scenario in SCENARIOS:
-            sample = samples.get(scenario)
-            for key in targets:
-                row = {'blockId': block_id, 'elementId': key, 'scenarioId': scenario, 'status': 'unknown', 'reason': 'missing'}
-                if sample is not None:
-                    fact = sample['targets'].get(key)
-                    if sample['revision'] != current_revision or (revision is not None and revision != current_revision):
-                        row['reason'] = 'stale'
-                    elif sample['truncated']:
-                        row['reason'] = 'truncated'
-                    elif scenario in ('narrow', 'narrow-text200') and sample['viewport'] > 320:
-                        row['reason'] = 'narrow-viewport-not-demonstrated'
-                    elif fact is not None:
-                        row.update(fact)
-                        original = baseline.get(key)
-                        if scenario != 'normal' and original and (original['mode'], original['minEm']) != (fact['mode'], fact['minEm']):
-                            row.update(status='unknown', reason='declaration-changed')
-                        if fact['deficitPx'] is not None:
-                            max_deficit = max(max_deficit or 0, fact['deficitPx'])
-                        if scenario in ('text200', 'narrow-text200') and row['status'] == 'pass':
-                            before = baseline.get(key, {}).get('fontSize')
-                            if not before or not fact['fontSize'] or fact['fontSize'] < before * 1.99:
-                                row.update(status='unknown', reason='enlarged-text-not-demonstrated')
-                cases.append(row)
-                if row['status'] == 'unknown':
-                    unchecked.append(row)
+        cases.extend(_block_cases(block_id, targets, samples, current_revision, revision))
     for block_id in sorted(set(required_blocks) - seen_blocks - excluded):
         identifier(block_id, 'blockId')
         if len(cases) + 4 > 128:
@@ -147,16 +216,7 @@ def evaluate_width_review(value, *, revision=None, required_blocks=()):
         for scenario in SCENARIOS:
             row = {'blockId': block_id, 'elementId': 'width-inventory', 'scenarioId': scenario, 'status': 'unknown', 'reason': 'missing-block'}
             cases.append(row)
-            unchecked.append(row)
-    failed = any(row['status'] == 'fail' for row in cases)
-    # All-hidden samples are not evidence of a working visible component.
-    visible_scenarios = {(row['blockId'], row['scenarioId']) for row in cases if row['status'] == 'pass'}
-    all_measured = len(visible_scenarios) == len(seen_blocks) * 4
-    gate = 'fail' if failed else 'unknown' if unchecked or not all_measured else 'pass'
-    return {'gate': gate, 'cases': cases, 'unchecked': unchecked, 'missingReview': False,
-            'maxDeficitPx': max_deficit, 'missingCases': len(unchecked) + (0 if all_measured else 1),
-            'exclusions': exclusions,
-            'trust': 'caller-reported numeric geometry; not browser attestation or AT qualification'}
+    return _summarize(cases, exclusions)
 
 
 def width_requirements(observations, review):

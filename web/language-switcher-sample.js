@@ -1,5 +1,6 @@
 import {
   createLanguageSwitcher,
+  createHeaderLanguageSwitcher,
   createI18n,
 } from "./vendor/ag-design/index.js";
 
@@ -18,12 +19,13 @@ export function buildLanguageSwitcherSample(
   status.setAttribute("role", "status");
   element.style.cssText =
     "display:grid;gap:12px;min-width:0;width:100%;align-self:start";
+  let windowHost, windowControl;
   const controllers = [],
     captions = [],
     menus = [];
   const placements =
     props.placement === "all"
-      ? ["header", "navigation-footer", "content"]
+      ? ["window-header", "header", "navigation-footer", "content"]
       : [props.placement ?? "header"];
   // A catalogue thumbnail stays bounded; full placement comparisons are available in the sandbox.
   status.style.cssText =
@@ -38,6 +40,13 @@ export function buildLanguageSwitcherSample(
     caption.style.cssText = "font-size:12px;color:var(--ag-muted);margin:0";
     captions.push({ placement, caption });
     frame.append(caption);
+    if (placement === "window-header") {
+      windowHost = frame;
+      frame.style.gridTemplateColumns = "minmax(0, 1fr) auto";
+      frame.style.alignItems = "center";
+      element.append(frame);
+      continue;
+    }
     const control = createLanguageSwitcher({
       document,
       i18n: context,
@@ -84,6 +93,22 @@ export function buildLanguageSwitcherSample(
   function refresh() {
     const ru = context.locale.startsWith("ru");
     element.lang = ru ? "ru" : "en";
+    if (windowHost) {
+      const label = context.t("ui.language");
+      // Rebuild only when the demonstration adds or removes French.
+      if (windowControl?.select.options.length !== context.availableLocales.length) {
+        windowControl?.dispose();
+        windowControl?.element.remove();
+        windowControl = createHeaderLanguageSwitcher({
+          document,
+          languages: context.availableLocales,
+          value: context.locale,
+          label,
+          onChange: (locale) => context.setLocale(locale),
+        });
+        windowHost.append(windowControl.element);
+      } else windowControl.setValue(context.locale, label);
+    }
     const pair = context.availableLocales.length === 2;
     const toggleLabels = ru
       ? ["Вернуть два языка", "Пример с тремя языками"]
@@ -96,11 +121,13 @@ export function buildLanguageSwitcherSample(
     for (const { placement, caption } of captions)
       caption.textContent = ru
         ? {
+            "window-header": "Шапка окна",
             header: "Шапка сайта · служебная навигация",
             content: "У заголовка · язык этой страницы",
             "navigation-footer": "Подвал меню · вне прокрутки глав",
           }[placement]
         : {
+            "window-header": "Window toolbar",
             header: "Site header · utility navigation",
             content: "Near the heading · this page's language",
             "navigation-footer":
@@ -118,6 +145,7 @@ export function buildLanguageSwitcherSample(
     interact: () => context.setLocale(context.locale === "ru" ? "en" : "ru"),
     dispose() {
       off();
+      windowControl?.dispose();
       languages.removeEventListener("click", toggleCount);
       for (const control of controllers) control.dispose();
       context.dispose();

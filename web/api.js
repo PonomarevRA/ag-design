@@ -60,6 +60,10 @@ export async function getAll(path, maxItems = 2000, { signal } = {}) {
     );
     signal?.throwIfAborted();
     items.push(...page.items);
+    if (page.qualification) {
+      discovery.qualification ??= Object.create(null);
+      Object.assign(discovery.qualification, page.qualification);
+    }
     if (offset === 0) {
       for (const key of ["discoveryCandidates", "knowledgeCandidates", "discoveryStatus"])
         if (Object.hasOwn(page, key)) discovery[key] = page[key];

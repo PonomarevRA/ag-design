@@ -1,3 +1,9 @@
+@import "./linked-map-workspace.css";
+
+@import "./run-controls.css";
+
+@import "./mobile-navigation.css";
+
 @import "./layout-drop-preview.css";
 
 @import "./bento-grid.css";
@@ -14,6 +20,7 @@
 @import "./layout-grid-overlay.css";
 @import "./golden-canon-grid.css";
 @import "./language-switcher.css";
+@import "./header-language-switcher.css";
 @import "./history.css";
 @import "./code-viewer-base.css";
 @import "./code-viewer.css";
@@ -639,7 +646,10 @@ dialog.ag-popup[open] {
   min-width: 0;
   max-width: 100%;
 }
-.ag-window-toolbar--overflow .ag-window-toolbar__actions > .ag-button {
+.ag-window-toolbar--overflow .ag-window-toolbar__actions > .ag-button,
+.ag-window-toolbar--overflow .ag-menu,
+.ag-window-toolbar--overflow .ag-menu__trigger {
+  overflow-wrap: anywhere;
   max-width: 100%;
 }
 .ag-window-toolbar--overflow .ag-window-toolbar__actions .ag-nav__label {

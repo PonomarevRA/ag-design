@@ -15,17 +15,16 @@ function createToolbarButton({ document, label, icon, iconSource, iconOnly, disa
 
 /** Prepare inline actions and labelled overflow before replacing the current command group. */
 function buildCommands(document, actions, visibleCount, overflowLabel) {
-  if (visibleCount !== undefined && (!Number.isInteger(visibleCount) || visibleCount < 0))
+  if (!Number.isInteger(visibleCount) || visibleCount < 0)
     throw new RangeError("Toolbar visibleActionCount must be a non-negative integer");
   const inline = [];
   const hidden = [];
   const menuItems = [];
-  const actionLimit = visibleCount === undefined ? 6 : actions.length;
-  for (const [index, action] of actions.slice(0, actionLimit).entries()) {
+  for (const [index, action] of actions.entries()) {
     const key = action.id ?? index;
     const button = createToolbarButton({ ...action, document });
     button.dataset.agToolbarAction = String(key);
-    if (index < (visibleCount ?? 6)) {
+    if (index < visibleCount) {
       inline.push({ key, element: button });
       continue;
     }
@@ -77,15 +76,17 @@ function restoreCommandFocus(previous, next, focused) {
 /** Build the web fallback for a contextual native toolbar. The host owns real OS controls, history and command capabilities. */
 export function createWindowToolbar({
   document = globalThis.document,
-  title = "Обзор",
+  title,
   identity = "",
   onBack,
   onForward,
   onToggleLeft,
   onToggleRight,
   actions = [],
-  visibleActionCount,
-  overflowLabel = "Другие команды",
+  visibleActionCount = 6,
+  overflowLabel,
+  leftExpanded,
+  rightExpanded,
 } = {}) {
   const root = document.createElement("header");
   root.className = "ag-window-toolbar";
@@ -115,16 +116,12 @@ export function createWindowToolbar({
   back.dataset.agWindowCommand = "back";
   forward.dataset.agWindowCommand = "forward";
   navigation.append(back, forward);
-  if (onToggleLeft)
-    navigation.append(
-      createToolbarButton({
-        document,
-        label: "Левая панель",
-        icon: "panel-left",
-        iconOnly: true,
-        onClick: onToggleLeft,
-      }),
-    );
+  const left = onToggleLeft
+    ? createToolbarButton({
+        document, label: "Левая панель", icon: "panel-left", iconOnly: true, onClick: onToggleLeft,
+      })
+    : null;
+  if (left) navigation.append(left);
   const heading = document.createElement("strong");
   heading.className = "ag-window-toolbar__title";
   const commands = document.createElement("div");
@@ -141,6 +138,40 @@ export function createWindowToolbar({
   root.append(navigation, heading, commands);
   if (right) root.append(right);
   let current;
+  let usesDefaultTitle = title === undefined;
+  /** Keep icon tooltips and accessible names in sync without rewriting host content. */
+  function localizeButton(button, label) {
+    if (!button) return;
+    if (button.title !== label) button.title = label;
+    if (button.getAttribute("aria-label") !== label) button.setAttribute("aria-label", label);
+  }
+  /** The product reports real panel visibility, including changes made outside the toolbar. */
+  function syncExpanded(button, expanded) {
+    if (!button) return;
+    if (typeof expanded === "boolean") button.setAttribute("aria-expanded", String(expanded));
+    else button.removeAttribute("aria-expanded");
+  }
+  /** Translate only built-in labels, leaving the focused command and its popup mounted. */
+  function refreshLocaleContent(context) {
+    const label = identity
+      ? context.t("window.identity", { name: identity })
+      : context.t("window.toolbar");
+    if (root.getAttribute("aria-label") !== label) root.setAttribute("aria-label", label);
+    localizeButton(back, context.t("window.back"));
+    localizeButton(forward, context.t("window.forward"));
+    localizeButton(left, context.t("window.left"));
+    localizeButton(right, context.t("window.right"));
+    if (usesDefaultTitle) {
+      const overview = context.t("window.overview");
+      if (heading.title !== overview) heading.title = overview;
+      if (heading.textContent !== overview) heading.textContent = overview;
+    }
+    const trigger = current?.menu?.trigger;
+    if (trigger && overflowLabel === undefined) {
+      const more = context.t("window.more");
+      if (trigger.textContent !== more) trigger.textContent = more;
+    }
+  }
   let visibleCount = visibleActionCount;
   /** Render contextual command state; labels cannot execute code or replace the application's navigation history. */
   function setContext({
@@ -149,15 +180,22 @@ export function createWindowToolbar({
     canForward = false,
     actions: nextActions = actions,
     visibleActionCount: nextVisibleCount = visibleCount,
+    leftExpanded: nextLeft = leftExpanded,
+    rightExpanded: nextRight = rightExpanded,
   } = {}) {
-    const next = buildCommands(document, nextActions, nextVisibleCount, overflowLabel);
+    const next = buildCommands(document, nextActions, nextVisibleCount, overflowLabel ?? "Другие команды");
     const previous = current;
     const focused = document.activeElement;
-    heading.textContent = String(nextTitle).slice(0, 256);
-    heading.title = String(nextTitle).slice(0, 256);
+    usesDefaultTitle = nextTitle === undefined;
+    heading.textContent = String(nextTitle ?? "Обзор").slice(0, 256);
+    heading.title = heading.textContent;
+    leftExpanded = nextLeft;
+    rightExpanded = nextRight;
+    syncExpanded(left, leftExpanded);
+    syncExpanded(right, rightExpanded);
     back.disabled = !onBack || !canBack;
     forward.disabled = !onForward || !canForward;
-    root.classList.toggle("ag-window-toolbar--overflow", nextVisibleCount !== undefined);
+    root.classList.toggle("ag-window-toolbar--overflow", nextActions.length > 0);
     previous?.menu?.dispose();
     commands.replaceChildren(...next.inline.map(({ element }) => element));
     if (next.menu) commands.append(next.menu.element);
@@ -169,6 +207,7 @@ export function createWindowToolbar({
   return {
     element: root,
     setContext,
+    refreshLocaleContent,
     /** Release document and viewport listeners owned by the optional overflow menu. */
     dispose() {
       current?.menu?.dispose();

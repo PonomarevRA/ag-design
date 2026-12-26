@@ -22,6 +22,9 @@
   font-size: 16px;
   line-height: 1.65;
 }
+.book-reader .book-recommendation-back {
+  margin-block-end: var(--space-3, 12px);
+}
 .book-layout {
   overflow-anchor: none;
   display: grid;

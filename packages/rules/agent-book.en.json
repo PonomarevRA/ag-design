@@ -5,7 +5,7 @@
     "ru",
     "en"
   ],
-  "instructions": "Use bounded section search, then read one English agent brief by default. Request audience=user,locale=en for full English detail. Source hashes prevent stale localization; source notes and current detailed requirements remain authoritative. English compactness is not a universal tokenizer savings claim.",
+  "instructions": "Search by section, then read the English agent brief. Request audience=user with locale=ru or en for full details. Recheck source hashes and current requirements.",
   "sections": [
     {
       "id": "human-centered",
@@ -573,6 +573,77 @@
       "body": "Use a contextual section/entity title and logical command groups. Preserve a stable leading icon rail and real back/forward availability.\n\nRead audience=user, locale=en for full conditions; retain current requirements and explicit unknowns.\n\n**Carbon / Fluent2 / Spectrum · conditional AG guidance (2026-10-28).** Inspect applicability and exceptions; vendor capability does not prove AG implementation.\n\n**Tabs and activation · enterprise-tab-activation.** Tabs group related sections. Use automatic activation for fast panels and manual activation for slow panels; arrows move focus, Enter/Space activates. Avoid hiding side-by-side comparisons behind tabs. A view-mode toggle may fit segmented-choice; a sequence of required steps is not a tablist. AG: tabs, segmented-choice. Check: manual/automatic behavior; selected versus focused; no clipped labels at narrow width.\n\n**Trees and long labels · enterprise-tree-navigation.** Separate expansion, selection and action. Reveal a truncated label on focus and offer adjustable width for deep hierarchies. Do not claim Spectrum drag/drop or external-drop support for AG; inspect the actual tree API and keyboard alternatives. AG: tree, resizable-panel. Check: expand versus select; full label via focus; deep narrow hierarchy; large-tree loading.\n\nPlace commands by scope before choosing icons: application menu/navigation, window native toolbar, document header, component toolbar/adjacent object. Local copy/search/wrap/zoom stays with its component. Promote only an unambiguous window/document command with real native support and shared handler/state. Hide each web action only after current-document command capability; restore fallback on reload/bridge loss. Remove a redundant row only after mapping every item to a reachable destination; retain meaningful local filters/status. Native menu+toolbar duplication is valid; a duplicate HTML strip is not needed. Preserve labels for consequential actions, names/states/focus/touch and platform-owned native tooltip behavior. Measure reachability and height; saved pixels do not prove task speed. Read window-command-placement.md for the matrix and migration gate. This is AG policy, not native/AT qualification."
     },
     {
+      "id": "mobile-compact-navigation",
+      "title": "Compact mobile navigation and hamburger menus",
+      "summary": "Keep frequent destinations visible. Choose a disclosure, drawer or bottom sheet for secondary links.",
+      "tags": [
+        "mobile",
+        "navigation",
+        "burger-menu",
+        "hamburger",
+        "disclosure",
+        "drawer",
+        "bottom-sheet",
+        "compact-menu",
+        "design-book",
+        "мобильное меню",
+        "бургер меню",
+        "нижняя навигация"
+      ],
+      "ruleIds": [
+        "predictable-navigation",
+        "accessible-name",
+        "disclosure-state",
+        "keyboard-flow",
+        "zoom-reflow",
+        "target-size",
+        "layout-group-spacing"
+      ],
+      "sources": [
+        {
+          "title": "Meta Astryx — Mobile prototypes",
+          "url": "https://astryx.atmeta.com/sandbox/pages/mobile-prototypes/",
+          "kind": "primary"
+        },
+        {
+          "title": "W3C APG — Disclosure Navigation",
+          "url": "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/",
+          "kind": "primary"
+        },
+        {
+          "title": "W3C APG — Modal Dialog",
+          "url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+          "kind": "primary"
+        },
+        {
+          "title": "Apple HIG — Tab bars",
+          "url": "https://developer.apple.com/design/human-interface-guidelines/tab-bars",
+          "kind": "primary"
+        },
+        {
+          "title": "WCAG 2.2 — Target Size (Minimum)",
+          "url": "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
+          "kind": "primary"
+        },
+        {
+          "title": "Material UI — App Bar",
+          "url": "https://mui.com/material-ui/react-app-bar/",
+          "kind": "primary"
+        }
+      ],
+      "locale": "en",
+      "requestedLocale": "en",
+      "audience": "agent",
+      "availableLocales": [
+        "ru",
+        "en"
+      ],
+      "sourceHash": "0bd88bf081352977f480a66a10278dab7953ffd1221daac3fd9b6f2e2fd55717",
+      "fallbackUsed": false,
+      "contentMode": "agent-instructions",
+      "body": "Keep frequent top-level destinations visible as labelled links or bottom navigation. For secondary destinations choose mobile-navigation: disclosure for a short group, drawer for long or hierarchical navigation, sheet for a short contextual list. Use actual links in nav, host-owned aria-current and an icon-only, borderless three-line trigger in a familiar header. Preserve the accessible name, expanded state and visible keyboard focus; keep the hamburger trigger fixed in both disclosure states. Check 320 CSS px, 200% text, 44 CSS px touch targets (AG recommendation), safe areas, keyboard, last-link reachability, Escape and return focus for modals. Test the full route in the live mobile preview and confirm touch/safe areas on a real device when applicable. For a dismissible bottom sheet, enable swipeToClose from the handle and preserve body scrolling, a close button and Escape."
+    },
+    {
       "id": "feedback",
       "title": "States and recovery",
       "summary": "Differentiate loading, empty, error and confirmed outcomes.",
@@ -720,10 +791,10 @@
         "ru",
         "en"
       ],
-      "sourceHash": "47f352cfb8cb3b1ae3efc4651a4d601bc254757d29054b3648f252b525eb53df",
+      "sourceHash": "dad26aa5889228696f3f8decd7b235ba4cc528a5678e0210cd457b6119fd2c8e",
       "fallbackUsed": false,
       "contentMode": "agent-instructions",
-      "body": "Use persistent labels, appropriate controls and clear required/optional distinctions. Validate with a specific correction near the relevant field; preserve input after errors.\n\nRead audience=user, locale=en for full conditions; retain current requirements and explicit unknowns.\n\n**Carbon / Fluent2 / Spectrum · conditional AG guidance (2026-10-28).** Inspect applicability and exceptions; vendor capability does not prove AG implementation.\n\n**Text input and textarea · enterprise-text-entry.** Use field for a short value and textarea for paragraphs. Size for expected input; keep a visible label and useful helper text. Avoid redundant placeholder/helper copy. Carbon defaults to resizing while Fluent opts in; AG chooses vertical resize for chart context. AG: field, textarea. Check: label/control association; multiline paste and native reset; narrow and200% text; readonly remains selectable.\n\n**Select or combobox · enterprise-selection.** Use select for a short closed list and combobox for searchable long lists. Filtering does not by itself authorize free-form values. AG dropdown-select is single-choice and closed-value; multiselect/freeform require a separately checked contract. AG: select, dropdown-select. Check: keyboard open/select/Escape; no-match versus server failure; selected value after filtering.\n\n**Checkbox, radio and switch · enterprise-choice-commit.** Use checkboxes for independent choices, radio for one of a group, and a switch for an immediate setting. Make commit timing explicit. This is Fluent guidance, not a ban on immediate preview checkboxes. Do not turn consent into a switch; no standalone AG switch is claimed. AG: segmented-choice, field. Check: commit timing; group name and selected state; mixed parent state; rollback on failed save."
+      "body": "Use persistent labels, appropriate controls and clear required/optional distinctions. Validate with a specific correction near the relevant field; preserve input after errors.\n\nRead audience=user, locale=en for full conditions; retain current requirements and explicit unknowns.\n\n**Carbon / Fluent2 / Spectrum · conditional AG guidance (2026-10-28).** Inspect applicability and exceptions; vendor capability does not prove AG implementation.\n\n**Text input and textarea · enterprise-text-entry.** Use field for a short value and textarea for paragraphs. Size for expected input; keep a visible label and useful helper text. Avoid redundant placeholder/helper copy. Carbon defaults to resizing while Fluent opts in; AG chooses vertical resize for chart context. AG: field, textarea. Check: label/control association; multiline paste and native reset; narrow and200% text; readonly remains selectable.\n\n**Select or combobox · enterprise-selection.** Use select for a short closed list and combobox for searchable long lists. Filtering does not by itself authorize free-form values. AG dropdown-select is single-choice and closed-value; multiselect/freeform require a separately checked contract. AG: select, dropdown-select. Check: keyboard open/select/Escape; no-match versus server failure; selected value after filtering.\n\n**Checkbox, radio and switch · enterprise-choice-commit.** Use checkboxes for independent choices, radio for one of a group, and a switch for an immediate setting. Make commit timing explicit. This is Fluent guidance, not a ban on immediate preview checkboxes. Do not turn consent into a switch; no standalone AG switch is claimed. AG: segmented-choice, field. Check: commit timing; group name and selected state; mixed parent state; rollback on failed save.\n\nFor dropdowns, read engineering-interface-density and look up exact catalog IDs before markup. Use createSelect for short native single choice, createDropdownSelect for local search/dynamic options, and createMenu for commands. Verify pinned exports and design_checks."
     },
     {
       "id": "data",
@@ -1514,6 +1585,60 @@
       "fallbackUsed": false,
       "contentMode": "agent-instructions",
       "body": "For uniform inset circular arcs use max(0,outerRadius−inset), clamped to child size. This does not model every continuous/asymmetric/native shape.\n\nRead audience=user, locale=en for full conditions; retain current requirements and explicit unknowns."
+    },
+    {
+      "id": "landing-page-workflow",
+      "title": "Landing page workflow: offer to verified signup",
+      "summary": "A short route for building a landing page and iterating from observed browser evidence.",
+      "tags": [
+        "лендинг",
+        "посадочная страница",
+        "landing page",
+        "landing page workflow",
+        "hero",
+        "CTA",
+        "форма заявки",
+        "лендинг с формой заявки",
+        "landing page with signup form",
+        "waitlist landing",
+        "мобильная навигация лендинга",
+        "landing page mobile navigation"
+      ],
+      "ruleIds": [
+        "scenario-first",
+        "visual-priority",
+        "form-row-reflow-order",
+        "layout-width-scenarios",
+        "secure-web-actions-guidance"
+      ],
+      "sources": [
+        {
+          "title": "Meta Astryx: agent-facing build workflow",
+          "url": "https://github.com/meta/astryx/tree/e7926fed6e0682c4ac07e34a4bd9fd52463cd272",
+          "kind": "primary"
+        },
+        {
+          "title": "Adobe Research: Agentic Design Review System",
+          "url": "https://research.adobe.com/news/agentic-design-review-system-teaching-ai-to-review-graphic-designs-the-way-experts-do/",
+          "kind": "primary"
+        },
+        {
+          "title": "Vision2Web: Agent Verification",
+          "url": "https://proceedings.mlr.press/v306/he26n.html",
+          "kind": "primary"
+        }
+      ],
+      "locale": "en",
+      "requestedLocale": "en",
+      "audience": "agent",
+      "availableLocales": [
+        "ru",
+        "en"
+      ],
+      "sourceHash": "e529bd14a067e07eedb68fb31373f254ed0128694f6b1fe6068593e53af3468c",
+      "fallbackUsed": false,
+      "contentMode": "agent-instructions",
+      "body": "Define the audience, offer and known facts. Place the main action after the offer in the hero. Pin catalogRevision and policyHash. Pick a purpose-fit grid and inspect exact component contracts. Keep a few short mobile section links visible in a compact row or balanced grid. Preserve touch targets, Tab order and visible focus as text wraps or stacks. Show two short exclusive options in a labelled radio group such as segmented-choice. Mark the selected option and carry the card selection into the form. Test the whole page through the footer. By keyboard follow the hero action and section links, toggle FAQ, choose an offer, change the form choice, reject invalid email, correct it and confirm the selected option and actual delivery status. Repeat the primary flow at 320 CSS px. Check normal and narrow widths at 100% and 200% text, including nested columns. Run changed-block and layout-width checks. Read navigation, form-row-layout and secure-web-actions as applicable."
     },
     {
       "id": "creative-direction",
@@ -4555,7 +4680,9 @@
         "mesh gradient",
         "mesh-gradient",
         "меш",
-        "градиент"
+        "градиент",
+        "цветные пятна на фоне",
+        "gradient blobs background"
       ],
       "ruleIds": [
         "learnui-mesh-gradients-guidance"
@@ -5811,10 +5938,10 @@
         "ru",
         "en"
       ],
-      "sourceHash": "8cc9b7980fb7104f7c602d72b9c4cb9f0571d9e4eb8d7f74e45f3cc3e1818d27",
+      "sourceHash": "260c2edb16c3e55a66eced083705e0fbd432e618f35df284ec7dffe7991e1588",
       "fallbackUsed": false,
       "contentMode": "agent-instructions",
-      "body": "# Component and inner-column width audit\n\nMeasure the allocated root AND meaningful inner text columns. Use auditInterface(localRoot).layoutWidths / auditLayoutWidths from @ag-design/components/audit after fonts and layout settle. Declare data-ag-width=\"fill\" on roots filling an allocated wrapper; data-ag-width=\"content\" on meaningful prose columns. Optional data-ag-width-min-em=0.5..100 expresses a purpose-specific minimum.12em is AG diagnostic guidance, not a universal WCAG width. Intentionally narrow rails/icons need their own purpose, not a prose rule.\n\nContained undeclared roots and suspicious undeclared text columns remain inferred/unknown. Numeric deficit>1CSSpx fails. Hidden is excluded with a reason; visible disabled controls remain eligible. Detached, unsupported multi-track fill slots, transforms/individual transforms/zoom, vertical writing, unmeasurable and truncated capture remain unknown. Reports retain anonymous positions/dimensions/font sizes, never literal text/private IDs/field values.\n\nBefore completion preserve revision/expected targets and run normal,narrow(actualviewport<=320CSSpx),text200 and narrow-text200. This AG matrix uses measured CSS font growth>=1.99relative to normal; a textScale label or browser zoom alone does not prove this particular mechanism. WCAG permits multiple scaling methods; this contract is not accessibility certification. Use the same declaration/minimum across scenarios and all visible changed nested elements. Resolve discovered candidates, then recapture. Missing/stale/hidden-only/truncated/unsupported scopes are not PASS.\n\nPass layout_width_review={revision,blocks:[{blockId,targets:[...],samples:[{scenarioId,revision,report:audit.layoutWidths},...]}],exclusions?:[{blockId,reason}]} to design_evaluate_interface with changed_block_review. Cover every changed block or state a precise nonvisual exclusion. The server recomputes width results and four-scenario coverage; inspect layoutWidthReview.cases/unchecked and require gatepass plus completionGatepass.128widthcases maximum; partition larger declared scopes explicitly. For design_report_checks put the same bundle in designReview.layoutWidthReview. Manual width0/pass cannot bypass missing structured evidence. Re-read current policyHash; older policy passes remain historical.\n\nKeep host palette, actions, data, semantic order and Pinterest catalogue. Fix allocated inline sizing, local container queries and nested selector specificity. A long real tool may keep a reachable top-aligned catalogue scroller; do not conceal a collapsed column with more height. Numeric geometry remains separate from optics, keyboard/AT/native and load qualification.\n"
+      "body": "# Component and inner-column width audit\n\nMeasure the allocated root AND meaningful inner text columns. Use auditInterface(localRoot).layoutWidths / auditLayoutWidths from @ag-design/components/audit after fonts and layout settle. Declare data-ag-width=\"fill\" on roots filling an allocated wrapper; data-ag-width=\"content\" on meaningful prose columns. Optional data-ag-width-min-em=0.5..100 expresses a purpose-specific minimum.12em is AG diagnostic guidance, not a universal WCAG width. Intentionally narrow rails/icons need their own purpose, not a prose rule.\n\nContained undeclared roots and suspicious undeclared text columns remain inferred/unknown. Numeric deficit>1CSSpx fails. Hidden is excluded with a reason; visible disabled controls remain eligible. Detached, unsupported multi-track fill slots, transforms/individual transforms/zoom, vertical writing, unmeasurable and truncated capture remain unknown. Reports retain anonymous positions/dimensions/font sizes, never literal text/private IDs/field values.\n\nBefore completion record the revision and expected targets. After fonts and layout settle, capture two pairs at a fixed viewport width within each pair.\n\n- Use the same actual innerWidth greater than 320 CSS px for normal and text200.\n- Use the same actual innerWidth of at most 320 CSS px for narrow and narrow-text200.\n\nFor each visible target the measured fontSize must at least double from its own baseline in that pair. A ratio of 1.99 remains unknown. For example, values of 16/32/32/32 for normal/narrow/text200/narrow-text200 do not demonstrate enlargement at narrow width. Neither a textScale label nor browser zoom alone establishes font growth. This AG diagnostic covers one scaling mechanism allowed by WCAG. Keep the same declaration and minimum across scenarios. Resolve discovered candidates and capture again.\n\nmissingCases counts each unchecked address once. If the baseline is absent the enlarged target retains its geometry with pairVerified=false. incompleteScenarios identifies scopes with missing evidence or no visible measurement. A missing report sets missingReview=true. None of these cases permits completion.\n\nPass layout_width_review={revision,blocks:[{blockId,targets:[...],samples:[{scenarioId,revision,report:audit.layoutWidths},...]}],exclusions?:[{blockId,reason}]} to design_evaluate_interface with changed_block_review. Cover every changed block or state a precise nonvisual exclusion. The server recomputes width results and four-scenario coverage; inspect layoutWidthReview.cases/unchecked and require gatepass plus completionGatepass.128widthcases maximum; partition larger declared scopes explicitly. For design_report_checks put the same bundle in designReview.layoutWidthReview. Manual width0/pass cannot bypass missing structured evidence. Re-read current policyHash; older policy passes remain historical.\n\nKeep host palette, actions, data, semantic order and Pinterest catalogue. Fix allocated inline sizing, local container queries and nested selector specificity. A long real tool may keep a reachable top-aligned catalogue scroller; do not conceal a collapsed column with more height. Numeric geometry remains separate from optics, keyboard/AT/native and load qualification.\n"
     },
     {
       "id": "atomic-design-composition",
@@ -5896,27 +6023,25 @@
         {
           "title": "Moxen — Parrilla",
           "url": "https://moxen.cl/recursos/parrilla/",
-          "kind": "primary",
-          "note": "Публичное описание поведения демо. Реализация ag-design самостоятельная."
+          "kind": "primary"
         },
         {
           "title": "W3C — Dragging Movements",
           "url": "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html",
-          "kind": "primary",
-          "note": "Действие должно быть доступно одним указателем без перетаскивания."
+          "kind": "primary"
         }
       ],
-      "body": "Use createLayoutDropPreview inside a declared editable row, column or grid. Show the reserved insertion slot and let neighbors reflow. Hit-test against original positions so animated neighbors cannot move targets under a stationary pointer.\n\nCommit semantic order once with undo. Escape and lost capture restore the original paint. Reflow immediately with reduced motion. Offer single-click move controls, retain focus and announce the new order.\n\nAdapt factory content to the width of its own block. Keep the name, key value and action in the compact variant, and add breakdowns or context when space allows. Use container queries to reveal already loaded details. Pass an explicit density to the factory when rendering or data fetching changes. Preserve block state and keep critical statuses and actions available.\n\nThe ag-design composition sandbox applies this to Row, Column and Grid groups. Use free positioning for coordinates and intentional overlap. Use drag-drop for transfers between lists. Test drop, cancellation, pointer tracking, the last slot, RTL, narrow width and 200% text.",
-      "sourceHash": "9a0cb85fae1f5965fa001dc8be9040d48223e0a0b46d0aa75eebfe2eeab12076",
       "locale": "en",
       "requestedLocale": "en",
-      "fallbackUsed": false,
-      "contentMode": "agent-instructions",
       "audience": "agent",
       "availableLocales": [
         "ru",
         "en"
-      ]
+      ],
+      "sourceHash": "9a0cb85fae1f5965fa001dc8be9040d48223e0a0b46d0aa75eebfe2eeab12076",
+      "fallbackUsed": false,
+      "contentMode": "agent-instructions",
+      "body": "Use createLayoutDropPreview inside a declared editable row, column or grid. Show the reserved insertion slot and let neighbors reflow. Hit-test against original positions so animated neighbors cannot move targets under a stationary pointer.\n\nCommit semantic order once with undo. Escape and lost capture restore the original paint. Reflow immediately with reduced motion. Offer single-click move controls, retain focus and announce the new order.\n\nAdapt factory content to the width of its own block. Keep the name, key value and action in the compact variant, and add breakdowns or context when space allows. Use container queries to reveal already loaded details. Pass an explicit density to the factory when rendering or data fetching changes. Preserve block state and keep critical statuses and actions available.\n\nThe ag-design composition sandbox applies this to Row, Column and Grid groups. Use free positioning for coordinates and intentional overlap. Use drag-drop for transfers between lists. Test drop, cancellation, pointer tracking, the last slot, RTL, narrow width and 200% text."
     },
     {
       "id": "figma-design-workflow",
@@ -5985,6 +6110,159 @@
       "fallbackUsed": false,
       "contentMode": "agent-instructions",
       "body": "Apply current design_brief and reuse from design_search. Use layout-grid-selection and nested-layout-grids to choose scope. Map shared tracks to nested Auto Layout, keep label/control/hint alignment per form-row-layout and show normal/narrow frames with representative content and larger text. Map behavior to variants, content to component properties, and host semantic roles to Variables/Modes. Check actual color pairs via design_color_scheme. Hand off block ID, rule, width, state, roles and expected interaction. Submit changed_block_review via design_evaluate_interface in the implementation with normal/narrow/text200/narrow-text200, form and width measurements, keyboard and accessibility evidence. Treat missing runtime evidence as unknown."
+    },
+    {
+      "id": "engineering-interface-density",
+      "title": "Engineering interfaces: density, icons and selection controls",
+      "summary": "Compact operational panels, icon-first commands and explicit selection of an AG dropdown factory.",
+      "tags": [
+        "engineering",
+        "engineering interfaces",
+        "compact density",
+        "dense toolbar",
+        "icon-only",
+        "dropdown",
+        "combobox",
+        "инженерные интерфейсы",
+        "плотные блоки",
+        "компактность",
+        "иконки вместо кнопок",
+        "выпадающий список",
+        "фильтр без поиска",
+        "stage:component",
+        "stage:review",
+        "engineering-pipeline-status",
+        "pipeline status",
+        "step retry",
+        "статусы пайплайна",
+        "перезапуск этапа"
+      ],
+      "ruleIds": [
+        "engineering-compact-density",
+        "engineering-icon-first-actions",
+        "enterprise-selection"
+      ],
+      "sources": [
+        {
+          "title": "Apple HIG — Toolbars",
+          "url": "https://developer.apple.com/design/human-interface-guidelines/toolbars",
+          "kind": "primary"
+        },
+        {
+          "title": "W3C — Target Size (Minimum)",
+          "url": "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
+          "kind": "primary"
+        },
+        {
+          "title": "W3C — Name, Role, Value",
+          "url": "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html",
+          "kind": "primary"
+        },
+        {
+          "title": "W3C — Content on Hover or Focus",
+          "url": "https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html",
+          "kind": "primary"
+        },
+        {
+          "title": "WAI APG — Combobox",
+          "url": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/",
+          "kind": "primary"
+        },
+        {
+          "title": "WAI APG — Menu Button",
+          "url": "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/",
+          "kind": "primary"
+        }
+      ],
+      "locale": "en",
+      "requestedLocale": "en",
+      "audience": "agent",
+      "availableLocales": [
+        "ru",
+        "en"
+      ],
+      "sourceHash": "992418da3ec2fbe446a1f2c41a9c2b05fb82eba64002773642d3e3922248c5bd",
+      "fallbackUsed": false,
+      "contentMode": "agent-instructions",
+      "body": "Start dense engineering toolbars, filters, tables and inspectors at AG compact density (32 CSS px on supported controls); preserve full targets, readable values and group boundaries. Use touch (44 CSS px) where coarse-pointer use warrants it. Verify wrapping at narrow width and 200% text. Prefer icon-only native buttons for familiar secondary commands with a clear object, localized accessible name, focus, state, and shared 250 ms web hover tooltip. Keep visible text for ambiguous or consequential commands and selected values.\n\nFor a dropdown, inspect exact IDs before markup. Short single choice without search: select/createSelect. Local searchable single choice or dynamic options: dropdown-select/createDropdownSelect (setOptions; searchable:false when applicable). Commands: menu/createMenu. A few simultaneous choices: segmented-choice/createSegmentedChoice. createSelect has setValue and currently lacks setOptions. Inspect the pinned package and design_checks. A broad search miss or draft flag does not prove absence. Document native fallback with AG indicator geometry and checks for focus, keyboard, value/reset, disabled/error, themes and 320 CSS px/200% text.\n\n### Pipeline status and retry\n\nUse engineering-pipeline-status for timed pipelines, step diagnostics and selective retry. Display wall-clock elapsed time after the title and distinguish cached, skipped, pending, partial and failed outcomes with a symbol plus name/state. Open step details in a host working window. Keep real duration, reported reason and last recovered failure visible. Restore focus and preserve minimized details. Make retry-group scope explicit; host validates dependencies and preserves valid layers. Check cold/cache, optional failure, scoped retry, keyboard and 320 CSS px / 200% text. Match the UI and MCP run ID, elapsed time, step states, reasons and retry groups. AG Media reference: 87423ae; media_pipeline_status / media_graph_job."
+    },
+    {
+      "id": "workspace-extensions",
+      "title": "Extension workspaces",
+      "summary": "Register extensions in shared navigation and synchronize selection across a list, map and inspector.",
+      "tags": [
+        "workspace extension",
+        "shared shell",
+        "linked map",
+        "stage:component",
+        "рабочие области",
+        "расширения",
+        "карта и список"
+      ],
+      "ruleIds": [
+        "layout-semantic-groups",
+        "keyboard-flow",
+        "honest-states"
+      ],
+      "sources": [
+        {
+          "title": "W3C — Focus Order",
+          "url": "https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html",
+          "kind": "primary"
+        },
+        {
+          "title": "W3C — Reflow",
+          "url": "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
+          "kind": "primary"
+        }
+      ],
+      "locale": "en",
+      "requestedLocale": "en",
+      "audience": "agent",
+      "availableLocales": [
+        "ru",
+        "en"
+      ],
+      "sourceHash": "43f092118ae9cf6a92ea3040533e6fda6a35afca9cca7b7176ee44453d311fa5",
+      "fallbackUsed": false,
+      "contentMode": "agent-instructions",
+      "body": "Use workspace-extensions and inspect linked-map-workspace. The host owns navigation, route/history, access checks, focus and shared tokens. Register the core workspace first, then host-approved namespaced descriptors (id, localized label, mount) with createWorkspaceShell. Mount returns a fresh element and optional dispose. Use the AbortSignal and release map resources/subscriptions on exit. Host owns persistence and routing. Use one stable record ID for list, marker and inspector through createLinkedMapWorkspace. Preserve selection on refresh if present. Unmapped records stay readable in the list and inspector. Verify keyboard selection in both directions, empty/removed selection, unregister fallback, and container reflow at 320 CSS px and 200% text."
+    },
+    {
+      "id": "project-design-books",
+      "title": "Project design books and A/B/C approval",
+      "summary": "Keep project components and styles with source. Approve one visual alternative before assembly.",
+      "tags": [
+        "design-book",
+        "project",
+        "компоненты",
+        "проект",
+        "a/b/c",
+        "approval",
+        "icon-only"
+      ],
+      "ruleIds": [
+        "project-design-book-workflow",
+        "action-name-state"
+      ],
+      "sources": [
+        {
+          "title": "AG Design — project book workflow",
+          "url": "https://github.com/PonomarevRA/ag-design/blob/main/packages/rules/project-design-books.md",
+          "kind": "ag-policy"
+        }
+      ],
+      "locale": "en",
+      "requestedLocale": "en",
+      "audience": "agent",
+      "availableLocales": [
+        "ru",
+        "en"
+      ],
+      "sourceHash": "a9eea3ecb8dab75fdbd531f35723e09cd0a8c7061c09e4c597554aa0891adbac",
+      "fallbackUsed": false,
+      "contentMode": "agent-instructions",
+      "body": "Start a new interface with its repository-owned design book. Keep declarations, documentation, states and implementation locations in `design/components/<id>` and semantic colors and themes in `design/styles`. Inspect suitable AG Design components first and record `baseComponentIds`. Connect the folder in Project design books or publish its snapshot over MCP.\n\nFor a new or visually redesigned component, render three comparable alternatives A/B/C in AG Design with identical data, states and theme. The user approves one or explicitly delegates choice for the project and can revoke that permission. Assemble the final interface only after reading `readyForIntegration: true` for the current revision. Changes make the component pending again. Verify actual behavior and accessibility separately.\n\nRecord which actions use icons or text. Familiar scoped actions may use an icon with an accessible name, focus and a sufficient target; ambiguous or consequential actions need a visible label. Verify operation without hover.\n\nUse design_project_books to read a revision, design_import_project_book for the metadata snapshot, and design_agent_choose_project_variant only if explicit user delegation is on. Never infer consent from an import, agent response or passing check."
     }
   ]
 }

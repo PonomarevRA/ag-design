@@ -1,3 +1,5 @@
+@import "../vendor/ag-design/mobile-navigation.css";
+
 /* Host demo chrome and native forms. Existing styles own palettes, charts and component internals. */
 .demo-system-ready {
   --demo-gap: 1.5rem;
@@ -469,7 +471,7 @@
   --demo-on-accent: #ffffff;
   --demo-surface: #ffffff;
   --demo-alt: #eae4ff;
-  --demo-border: #c8bfdf;
+  --demo-border: #817299;
 }
 
 .demo-system-header {
@@ -599,18 +601,50 @@
   }
 }
 
-.demo-side-menu > summary {
-  min-height: 2.75rem;
-  padding: 0.625rem;
-  cursor: pointer;
+.demo-mobile-nav {
+  --ag-font: system-ui, sans-serif;
+  --ag-space-1: 4px;
+  --ag-space-2: 8px;
+  --ag-space-3: 12px;
+  --ag-space-4: 16px;
+  --ag-icon-size: 20px;
+  --ag-control-height: 44px;
+  --ag-radius-control: 8px;
+  --ag-radius-panel: 16px;
+  --ag-text: var(--demo-text);
+  --ag-muted: var(--demo-muted);
+  --ag-surface: var(--demo-surface);
+  --ag-surface-alt: var(--demo-alt);
+  --ag-accent: var(--demo-accent);
+  --ag-border: var(--demo-border);
 }
-@media (min-width: 761px) {
-  .demo-side-menu[open] {
-    display: contents;
-  }
-  .demo-side-menu > summary {
-    display: none;
-  }
+.demo-mobile-nav .ag-mobile-nav__trigger {
+  color: var(--demo-text);
+}
+.demo-mobile-nav .ag-mobile-nav__links a {
+  color: var(--demo-text);
+}
+/* The Violet sidebar is a dark gradient. The drawer itself uses light tokens. */
+[data-style="violet-soft-3d"] .sidebar .demo-side-menu .ag-mobile-nav__trigger {
+  color: #fff;
+}
+[data-style="violet-soft-3d"]
+  .sidebar
+  .demo-side-menu
+  .ag-mobile-nav__trigger:is(:hover, [aria-expanded="true"]) {
+  background: #4626a4;
+}
+[data-style="violet-soft-3d"]
+  .sidebar
+  .demo-side-menu
+  .ag-mobile-nav__trigger:focus-visible {
+  outline-color: #fff;
+}
+[data-style="violet-soft-3d"] .sidebar .nav-count {
+  color: var(--demo-text);
+}
+.demo-side-menu {
+  display: none;
 }
 @media (max-width: 760px) {
   .demo-system-ready[data-example="cms"] .cms-workspace {
@@ -619,27 +653,27 @@
   .demo-system-ready[data-example="cms"] .cms-header {
     padding-inline: 1rem;
   }
-  .demo-system-ready
-    :is(.cms-sidebar, .dashboard-sidebar, .sidebar)
-    .demo-side-menu {
-    width: 100%;
+  .demo-system-ready .demo-with-mobile-menu {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
-  .demo-system-ready .demo-side-menu nav {
+  .demo-system-ready .demo-with-mobile-menu > nav:not(.ag-mobile-nav__links) {
+    display: none;
+  }
+  .demo-side-menu {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .demo-system-ready .demo-side-menu .ag-mobile-nav__links {
+    display: block;
+    margin: 0;
     overflow: visible;
-    white-space: normal;
   }
-  .demo-system-ready .demo-side-menu nav a {
-    min-width: 0;
-    width: auto;
+  .demo-system-ready .demo-side-menu .ag-mobile-nav__links a {
+    justify-content: flex-start;
+    font-size: inherit;
     white-space: normal;
-  }
-  .demo-system-ready .demo-side-menu > summary {
-    border: 1px solid currentColor;
-    border-radius: 8px;
-    margin-block-start: 0.5rem;
-    font-size: 0.875rem;
   }
 }
 

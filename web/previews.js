@@ -1,3 +1,5 @@
+import { buildEngineeringSample, engineeringSampleIds } from "./run-controls-sample.js";
+import { buildMobileNavigationSample } from "./mobile-navigation-sample.js";
 import { buildLayoutDropSample } from "./layout-drop-sample.js";
 import { buildBentoSample } from "./bento-grid-sample.js";
 import {buildWidgetListSample} from "./widget-list-sample.js";
@@ -54,11 +56,15 @@ import {
   applyColorProfile,
 } from "./vendor/ag-design/index.js";
 import { buildAsciiSample } from "./ascii-sample.js";
+import { buildLinkedMapSample } from "./linked-map-sample.js";
 import { h } from "./dom.js";
 let serial = 0;
 
 /** Real package controls power both the showcase and load tests; disposing never touches another preview. */
 export function buildSample(id, {strict = false} = {}) {
+  if (engineeringSampleIds.has(id)) return buildEngineeringSample(id);
+  if (id === "linked-map-workspace") return buildLinkedMapSample();
+  if (id === "mobile-navigation") return buildMobileNavigationSample();
   if (id === "layout-drop-preview") return buildLayoutDropSample();
   if (id === "widget-list") return buildWidgetListSample();
   if (id === "conversation-card") return buildConversationCardSample();
@@ -409,6 +415,7 @@ export function preview(id, palette, profile, definition, { presentation = "inte
   );
   const theme = activeTheme;
   if (definition?.libraryId) element.classList.add("preview--library");
+  else if (engineeringSampleIds.has(id) || id === "linked-map-workspace") element.classList.add("preview--engineering");
   if (presentation === "catalog") {
     // Keep compact catalogue geometry while exposing the same working controls as the detail view.
     element.classList.add("preview--catalog");

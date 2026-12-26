@@ -77,11 +77,11 @@ export function createBrandStudio({
     className: "studio-inspector",
     "aria-label": "Свойства доски и экрана",
   });
-  const library = h("select", { "aria-label": "Сохранённые бренд-буки" });
+  const library = h("select", { "aria-label": "Документы студии" });
   const toolbar = h("div", { className: "studio-toolbar" });
   const root = h(
     "section",
-    { className: "brand-studio", "aria-label": "Бренд-бук и клиентские пути" },
+    { className: "brand-studio", "aria-label": "Студия" },
     toolbar,
     status,
     h("div", { className: "studio-layout" }, content, inspector),
@@ -187,17 +187,24 @@ export function createBrandStudio({
     return element;
   }
 
+  /** Persist only the active document and selected tab in the host's optional browser storage. */
+  function rememberView() {
+    if (!state) return;
+    try {
+      storage?.setItem("ag-design:studio:document", state.documentId);
+      storage?.setItem("ag-design:studio:view", JSON.stringify({ documentId: state.documentId, tab: mode }));
+    } catch {
+      /* The document chooser works without local preferences. */
+    }
+  }
+
   /** A server acknowledgement is the sole committed document source. */
   function accept(value) {
     if (disposed) return;
     state = value;
     pending = null;
     retentionEditor.replaceChildren();
-    try {
-      storage?.setItem("ag-design:studio:document", state.documentId);
-    } catch {
-      /* Visible ID and list remain usable. */
-    }
+    rememberView();
     if (
       selected?.kind === "object" &&
       !state.document.board.objects.some((item) => item.id === selected.id)
@@ -306,16 +313,34 @@ export function createBrandStudio({
       mode = value;
       journey.setActive(mode === "journey");
       renderInspector();
+      rememberView();
     },
   });
   content.append(tabs.element);
+
+  /** Open the saved tab for a document or infer a starting view from its contents. */
+  function openDocument(value) {
+    let savedTab;
+    try {
+      const savedView = JSON.parse(storage?.getItem("ag-design:studio:view") || "null");
+      if (savedView?.documentId === value.documentId) savedTab = savedView.tab;
+    } catch {
+      /* The document can still open when preferences are unavailable. */
+    }
+    accept(value);
+    const isJourney = value.retention?.mode === "temporary" ||
+      (value.document.screens.length > 0 && value.document.board.objects.length === 0);
+    const defaultTab = isJourney ? "journey" : "board";
+    const tab = savedTab === "board" || savedTab === "journey" ? savedTab : defaultTab;
+    tabs.setValue(tab, { emit: true });
+  }
 
   /** List metadata without loading all screen renderers or losing the explicit selected document. */
   async function refreshList() {
     const result = await client.list();
     if (disposed) return;
     library.replaceChildren(
-      h("option", { value: "" }, "Открыть сохранённую доску…"),
+      h("option", { value: "" }, "Открыть доску или путь…"),
     );
     for (const item of result.items)
       library.append(
@@ -333,7 +358,7 @@ export function createBrandStudio({
       run(async () => {
         if (library.value) {
           selected = null;
-          accept(await client.inspect({ documentId: library.value }));
+          openDocument(await client.inspect({ documentId: library.value }));
         }
       }),
     { signal: abort.signal },
@@ -363,7 +388,7 @@ export function createBrandStudio({
         ...(temporary ? { ttlSeconds: 86400 } : {}),
       }),
     );
-    if (temporary) tabs.setValue("journey", { emit: true });
+    tabs.setValue(temporary ? "journey" : "board", { emit: true });
     await refreshList();
     board.fit();
   }
@@ -451,8 +476,12 @@ export function createBrandStudio({
   }
   toolbar.append(
     library,
-    button("Новая доска", () => create()),
+    button("Новая бренд-доска", () => create()),
     button("Новый временный путь", () => create(true)),
+  );
+  const tools = h("details", { className: "detail-disclosure studio-tools" }, h("summary", {}, "Хранение и экспорт"));
+  const toolActions = h("div", { className: "studio-toolbar" });
+  toolActions.append(
     button("Срок хранения…", async () => {
       if (!state || state.retention?.mode !== "temporary") {
         status.textContent =
@@ -501,16 +530,13 @@ export function createBrandStudio({
       await refreshList();
       tabs.setValue("journey", { emit: true });
     }),
-    undo,
-    redo,
-    inspectCurrent,
-    retry,
-    discard,
     button("SVG", () => download("svg")),
     button("JSON", () => download("json")),
     button("PPTX", () => download("pptx")),
     button("Цветовые токены", () => download("tokens")),
   );
+  tools.append(toolActions);
+  toolbar.append(undo, redo, inspectCurrent, retry, discard, tools);
 
   /** Disable mutation while a command is outstanding; a second event cannot silently race the server revision. */
   function setBusy() {
@@ -530,6 +556,8 @@ export function createBrandStudio({
     discard.hidden = !pending;
     discard.disabled = busy || !pending;
     inspectCurrent.disabled = busy || isTesting || !state;
+    tools.hidden = !state;
+    undo.hidden = redo.hidden = inspectCurrent.hidden = !state;
     if (state)
       board.update(
         state.document.board,
@@ -809,7 +837,7 @@ export function createBrandStudio({
 
   /** Binding imports an existing composition revision; no copied HTML, remote pages or arbitrary scripts are accepted. */
   async function addScreen(documentId, expected = null) {
-    if (!state) await create();
+    if (!state) await create(true);
     const source = await compositionClient.inspect({ documentId });
     if (
       expected &&
@@ -832,7 +860,7 @@ export function createBrandStudio({
   /** Build a small explicit demo on demand, through the same real composition preparation path as agents use. */
   async function demo() {
     requireResolvedCommand();
-    if (!state) await create();
+    if (!state) await create(true);
     const screens = [];
     for (const [title, label, action] of [
       ["Заявка", "Как к вам обращаться", "Продолжить"],
@@ -894,6 +922,8 @@ export function createBrandStudio({
 
   /** Edit explicit screen states and transition branches alongside the live graph. */
   function journeyInspector() {
+    if (!state.document.screens.length)
+      inspector.append(h("a", { href: "#sandbox" }, "Открыть песочницу"));
     form(
       "Экран из песочницы",
       { composition: { label: "ID композиции", value: "" } },
@@ -1089,14 +1119,14 @@ export function createBrandStudio({
     } catch {
       /* The user can open a board from the list. */
     }
-    if (saved) accept(await client.inspect({ documentId: saved }));
+    if (saved) openDocument(await client.inspect({ documentId: saved }));
     if (initialComposition && !importHandled) {
       importHandled = true;
       await addScreen(initialComposition.documentId, initialComposition);
     }
     if (!state)
       status.textContent =
-        "Создайте бренд-доску. Правила и измерения доступны в Дизайн-буке: креатив, бренд-бук, дизайн-система, клиентский путь.";
+        "Бренд-доска помогает собрать бриф и визуальный язык. Клиентский путь связывает экраны из песочницы.";
   });
   renderInspector();
   window.addEventListener(

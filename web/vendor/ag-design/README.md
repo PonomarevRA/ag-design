@@ -257,3 +257,7 @@ Code and Markdown: `createCodeViewer`, `createMarkdownViewer`, `createMarkdownEd
 
 ### Compact chart dates
 `createAmbientChart({mode:"data",labels,values,axisDates})` accepts one epoch-ms date per category; complete ISO dates/offset-bearing instants are detected when metadata is absent. Use `axisDates:false` for ISO-shaped category IDs. The axis shows initial month/year and later period changes, retaining exact labels/dates in selection and the table. `formatTimeAxisTicks` and `layoutAxisTicks` expose the same independently authored policy for agents; UTC by default. Calendar formatting never changes data coordinates. See the `data` design-book chapter.
+
+## Запуски и диагностика
+
+См. [контракты компонентов](./run-controls.md) для пошагового просмотра запуска, инспектора событий, календаря активности, пояснений к коду, квот, выбора времени и редактирования ветвлений.

@@ -1124,6 +1124,126 @@
       }
     },
     {
+      "id": "mobile-compact-navigation",
+      "title": "Компактная навигация и бургер-меню",
+      "summary": "Оставляйте частые разделы на виду. Для остальных выбирайте раскрытие, боковую или нижнюю панель.",
+      "tags": [
+        "mobile",
+        "navigation",
+        "burger-menu",
+        "hamburger",
+        "disclosure",
+        "drawer",
+        "bottom-sheet",
+        "compact-menu",
+        "design-book",
+        "мобильное меню",
+        "бургер меню",
+        "нижняя навигация"
+      ],
+      "ruleIds": [
+        "predictable-navigation",
+        "accessible-name",
+        "disclosure-state",
+        "keyboard-flow",
+        "zoom-reflow",
+        "target-size",
+        "layout-group-spacing"
+      ],
+      "sources": [
+        {
+          "title": "Meta Astryx — Mobile prototypes",
+          "url": "https://astryx.atmeta.com/sandbox/pages/mobile-prototypes/",
+          "kind": "primary",
+          "note": "Интерактивный пример в отдельной рамке телефона."
+        },
+        {
+          "title": "W3C APG — Disclosure Navigation",
+          "url": "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/",
+          "kind": "primary",
+          "note": "Семантика ссылок, состояние раскрытия и клавиатура."
+        },
+        {
+          "title": "W3C APG — Modal Dialog",
+          "url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+          "kind": "primary",
+          "note": "Начальный фокус, Escape и возврат фокуса."
+        },
+        {
+          "title": "Apple HIG — Tab bars",
+          "url": "https://developer.apple.com/design/human-interface-guidelines/tab-bars",
+          "kind": "primary",
+          "note": "Постоянная навигация по частым разделам верхнего уровня."
+        },
+        {
+          "title": "WCAG 2.2 — Target Size (Minimum)",
+          "url": "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
+          "kind": "primary",
+          "note": "Порог 24 CSS px и исключения. Рекомендация AG 44 px строже."
+        },
+        {
+          "title": "Material UI — App Bar",
+          "url": "https://mui.com/material-ui/react-app-bar/",
+          "kind": "primary",
+          "note": "Кнопка навигации в шапке использует знакомую иконку с доступным именем."
+        }
+      ],
+      "body": "## Выбор поверхности\n\n- Частые разделы верхнего уровня. Оставьте видимые подписанные ссылки или нижнюю навигацию. Для короткого лендинга сначала проверьте, помещаются ли ключевые ссылки и основное действие в компактной шапке.\n- Короткая группа второстепенных ссылок. Выберите раскрытие в потоке страницы. Сохраните привычный порядок Tab и возможность закрыть меню с клавиатуры.\n- Длинный список или дерево разделов. Выберите боковую панель с отдельной прокруткой, видимым заголовком и кнопкой закрытия. При глубокой иерархии дайте понятный путь назад.\n- Небольшой набор ссылок в текущем контексте. Выберите нижнюю панель, которую удобно открыть одной рукой. При росте списка рассмотрите отдельный экран. Если это команды над объектом, используйте меню действий с подходящей семантикой.\n\n## Реализация и проверка\n\nВ знакомой мобильной шапке используйте три горизонтальные линии без видимой подписи, заливки и рамки в обычном состоянии. Дайте кнопке доступное имя, например «Навигация», и сохраните видимый фокус, `aria-expanded` и `aria-controls`. У раскрывающегося списка сохраняйте иконку бургера и позицию кнопки при открытии и закрытии. Модальная панель может обойтись без видимого заголовка, если контекст очевиден и у диалога есть доступное имя. Для переходов используйте ссылки внутри `nav` и отмечайте текущую страницу через `aria-current=\"page\"`. Модальная панель получает видимый способ закрытия, начальный фокус внутри, Escape и возврат фокуса к кнопке. После перехода в SPA приложение переносит фокус к заголовку новой страницы.\n\nЗакладывайте 44 × 44 CSS px как рекомендацию AG для сенсорных целей. Учитывайте безопасные зоны устройства и длинные подписи. Проверьте ширину 320 CSS px, текст 200%, клавиатуру и касание, достижимость последней ссылки и отсутствие горизонтальной прокрутки всей страницы. Если есть жест, продублируйте его кнопкой. Мобильное превью позволяет проверять реальные переходы, геометрию и фокус внутри кадра. Сенсорный ввод и системные безопасные зоны дополнительно проверяйте на устройстве.\n\nКомпонент `mobile-navigation` предоставляет `disclosure`, `drawer` и `sheet`. Приложение задаёт маршруты, активный раздел и собственную иерархию.\n\nДля нижней панели можно включить `swipeToClose`. Покажите ручку в шапке и оставьте прокрутку списка независимой. Сохраняйте кнопку закрытия и Escape. Проверьте короткий и боковой жесты, отмену и возврат фокуса.",
+      "lesson": {
+        "group": "interface",
+        "takeaway": "Частые переходы остаются видимыми, редкие открываются там, где их удобно искать.",
+        "scenario": "Пользователь на телефоне переключается между занятиями и прогрессом.",
+        "before": "Главные разделы и настройки спрятаны в одном длинном меню.",
+        "after": "Частые разделы подписаны и видны. Второстепенные ссылки открываются из компактной кнопки.",
+        "figure": {
+          "kind": "structure",
+          "labels": [
+            "Частые разделы",
+            "Меню",
+            "Другие разделы"
+          ]
+        },
+        "practice": [
+          "Проверьте клавиатуру и касание",
+          "Откройте последнюю ссылку при 320 px и тексте 200%",
+          "Проверьте возврат фокуса после Escape"
+        ]
+      },
+      "localizations": {
+        "en": {
+          "title": "Compact mobile navigation and hamburger menus",
+          "summary": "Keep frequent destinations visible. Choose a disclosure, drawer or bottom sheet for secondary links.",
+          "body": "## Choose the surface\n\nKeep frequently used top-level destinations visible as labelled links or bottom navigation. For a short landing page, try fitting the key links and primary action in the compact header first.\n\nUse an in-flow disclosure for a short secondary group. Use a drawer for long or hierarchical destinations and keep its close control and any useful heading visible while the links scroll. Use a bottom sheet for a short contextual list; consider a dedicated page when the list grows. Use a command menu for actions on an object.\n\n## Implement and verify\n\nIn a familiar mobile header use a three-line icon without a visible label, fill or border at rest. Give the button an accessible name such as Navigation, with visible focus, aria-expanded and aria-controls. Keep the hamburger icon and trigger position stable when the disclosure opens or closes. A modal panel may omit a visible heading when the context is clear and the dialog has an accessible name. Put real links in a nav landmark, mark the committed page with aria-current, and keep the mobile controls at least 44 CSS px as an AG recommendation. Modal panels need an explicit close control, initial focus, Escape and focus return. After SPA navigation, let the host focus the new heading. Check safe areas, long labels, 320 CSS px, 200% text, touch, keyboard, reachability of the last link and page overflow. Pair a gesture with a visible control. Use mobile-navigation with disclosure, drawer or sheet, and keep route state in the host.\n\nA bottom sheet can enable swipeToClose. Start the gesture at a visible handle and preserve native list scrolling, a close button and Escape. Check short and sideways gestures, cancellation and focus return.",
+          "sourceHash": "0bd88bf081352977f480a66a10278dab7953ffd1221daac3fd9b6f2e2fd55717",
+          "lesson": {
+            "group": "interface",
+            "takeaway": "Keep frequent destinations visible and make secondary links easy to find.",
+            "scenario": "A learner switches between courses and progress on a phone.",
+            "before": "One long menu hides both the main sections and settings.",
+            "after": "Frequent sections stay visible. A compact control opens the secondary links.",
+            "practice": [
+              "Test keyboard and touch",
+              "Reach the last link at 320 px and 200% text",
+              "Confirm focus return after Escape"
+            ],
+            "figure": {
+              "kind": "structure",
+              "labels": [
+                "Frequent destinations",
+                "Menu",
+                "More destinations"
+              ]
+            }
+          }
+        }
+      },
+      "agentInstructions": {
+        "language": "en",
+        "sourceHash": "0bd88bf081352977f480a66a10278dab7953ffd1221daac3fd9b6f2e2fd55717",
+        "body": "Keep frequent top-level destinations visible as labelled links or bottom navigation. For secondary destinations choose mobile-navigation: disclosure for a short group, drawer for long or hierarchical navigation, sheet for a short contextual list. Use actual links in nav, host-owned aria-current and an icon-only, borderless three-line trigger in a familiar header. Preserve the accessible name, expanded state and visible keyboard focus; keep the hamburger trigger fixed in both disclosure states. Check 320 CSS px, 200% text, 44 CSS px touch targets (AG recommendation), safe areas, keyboard, last-link reachability, Escape and return focus for modals. Test the full route in the live mobile preview and confirm touch/safe areas on a real device when applicable. For a dismissible bottom sheet, enable swipeToClose from the handle and preserve body scrolling, a close button and Escape."
+      }
+    },
+    {
       "id": "feedback",
       "title": "Состояния и восстановление",
       "summary": "Пустота, загрузка, ошибка и устаревшие данные различимы.",
@@ -1324,13 +1444,13 @@
           "note": "Read2026-10-28; conditional product guidance, not universal AG numbers or qualification."
         }
       ],
-      "body": "**Правило AG.** У поля постоянная label; placeholder показывает пример, а не заменяет название. Единицы и диапазон рядом с вводом. Связанные поля сгруппированы, обязательность объяснена текстом.\n\n**Пример.** «Интервал опроса, секунды» содержит допустимый диапазон и локальную причину отказа. Сохранение сообщает результат; ошибка не сбрасывает остальные настройки.\n\n**Проверка.** Tab/Shift+Tab, вставка, очистка, неверный формат, длинное значение, отправка Enter. Ошибка связана с полем программно. Парсер и сервер проверяют ограничения независимо от визуального контроля. Не переводите фокус при каждом изменении символа.\n\n**Carbon / Fluent2 / Spectrum · условные рекомендации AG (2026-10-28).** Читайте назначение и исключения; внешний компонент не доказывает наличие функции в AG.\n\n**Поле и textarea · enterprise-text-entry.** Однострочное значение — field, комментарий или абзацы — textarea. Высота соответствует ожидаемому вводу, подпись и нужная подсказка остаются видимыми. Не добавляйте placeholder и hint ради одинаковой высоты. Resize у Carbon включён, у Fluent опционален; AG выбирает vertical для контекста графика. AG: field, textarea. Проверка: Связь подписи с полем; Многострочная вставка и сброс формы; Узкая ширина и удвоенный текст; Выделение readonly значения.\n\n**Select или combobox · enterprise-selection.** Короткий закрытый список — native select; поиск по длинному списку — combobox. Фильтрация списка сама по себе не разрешает произвольный ответ. AG dropdown-select сейчас single-choice и не принимает freeform: multi-select и свободный ввод требуют отдельного проверенного контракта. AG: select, dropdown-select. Проверка: Открытие, выбор и Escape с клавиатуры; Нет совпадений отличается от сбоя; Выбранное значение после фильтрации.\n\n**Checkbox, radio и switch · enterprise-choice-commit.** Независимые варианты — checkbox, один из группы — radio; switch обычно немедленно меняет настройку. Сохранение формы и применение переключателя должны быть явно различимы. Это соглашение Fluent, не запрет немедленных preview checkbox. Не заменяйте согласие switch. Отдельный switch в AG не заявлен; используйте native семантику или проверенную композицию. AG: segmented-choice, field. Проверка: Момент применения; Имя группы и выбранное состояние; Частичный выбор дочерних элементов; Откат при сбое сохранения.",
+      "body": "**Правило AG.** У поля постоянная label; placeholder показывает пример, а не заменяет название. Единицы и диапазон рядом с вводом. Связанные поля сгруппированы, обязательность объяснена текстом.\n\n**Пример.** «Интервал опроса, секунды» содержит допустимый диапазон и локальную причину отказа. Сохранение сообщает результат; ошибка не сбрасывает остальные настройки.\n\n**Проверка.** Tab/Shift+Tab, вставка, очистка, неверный формат, длинное значение, отправка Enter. Ошибка связана с полем программно. Парсер и сервер проверяют ограничения независимо от визуального контроля. Не переводите фокус при каждом изменении символа.\n\n**Carbon / Fluent2 / Spectrum · условные рекомендации AG (2026-10-28).** Читайте назначение и исключения; внешний компонент не доказывает наличие функции в AG.\n\n**Поле и textarea · enterprise-text-entry.** Однострочное значение — field, комментарий или абзацы — textarea. Высота соответствует ожидаемому вводу, подпись и нужная подсказка остаются видимыми. Не добавляйте placeholder и hint ради одинаковой высоты. Resize у Carbon включён, у Fluent опционален; AG выбирает vertical для контекста графика. AG: field, textarea. Проверка: Связь подписи с полем; Многострочная вставка и сброс формы; Узкая ширина и удвоенный текст; Выделение readonly значения.\n\n**Select или combobox · enterprise-selection.** Короткий закрытый список — native select; поиск по длинному списку — combobox. Фильтрация списка сама по себе не разрешает произвольный ответ. AG dropdown-select сейчас single-choice и не принимает freeform: multi-select и свободный ввод требуют отдельного проверенного контракта. AG: select, dropdown-select. Проверка: Открытие, выбор и Escape с клавиатуры; Нет совпадений отличается от сбоя; Выбранное значение после фильтрации.\n\n**Checkbox, radio и switch · enterprise-choice-commit.** Независимые варианты — checkbox, один из группы — radio; switch обычно немедленно меняет настройку. Сохранение формы и применение переключателя должны быть явно различимы. Это соглашение Fluent, не запрет немедленных preview checkbox. Не заменяйте согласие switch. Отдельный switch в AG не заявлен; используйте native семантику или проверенную композицию. AG: segmented-choice, field. Проверка: Момент применения; Имя группы и выбранное состояние; Частичный выбор дочерних элементов; Откат при сбое сохранения.\n\nПеред разметкой выпадающего списка откройте точные ID `select`, `dropdown-select` и `menu` по назначению. Примеры, проверка закреплённой версии и условия native fallback — в главе `engineering-interface-density`.",
       "localizations": {
         "en": {
           "title": "Forms, validation and input",
           "summary": "Ask only for data needed for the current task.",
-          "body": "Use persistent labels, appropriate controls and clear required/optional distinctions. Validate with a specific correction near the relevant field; preserve input after errors. Group related fields and keep keyboard order meaningful. Use the specialized funnel/operational guidance for their different completion and recovery goals.\n\n**Carbon / Fluent2 / Spectrum · conditional AG guidance (2026-10-28).** Inspect applicability and exceptions; vendor capability does not prove AG implementation.\n\n**Text input and textarea · enterprise-text-entry.** Use field for a short value and textarea for paragraphs. Size for expected input; keep a visible label and useful helper text. Avoid redundant placeholder/helper copy. Carbon defaults to resizing while Fluent opts in; AG chooses vertical resize for chart context. AG: field, textarea. Check: label/control association; multiline paste and native reset; narrow and200% text; readonly remains selectable.\n\n**Select or combobox · enterprise-selection.** Use select for a short closed list and combobox for searchable long lists. Filtering does not by itself authorize free-form values. AG dropdown-select is single-choice and closed-value; multiselect/freeform require a separately checked contract. AG: select, dropdown-select. Check: keyboard open/select/Escape; no-match versus server failure; selected value after filtering.\n\n**Checkbox, radio and switch · enterprise-choice-commit.** Use checkboxes for independent choices, radio for one of a group, and a switch for an immediate setting. Make commit timing explicit. This is Fluent guidance, not a ban on immediate preview checkboxes. Do not turn consent into a switch; no standalone AG switch is claimed. AG: segmented-choice, field. Check: commit timing; group name and selected state; mixed parent state; rollback on failed save.",
-          "sourceHash": "47f352cfb8cb3b1ae3efc4651a4d601bc254757d29054b3648f252b525eb53df",
+          "body": "Use persistent labels, appropriate controls and clear required/optional distinctions. Validate with a specific correction near the relevant field; preserve input after errors. Group related fields and keep keyboard order meaningful. Use the specialized funnel/operational guidance for their different completion and recovery goals.\n\n**Carbon / Fluent2 / Spectrum · conditional AG guidance (2026-10-28).** Inspect applicability and exceptions; vendor capability does not prove AG implementation.\n\n**Text input and textarea · enterprise-text-entry.** Use field for a short value and textarea for paragraphs. Size for expected input; keep a visible label and useful helper text. Avoid redundant placeholder/helper copy. Carbon defaults to resizing while Fluent opts in; AG chooses vertical resize for chart context. AG: field, textarea. Check: label/control association; multiline paste and native reset; narrow and200% text; readonly remains selectable.\n\n**Select or combobox · enterprise-selection.** Use select for a short closed list and combobox for searchable long lists. Filtering does not by itself authorize free-form values. AG dropdown-select is single-choice and closed-value; multiselect/freeform require a separately checked contract. AG: select, dropdown-select. Check: keyboard open/select/Escape; no-match versus server failure; selected value after filtering.\n\n**Checkbox, radio and switch · enterprise-choice-commit.** Use checkboxes for independent choices, radio for one of a group, and a switch for an immediate setting. Make commit timing explicit. This is Fluent guidance, not a ban on immediate preview checkboxes. Do not turn consent into a switch; no standalone AG switch is claimed. AG: segmented-choice, field. Check: commit timing; group name and selected state; mixed parent state; rollback on failed save.\n\nBefore writing dropdown markup, inspect the exact IDs `select`, `dropdown-select` and `menu` as applicable. See `engineering-interface-density` for pinned-package checks and native fallback conditions.",
+          "sourceHash": "dad26aa5889228696f3f8decd7b235ba4cc528a5678e0210cd457b6119fd2c8e",
           "lesson": {
             "group": "interface",
             "takeaway": "Each field needs a reason, a label and a way to fix mistakes.",
@@ -1355,8 +1475,8 @@
       },
       "agentInstructions": {
         "language": "en",
-        "body": "Use persistent labels, appropriate controls and clear required/optional distinctions. Validate with a specific correction near the relevant field; preserve input after errors.\n\nRead audience=user, locale=en for full conditions; retain current requirements and explicit unknowns.\n\n**Carbon / Fluent2 / Spectrum · conditional AG guidance (2026-10-28).** Inspect applicability and exceptions; vendor capability does not prove AG implementation.\n\n**Text input and textarea · enterprise-text-entry.** Use field for a short value and textarea for paragraphs. Size for expected input; keep a visible label and useful helper text. Avoid redundant placeholder/helper copy. Carbon defaults to resizing while Fluent opts in; AG chooses vertical resize for chart context. AG: field, textarea. Check: label/control association; multiline paste and native reset; narrow and200% text; readonly remains selectable.\n\n**Select or combobox · enterprise-selection.** Use select for a short closed list and combobox for searchable long lists. Filtering does not by itself authorize free-form values. AG dropdown-select is single-choice and closed-value; multiselect/freeform require a separately checked contract. AG: select, dropdown-select. Check: keyboard open/select/Escape; no-match versus server failure; selected value after filtering.\n\n**Checkbox, radio and switch · enterprise-choice-commit.** Use checkboxes for independent choices, radio for one of a group, and a switch for an immediate setting. Make commit timing explicit. This is Fluent guidance, not a ban on immediate preview checkboxes. Do not turn consent into a switch; no standalone AG switch is claimed. AG: segmented-choice, field. Check: commit timing; group name and selected state; mixed parent state; rollback on failed save.",
-        "sourceHash": "47f352cfb8cb3b1ae3efc4651a4d601bc254757d29054b3648f252b525eb53df"
+        "body": "Use persistent labels, appropriate controls and clear required/optional distinctions. Validate with a specific correction near the relevant field; preserve input after errors.\n\nRead audience=user, locale=en for full conditions; retain current requirements and explicit unknowns.\n\n**Carbon / Fluent2 / Spectrum · conditional AG guidance (2026-10-28).** Inspect applicability and exceptions; vendor capability does not prove AG implementation.\n\n**Text input and textarea · enterprise-text-entry.** Use field for a short value and textarea for paragraphs. Size for expected input; keep a visible label and useful helper text. Avoid redundant placeholder/helper copy. Carbon defaults to resizing while Fluent opts in; AG chooses vertical resize for chart context. AG: field, textarea. Check: label/control association; multiline paste and native reset; narrow and200% text; readonly remains selectable.\n\n**Select or combobox · enterprise-selection.** Use select for a short closed list and combobox for searchable long lists. Filtering does not by itself authorize free-form values. AG dropdown-select is single-choice and closed-value; multiselect/freeform require a separately checked contract. AG: select, dropdown-select. Check: keyboard open/select/Escape; no-match versus server failure; selected value after filtering.\n\n**Checkbox, radio and switch · enterprise-choice-commit.** Use checkboxes for independent choices, radio for one of a group, and a switch for an immediate setting. Make commit timing explicit. This is Fluent guidance, not a ban on immediate preview checkboxes. Do not turn consent into a switch; no standalone AG switch is claimed. AG: segmented-choice, field. Check: commit timing; group name and selected state; mixed parent state; rollback on failed save.\n\nFor dropdowns, read engineering-interface-density and look up exact catalog IDs before markup. Use createSelect for short native single choice, createDropdownSelect for local search/dynamic options, and createMenu for commands. Verify pinned exports and design_checks.",
+        "sourceHash": "dad26aa5889228696f3f8decd7b235ba4cc528a5678e0210cd457b6119fd2c8e"
       },
       "lesson": {
         "group": "interface",
@@ -2836,6 +2956,106 @@
             "Соседнее семейство"
           ]
         }
+      }
+    },
+    {
+      "id": "landing-page-workflow",
+      "title": "Лендинг: от предложения до проверенной заявки",
+      "summary": "Короткий маршрут для сборки лендинга и следующей итерации по наблюдениям в браузере.",
+      "tags": [
+        "лендинг",
+        "посадочная страница",
+        "landing page",
+        "landing page workflow",
+        "hero",
+        "CTA",
+        "форма заявки",
+        "лендинг с формой заявки",
+        "landing page with signup form",
+        "waitlist landing",
+        "мобильная навигация лендинга",
+        "landing page mobile navigation"
+      ],
+      "ruleIds": [
+        "scenario-first",
+        "visual-priority",
+        "form-row-reflow-order",
+        "layout-width-scenarios",
+        "secure-web-actions-guidance"
+      ],
+      "sources": [
+        {
+          "title": "Meta Astryx: agent-facing build workflow",
+          "url": "https://github.com/meta/astryx/tree/e7926fed6e0682c4ac07e34a4bd9fd52463cd272",
+          "kind": "primary",
+          "note": "Короткий маршрут от задачи к подходящим деталям и проверяемая версия инструмента. Это пример организации, а не измерение выигрыша ag-design."
+        },
+        {
+          "title": "Adobe Research: Agentic Design Review System",
+          "url": "https://research.adobe.com/news/agentic-design-review-system-teaching-ai-to-review-graphic-designs-the-way-experts-do/",
+          "kind": "primary",
+          "note": "Отдельные наблюдения о типографике, композиции, цвете и выравнивании. Эксперимент по графическому дизайну не заменяет браузерные проверки."
+        },
+        {
+          "title": "Vision2Web: Agent Verification",
+          "url": "https://proceedings.mlr.press/v306/he26n.html",
+          "kind": "primary",
+          "note": "Визуальное соответствие и работоспособность пользовательского сценария проверяются по разным свидетельствам."
+        }
+      ],
+      "body": "**Первый проход.** Назовите аудиторию, конкретное предложение, подтверждённые факты и одно действие, по которому будет виден результат. В первом экране покажите, что предлагается, кому это нужно и куда ведёт CTA. После короткого объяснения поставьте основное действие в первом экране. Ссылка в шапке может вести туда же. Для товара покажите сам товар, для услуги — полезный результат или процесс. На широком и узком экране проверьте, видна ли важная часть объекта и когда он появляется при прокрутке. Выберите сетку под задачу и зафиксируйте опоры для заголовка, изображения и действия.\n\n**Подбор компонентов.** Откройте design_brief и сохраните policyHash и catalogRevision из design_status. Ищите элементы по назначению: основное действие, выбор варианта, поле email, сообщение о результате. Откройте точные контракты подходящих компонентов. Применяйте правила формы и семантические роли цвета хоста. Кнопка перехода по странице остаётся ссылкой, отправка выполняется кнопкой формы.\n\n**Навигация на мобильном.** Для нескольких коротких ссылок на разделы оставьте их видимыми и соберите в компактный ряд или равномерную сетку. Для четырёх ссылок попробуйте два столбца по две ссылки. Дайте подписям и зонам нажатия достаточно места. При длинных переводах или увеличении текста разрешите перенос или одну колонку. Проверьте порядок Tab, видимый фокус и положение заголовка раздела после перехода, особенно под закреплённой шапкой.\n\n**Видимый выбор.** Если нужно выбрать один из двух коротких вариантов, покажите оба сразу в подписанной группе radio, например через `segmented-choice`. Обозначьте выбранный вариант текстом и маркером, при необходимости сложите варианты вертикально. При выборе из карточки перенесите её значение в форму. Для длинного списка или ограниченного места рассмотрите select.\n\n**Проверка сайта целиком.** В браузере пройдите с клавиатуры от первого экрана до подтверждения. Откройте целевые разделы из шапки и оба состояния каждого FAQ, если он есть. Выберите предложение из карточки, проверьте значение в форме и смените его клавишами. Введите ошибочный email, проверьте понятную ошибку и фокус, исправьте ввод и убедитесь, что подтверждение показывает выбранный вариант и фактический результат отправки. Для локального прототипа явно укажите, что письмо не отправлено. Просмотрите страницу до подвала и повторите основной путь на 320 CSS px. Проверьте ширину на обычном и узком экране при 100% и 200% текста, включая вложенные колонки.\n\n**Ревью.** Для каждого замечания укажите место, наблюдение, влияние на задачу и критерий перепроверки. Исправьте ошибки сценария, читаемости и геометрии, затем уточняйте композицию и акцент. Сравните снимки одной ревизии до и после исправления на одинаковом содержимом. Проверьте изменённые блоки и вложенные размеры по текущей политике. Результаты автоматической проверки, визуальной оценки и наблюдений за пользователями имеют разные основания.\n\n**Связанные главы.** human-centered, hierarchy, creative-direction, layout-grid-selection, navigation, form-row-layout, secure-web-actions, component-width-audit, visual-interest-techniques.",
+      "lesson": {
+        "group": "interface",
+        "takeaway": "Предложение, выбор и подтверждение образуют один сценарий лендинга.",
+        "scenario": "Посетитель с телефона выбирает вариант товара и оставляет email.",
+        "before": "CTA ведёт к форме, а подтверждение не говорит, какой вариант выбран.",
+        "after": "Выбранный вариант виден до отправки и повторён в локальном подтверждении.",
+        "practice": [
+          "Проверьте мобильное меню и два видимых варианта",
+          "Пройдите с клавиатуры от первого экрана до подтверждения",
+          "Проверьте весь лендинг на 320 CSS px и при 200% текста"
+        ],
+        "figure": {
+          "kind": "flow",
+          "labels": [
+            "Предложение",
+            "Выбор и заявка",
+            "Подтверждение"
+          ]
+        }
+      },
+      "localizations": {
+        "en": {
+          "title": "Landing page workflow: offer to verified signup",
+          "summary": "A short route for building a landing page and iterating from observed browser evidence.",
+          "body": "**First pass.** Write the audience, offer, supported facts and one observable action. Make the first screen explain the product or service and where the primary CTA leads. Place the primary action after the offer in the hero. Check when the product becomes visible and whether the meaningful part of the image survives wide and narrow crops. Choose a grid by purpose and record anchors for the heading, image and primary action.\n\n**Select controls.** Read design_brief and retain policyHash; obtain catalogRevision from design_status. Search by purpose for a primary action, option choice, email and confirmation. Inspect exact component contracts. Preserve host semantic color roles. Use a link for on-page navigation and a submit button for the form.\n\n**Mobile navigation.** Keep a few short section links visible in a compact row or balanced grid. Try a 2×2 grid for four short links. Preserve touch targets and allow labels to wrap or the grid to stack when text grows. Check Tab order, visible focus and the destination heading below a sticky header.\n\n**Visible choice.** For one choice between two short options, show both in a labelled radio group such as `segmented-choice`. Make the selected option identifiable by text and a marker. Stack options when space is tight. Carry the choice from an offer card into the form. Consider a select for longer lists or limited space.\n\n**Whole-page browser check.** Start at the hero and follow the task by keyboard to confirmation. Use the header links and open and close each FAQ when present. Choose an offer from its card, verify the form value and change it with the keyboard. Submit an invalid email, verify the error and focus, correct it and verify confirmation of the chosen option and actual delivery status. A local demo should say that no email was sent. Review the page through the footer and repeat the primary flow at 320 CSS px. Inspect normal and narrow widths at 100% and 200% text, including nested columns.\n\n**Review.** Record the location, observed defect, impact and retest condition. Resolve task, legibility and reflow problems before visual refinements. Compare the same content before and after. Check the changed blocks and nested widths under current policy. Keep browser evidence, visual review and user observations distinguishable.\n\n**Related chapters.** human-centered, hierarchy, creative-direction, layout-grid-selection, navigation, form-row-layout, secure-web-actions, component-width-audit, visual-interest-techniques.",
+          "sourceHash": "e529bd14a067e07eedb68fb31373f254ed0128694f6b1fe6068593e53af3468c",
+          "lesson": {
+            "group": "interface",
+            "takeaway": "The offer, choice and confirmation form one landing-page task.",
+            "scenario": "A mobile visitor chooses a product variant and leaves an email address.",
+            "before": "The CTA opens a form whose confirmation omits the chosen variant.",
+            "after": "The choice remains visible and is repeated in the local confirmation.",
+            "practice": [
+              "Check mobile navigation and two visible options",
+              "Follow the keyboard path from the hero to confirmation",
+              "Review the whole page at 320 CSS px and 200% text"
+            ],
+            "figure": {
+              "kind": "flow",
+              "labels": [
+                "Offer",
+                "Choice and signup",
+                "Confirmation"
+              ]
+            }
+          }
+        }
+      },
+      "agentInstructions": {
+        "language": "en",
+        "sourceHash": "e529bd14a067e07eedb68fb31373f254ed0128694f6b1fe6068593e53af3468c",
+        "body": "Define the audience, offer and known facts. Place the main action after the offer in the hero. Pin catalogRevision and policyHash. Pick a purpose-fit grid and inspect exact component contracts. Keep a few short mobile section links visible in a compact row or balanced grid. Preserve touch targets, Tab order and visible focus as text wraps or stacks. Show two short exclusive options in a labelled radio group such as segmented-choice. Mark the selected option and carry the card selection into the form. Test the whole page through the footer. By keyboard follow the hero action and section links, toggle FAQ, choose an offer, change the form choice, reject invalid email, correct it and confirm the selected option and actual delivery status. Repeat the primary flow at 320 CSS px. Check normal and narrow widths at 100% and 200% text, including nested columns. Run changed-block and layout-width checks. Read navigation, form-row-layout and secure-web-actions as applicable."
       }
     },
     {
@@ -8597,7 +8817,9 @@
         "mesh gradient",
         "mesh-gradient",
         "меш",
-        "градиент"
+        "градиент",
+        "цветные пятна на фоне",
+        "gradient blobs background"
       ],
       "ruleIds": [
         "learnui-mesh-gradients-guidance"
@@ -11014,7 +11236,7 @@
       "id": "component-width-audit",
       "title": "Ширина компонентов и внутренних колонок",
       "summary": "Общий аудит корней/колонок и обязательная полнота narrow/200% перед завершением задачи.",
-      "body": "# Ширина компонентов и внутренних колонок\n\nСначала измеряйте корень, затем значимые внутренние колонки: исправная ширина внешней карточки не исключает схлопывания текста внутри. Используйте общий `auditInterface(localRoot).layoutWidths` или `auditLayoutWidths(localRoot)` из `@ag-design/components/audit`. Вывод — анонимные геометрические цели без содержимого, private IDs и значений полей.\n\n## Объявления и диагностика\n\nНа принадлежащем компоненту корне задайте `data-ag-width=\"fill\"`, если он заполняет выделенную обёртку. На значимой текстовой колонке — `data-ag-width=\"content\"`. Минимум12em — конфигурируемая эвристика AG, не универсальная норма WCAG. Для обоснованного узкого элемента задайте `data-ag-width-min-em=\"2\"` или другое число0.5..100. Не маркируйте узкую иконку/рейл как длинный текст. Для root-fill в нескольких flex/grid tracks используйте отдельную выделенную обёртку: неподдержанный allocated slot остаётся unknown, а не ошибкой и не PASS.\n\nАудит обнаруживает необъявленные inline-size-contained корни и подозрительно узкие текстовые колонки как inferred/unknown. Это кандидаты для разметки/ревью, не автоматически доказанная ошибка. Подтверждённый дефицит больше1CSSpx даёт fail. Скрытое исключается с причиной; visible disabled элементы проверяются. Detached/unmeasurable/transform/scale/rotate/translate/zoom/вертикальное письмо/лимит обхода остаются unknown. Семантику, AT и оптическое качество по числам не подтверждаем.\n\n## Перед завершением задачи\n\nЗафиксируйте revision и инвентарь всех изменённых визуальных блоков/значимых колонок. После загрузки шрифтов и стабилизации layout выполните `normal`, `narrow` (фактический `innerWidth<=320CSSpx`), `text200` и `narrow-text200`. Это диагностическая матрица AG. Не выдавайте200% zoom за удвоенный CSSfont: для этого контракта подтвердите рост измеренного fontSize каждого видимого target относительно normal. WCAG допускает разные механизмы увеличения; этот runner покрывает один конкретный способ и не является сертификацией.\n\nСохраните IDs targets из всех сценариев и отправьте `layout_width_review` в `design_evaluate_interface`. Формат: `{revision,blocks:[{blockId,targets:[\"width-1\",...],samples:[{scenarioId,revision,report:audit.layoutWidths},...]}],exclusions?:[{blockId,reason}]}`. Отдельные исключения нужны только для явно невизуальных/неизменённых блоков. Все изменённые blocks из `changed_block_review` должны быть представлены или обоснованно исключены. Недостающие, устаревшие, truncated, inferred и не подтверждающие viewport/рост шрифта цели перечислены в `layoutWidthReview.unchecked`; server пересчитывает статус по фактам и не доверяет ручному pass/нулевому deficit. По всем исходным целям сохранить назначение и минимум между сценариями. Разбейте явно большой scope: максимум128width cases на отчёт.\n\nУсловие завершения: current detailed requirements, `layoutWidthReview.gate=pass`, `changedBlockReview.unchecked=[]` и `completionGate=pass`. Для `design_report_checks` тот же пакет входит в `report.designReview.layoutWidthReview`; ручные метрики0 не обходят ширину. Новый policyHash делает прежние PASS неактуальными — перечитайте brief и выполните текущие проверки. Geometry не заменяет клавиатуру, реальный reflow, доступность, читабельность или совместимость хоста.\n\n## Исправления\n\nНе растягивайте высоту, чтобы спрятать схлопнувшуюся ширину. Для container-type:inline-size задавайте корректный inline-size/box-sizing в своём allocated wrapper. Адаптацию внутренних колонок привязывайте к ширине компонента, а не только окна. Проверяйте computed tracks и специфичность каскада: вертикальные tabs могут перекрыть container query. Длинный настоящий инструмент можно оставить в ограниченной top-aligned прокрутке каталога, сохранив доступность последнего действия. Не меняйте Pinterest-порядок ради этих проверок.\n",
+      "body": "# Ширина компонентов и внутренних колонок\n\nСначала измеряйте корень, затем значимые внутренние колонки: исправная ширина внешней карточки не исключает схлопывания текста внутри. Используйте общий `auditInterface(localRoot).layoutWidths` или `auditLayoutWidths(localRoot)` из `@ag-design/components/audit`. Вывод — анонимные геометрические цели без содержимого, private IDs и значений полей.\n\n## Объявления и диагностика\n\nНа принадлежащем компоненту корне задайте `data-ag-width=\"fill\"`, если он заполняет выделенную обёртку. На значимой текстовой колонке — `data-ag-width=\"content\"`. Минимум12em — конфигурируемая эвристика AG, не универсальная норма WCAG. Для обоснованного узкого элемента задайте `data-ag-width-min-em=\"2\"` или другое число0.5..100. Не маркируйте узкую иконку/рейл как длинный текст. Для root-fill в нескольких flex/grid tracks используйте отдельную выделенную обёртку: неподдержанный allocated slot остаётся unknown, а не ошибкой и не PASS.\n\nАудит обнаруживает необъявленные inline-size-contained корни и подозрительно узкие текстовые колонки как inferred/unknown. Это кандидаты для разметки/ревью, не автоматически доказанная ошибка. Подтверждённый дефицит больше1CSSpx даёт fail. Скрытое исключается с причиной; visible disabled элементы проверяются. Detached/unmeasurable/transform/scale/rotate/translate/zoom/вертикальное письмо/лимит обхода остаются unknown. Семантику, AT и оптическое качество по числам не подтверждаем.\n\n## Перед завершением задачи\n\nЗафиксируйте ревизию и список всех изменённых визуальных блоков и значимых колонок. После загрузки шрифтов и стабилизации раскладки снимите две пары замеров. Внутри каждой пары сохраняйте одинаковую фактическую ширину `innerWidth`.\n\n- Для `normal` и `text200` используйте ширину больше 320 CSS px, например 1100.\n- Для `narrow` и `narrow-text200` используйте ширину не больше 320 CSS px.\n\nСравните измеренный `fontSize` каждой видимой цели с её собственным исходным значением в той же паре. Нужен рост минимум в 2 раза. Рост в 1,99 раза оставляет результат неизвестным. Например, размеры 16/32/32/32 для normal/narrow/text200/narrow-text200 не доказывают увеличение на узком экране. Метка масштаба и зум браузера сами по себе не подтверждают рост шрифта. Это диагностика AG для одного способа увеличения текста. WCAG допускает разные механизмы.\n\n`missingCases` считает каждый адрес из `unchecked` один раз. Если отсутствует базовый замер, геометрия второго замера сохраняется с `pairVerified=false`. Сценарии без видимой цели или с неполными данными перечислены в `incompleteScenarios`. При отсутствии всего отчёта `missingReview=true`. В любом из этих случаев завершение не подтверждено.\n\nСохраните IDs targets из всех сценариев и отправьте `layout_width_review` в `design_evaluate_interface`. Формат: `{revision,blocks:[{blockId,targets:[\"width-1\",...],samples:[{scenarioId,revision,report:audit.layoutWidths},...]}],exclusions?:[{blockId,reason}]}`. Отдельные исключения нужны только для явно невизуальных/неизменённых блоков. Все изменённые blocks из `changed_block_review` должны быть представлены или обоснованно исключены. Недостающие, устаревшие, truncated, inferred и не подтверждающие viewport/рост шрифта цели перечислены в `layoutWidthReview.unchecked`; server пересчитывает статус по фактам и не доверяет ручному pass/нулевому deficit. По всем исходным целям сохранить назначение и минимум между сценариями. Разбейте явно большой scope: максимум128width cases на отчёт.\n\nУсловие завершения: current detailed requirements, `layoutWidthReview.gate=pass`, `changedBlockReview.unchecked=[]` и `completionGate=pass`. Для `design_report_checks` тот же пакет входит в `report.designReview.layoutWidthReview`; ручные метрики0 не обходят ширину. Новый policyHash делает прежние PASS неактуальными — перечитайте brief и выполните текущие проверки. Geometry не заменяет клавиатуру, реальный reflow, доступность, читабельность или совместимость хоста.\n\n## Исправления\n\nНе растягивайте высоту, чтобы спрятать схлопнувшуюся ширину. Для container-type:inline-size задавайте корректный inline-size/box-sizing в своём allocated wrapper. Адаптацию внутренних колонок привязывайте к ширине компонента, а не только окна. Проверяйте computed tracks и специфичность каскада: вертикальные tabs могут перекрыть container query. Длинный настоящий инструмент можно оставить в ограниченной top-aligned прокрутке каталога, сохранив доступность последнего действия. Не меняйте Pinterest-порядок ради этих проверок.\n",
       "tags": [
         "width",
         "collapse",
@@ -11048,8 +11270,8 @@
         "en": {
           "title": "Component and inner-column width audit",
           "summary": "Root/inner-column measurements and explicit narrow/enlarged-text completion coverage.",
-          "body": "# Component and inner-column width audit\n\nMeasure the allocated root AND meaningful inner text columns. Use auditInterface(localRoot).layoutWidths / auditLayoutWidths from @ag-design/components/audit after fonts and layout settle. Declare data-ag-width=\"fill\" on roots filling an allocated wrapper; data-ag-width=\"content\" on meaningful prose columns. Optional data-ag-width-min-em=0.5..100 expresses a purpose-specific minimum.12em is AG diagnostic guidance, not a universal WCAG width. Intentionally narrow rails/icons need their own purpose, not a prose rule.\n\nContained undeclared roots and suspicious undeclared text columns remain inferred/unknown. Numeric deficit>1CSSpx fails. Hidden is excluded with a reason; visible disabled controls remain eligible. Detached, unsupported multi-track fill slots, transforms/individual transforms/zoom, vertical writing, unmeasurable and truncated capture remain unknown. Reports retain anonymous positions/dimensions/font sizes, never literal text/private IDs/field values.\n\nBefore completion preserve revision/expected targets and run normal,narrow(actualviewport<=320CSSpx),text200 and narrow-text200. This AG matrix uses measured CSS font growth>=1.99relative to normal; a textScale label or browser zoom alone does not prove this particular mechanism. WCAG permits multiple scaling methods; this contract is not accessibility certification. Use the same declaration/minimum across scenarios and all visible changed nested elements. Resolve discovered candidates, then recapture. Missing/stale/hidden-only/truncated/unsupported scopes are not PASS.\n\nPass layout_width_review={revision,blocks:[{blockId,targets:[...],samples:[{scenarioId,revision,report:audit.layoutWidths},...]}],exclusions?:[{blockId,reason}]} to design_evaluate_interface with changed_block_review. Cover every changed block or state a precise nonvisual exclusion. The server recomputes width results and four-scenario coverage; inspect layoutWidthReview.cases/unchecked and require gatepass plus completionGatepass.128widthcases maximum; partition larger declared scopes explicitly. For design_report_checks put the same bundle in designReview.layoutWidthReview. Manual width0/pass cannot bypass missing structured evidence. Re-read current policyHash; older policy passes remain historical.\n\nKeep host palette, actions, data, semantic order and Pinterest catalogue. Fix allocated inline sizing, local container queries and nested selector specificity. A long real tool may keep a reachable top-aligned catalogue scroller; do not conceal a collapsed column with more height. Numeric geometry remains separate from optics, keyboard/AT/native and load qualification.\n",
-          "sourceHash": "8cc9b7980fb7104f7c602d72b9c4cb9f0571d9e4eb8d7f74e45f3cc3e1818d27",
+          "body": "# Component and inner-column width audit\n\nMeasure the allocated root AND meaningful inner text columns. Use auditInterface(localRoot).layoutWidths / auditLayoutWidths from @ag-design/components/audit after fonts and layout settle. Declare data-ag-width=\"fill\" on roots filling an allocated wrapper; data-ag-width=\"content\" on meaningful prose columns. Optional data-ag-width-min-em=0.5..100 expresses a purpose-specific minimum.12em is AG diagnostic guidance, not a universal WCAG width. Intentionally narrow rails/icons need their own purpose, not a prose rule.\n\nContained undeclared roots and suspicious undeclared text columns remain inferred/unknown. Numeric deficit>1CSSpx fails. Hidden is excluded with a reason; visible disabled controls remain eligible. Detached, unsupported multi-track fill slots, transforms/individual transforms/zoom, vertical writing, unmeasurable and truncated capture remain unknown. Reports retain anonymous positions/dimensions/font sizes, never literal text/private IDs/field values.\n\nBefore completion record the revision and expected targets. After fonts and layout settle, capture two pairs at a fixed viewport width within each pair.\n\n- Use the same actual innerWidth greater than 320 CSS px for normal and text200.\n- Use the same actual innerWidth of at most 320 CSS px for narrow and narrow-text200.\n\nFor each visible target the measured fontSize must at least double from its own baseline in that pair. A ratio of 1.99 remains unknown. For example, values of 16/32/32/32 for normal/narrow/text200/narrow-text200 do not demonstrate enlargement at narrow width. Neither a textScale label nor browser zoom alone establishes font growth. This AG diagnostic covers one scaling mechanism allowed by WCAG. Keep the same declaration and minimum across scenarios. Resolve discovered candidates and capture again.\n\nmissingCases counts each unchecked address once. If the baseline is absent the enlarged target retains its geometry with pairVerified=false. incompleteScenarios identifies scopes with missing evidence or no visible measurement. A missing report sets missingReview=true. None of these cases permits completion.\n\nPass layout_width_review={revision,blocks:[{blockId,targets:[...],samples:[{scenarioId,revision,report:audit.layoutWidths},...]}],exclusions?:[{blockId,reason}]} to design_evaluate_interface with changed_block_review. Cover every changed block or state a precise nonvisual exclusion. The server recomputes width results and four-scenario coverage; inspect layoutWidthReview.cases/unchecked and require gatepass plus completionGatepass.128widthcases maximum; partition larger declared scopes explicitly. For design_report_checks put the same bundle in designReview.layoutWidthReview. Manual width0/pass cannot bypass missing structured evidence. Re-read current policyHash; older policy passes remain historical.\n\nKeep host palette, actions, data, semantic order and Pinterest catalogue. Fix allocated inline sizing, local container queries and nested selector specificity. A long real tool may keep a reachable top-aligned catalogue scroller; do not conceal a collapsed column with more height. Numeric geometry remains separate from optics, keyboard/AT/native and load qualification.\n",
+          "sourceHash": "260c2edb16c3e55a66eced083705e0fbd432e618f35df284ec7dffe7991e1588",
           "lesson": {
             "group": "delivery",
             "takeaway": "Check the root AND inner columns: a wide outer frame does not prove readable inner width.",
@@ -11075,8 +11297,8 @@
       },
       "agentInstructions": {
         "language": "en",
-        "body": "# Component and inner-column width audit\n\nMeasure the allocated root AND meaningful inner text columns. Use auditInterface(localRoot).layoutWidths / auditLayoutWidths from @ag-design/components/audit after fonts and layout settle. Declare data-ag-width=\"fill\" on roots filling an allocated wrapper; data-ag-width=\"content\" on meaningful prose columns. Optional data-ag-width-min-em=0.5..100 expresses a purpose-specific minimum.12em is AG diagnostic guidance, not a universal WCAG width. Intentionally narrow rails/icons need their own purpose, not a prose rule.\n\nContained undeclared roots and suspicious undeclared text columns remain inferred/unknown. Numeric deficit>1CSSpx fails. Hidden is excluded with a reason; visible disabled controls remain eligible. Detached, unsupported multi-track fill slots, transforms/individual transforms/zoom, vertical writing, unmeasurable and truncated capture remain unknown. Reports retain anonymous positions/dimensions/font sizes, never literal text/private IDs/field values.\n\nBefore completion preserve revision/expected targets and run normal,narrow(actualviewport<=320CSSpx),text200 and narrow-text200. This AG matrix uses measured CSS font growth>=1.99relative to normal; a textScale label or browser zoom alone does not prove this particular mechanism. WCAG permits multiple scaling methods; this contract is not accessibility certification. Use the same declaration/minimum across scenarios and all visible changed nested elements. Resolve discovered candidates, then recapture. Missing/stale/hidden-only/truncated/unsupported scopes are not PASS.\n\nPass layout_width_review={revision,blocks:[{blockId,targets:[...],samples:[{scenarioId,revision,report:audit.layoutWidths},...]}],exclusions?:[{blockId,reason}]} to design_evaluate_interface with changed_block_review. Cover every changed block or state a precise nonvisual exclusion. The server recomputes width results and four-scenario coverage; inspect layoutWidthReview.cases/unchecked and require gatepass plus completionGatepass.128widthcases maximum; partition larger declared scopes explicitly. For design_report_checks put the same bundle in designReview.layoutWidthReview. Manual width0/pass cannot bypass missing structured evidence. Re-read current policyHash; older policy passes remain historical.\n\nKeep host palette, actions, data, semantic order and Pinterest catalogue. Fix allocated inline sizing, local container queries and nested selector specificity. A long real tool may keep a reachable top-aligned catalogue scroller; do not conceal a collapsed column with more height. Numeric geometry remains separate from optics, keyboard/AT/native and load qualification.\n",
-        "sourceHash": "8cc9b7980fb7104f7c602d72b9c4cb9f0571d9e4eb8d7f74e45f3cc3e1818d27"
+        "body": "# Component and inner-column width audit\n\nMeasure the allocated root AND meaningful inner text columns. Use auditInterface(localRoot).layoutWidths / auditLayoutWidths from @ag-design/components/audit after fonts and layout settle. Declare data-ag-width=\"fill\" on roots filling an allocated wrapper; data-ag-width=\"content\" on meaningful prose columns. Optional data-ag-width-min-em=0.5..100 expresses a purpose-specific minimum.12em is AG diagnostic guidance, not a universal WCAG width. Intentionally narrow rails/icons need their own purpose, not a prose rule.\n\nContained undeclared roots and suspicious undeclared text columns remain inferred/unknown. Numeric deficit>1CSSpx fails. Hidden is excluded with a reason; visible disabled controls remain eligible. Detached, unsupported multi-track fill slots, transforms/individual transforms/zoom, vertical writing, unmeasurable and truncated capture remain unknown. Reports retain anonymous positions/dimensions/font sizes, never literal text/private IDs/field values.\n\nBefore completion record the revision and expected targets. After fonts and layout settle, capture two pairs at a fixed viewport width within each pair.\n\n- Use the same actual innerWidth greater than 320 CSS px for normal and text200.\n- Use the same actual innerWidth of at most 320 CSS px for narrow and narrow-text200.\n\nFor each visible target the measured fontSize must at least double from its own baseline in that pair. A ratio of 1.99 remains unknown. For example, values of 16/32/32/32 for normal/narrow/text200/narrow-text200 do not demonstrate enlargement at narrow width. Neither a textScale label nor browser zoom alone establishes font growth. This AG diagnostic covers one scaling mechanism allowed by WCAG. Keep the same declaration and minimum across scenarios. Resolve discovered candidates and capture again.\n\nmissingCases counts each unchecked address once. If the baseline is absent the enlarged target retains its geometry with pairVerified=false. incompleteScenarios identifies scopes with missing evidence or no visible measurement. A missing report sets missingReview=true. None of these cases permits completion.\n\nPass layout_width_review={revision,blocks:[{blockId,targets:[...],samples:[{scenarioId,revision,report:audit.layoutWidths},...]}],exclusions?:[{blockId,reason}]} to design_evaluate_interface with changed_block_review. Cover every changed block or state a precise nonvisual exclusion. The server recomputes width results and four-scenario coverage; inspect layoutWidthReview.cases/unchecked and require gatepass plus completionGatepass.128widthcases maximum; partition larger declared scopes explicitly. For design_report_checks put the same bundle in designReview.layoutWidthReview. Manual width0/pass cannot bypass missing structured evidence. Re-read current policyHash; older policy passes remain historical.\n\nKeep host palette, actions, data, semantic order and Pinterest catalogue. Fix allocated inline sizing, local container queries and nested selector specificity. A long real tool may keep a reachable top-aligned catalogue scroller; do not conceal a collapsed column with more height. Numeric geometry remains separate from optics, keyboard/AT/native and load qualification.\n",
+        "sourceHash": "260c2edb16c3e55a66eced083705e0fbd432e618f35df284ec7dffe7991e1588"
       },
       "lesson": {
         "group": "delivery",
@@ -11407,6 +11629,217 @@
         "language": "en",
         "sourceHash": "a7f0ea4e1998e4d5dfb3e0e9bd7533fbb085094b8f822c510373cff23e77ced0",
         "body": "Apply current design_brief and reuse from design_search. Use layout-grid-selection and nested-layout-grids to choose scope. Map shared tracks to nested Auto Layout, keep label/control/hint alignment per form-row-layout and show normal/narrow frames with representative content and larger text. Map behavior to variants, content to component properties, and host semantic roles to Variables/Modes. Check actual color pairs via design_color_scheme. Hand off block ID, rule, width, state, roles and expected interaction. Submit changed_block_review via design_evaluate_interface in the implementation with normal/narrow/text200/narrow-text200, form and width measurements, keyboard and accessibility evidence. Treat missing runtime evidence as unknown."
+      }
+    },
+    {
+      "id": "engineering-interface-density",
+      "title": "Инженерные интерфейсы: плотность, иконки и списки выбора",
+      "summary": "Компактные диагностические панели, иконные команды и выбор готовой фабрики AG для выпадающего списка.",
+      "tags": [
+        "engineering",
+        "engineering interfaces",
+        "compact density",
+        "dense toolbar",
+        "icon-only",
+        "dropdown",
+        "combobox",
+        "инженерные интерфейсы",
+        "плотные блоки",
+        "компактность",
+        "иконки вместо кнопок",
+        "выпадающий список",
+        "фильтр без поиска",
+        "stage:component",
+        "stage:review",
+        "engineering-pipeline-status",
+        "pipeline status",
+        "step retry",
+        "статусы пайплайна",
+        "перезапуск этапа"
+      ],
+      "ruleIds": [
+        "engineering-compact-density",
+        "engineering-icon-first-actions",
+        "enterprise-selection"
+      ],
+      "sources": [
+        {
+          "title": "Apple HIG — Toolbars",
+          "url": "https://developer.apple.com/design/human-interface-guidelines/toolbars",
+          "kind": "primary",
+          "note": "Command grouping and familiar toolbar actions."
+        },
+        {
+          "title": "W3C — Target Size (Minimum)",
+          "url": "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
+          "kind": "primary",
+          "note": "Accessible target size is distinct from AG density presets."
+        },
+        {
+          "title": "W3C — Name, Role, Value",
+          "url": "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html",
+          "kind": "primary",
+          "note": "Controls retain programmatically determinable semantics."
+        },
+        {
+          "title": "W3C — Content on Hover or Focus",
+          "url": "https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html",
+          "kind": "primary",
+          "note": "Tooltip interaction and access."
+        },
+        {
+          "title": "WAI APG — Combobox",
+          "url": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/",
+          "kind": "primary",
+          "note": "Value selection and text entry."
+        },
+        {
+          "title": "WAI APG — Menu Button",
+          "url": "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/",
+          "kind": "primary",
+          "note": "Command popup semantics."
+        }
+      ],
+      "body": "### Плотность рабочих блоков\n\nДля таблиц, фильтров, трасс, редакторов и инспекторов на клавиатуре и мыши начните с AG `density: \"compact\"`. Типовая минимальная высота поддерживающего эту настройку контрола — 32 CSS px. Внутри смысловой группы используйте меньший шаг отступов, между группами сохраняйте большее расстояние. Собирайте заголовок, важный статус и локальные команды в одну строку, если они помещаются. Убирайте повторяющиеся шапки, избыточные вложенные карточки и отступы вокруг пустого места. Оставляйте видимыми единицы, значения фильтра, ошибки и границы данных.\n\nМелкая иконка живёт внутри полной зоны нажатия. В сенсорном сценарии начните с AG `touch` (44 CSS px у поддерживающих контролов), при необходимости используйте `comfortable` (40 CSS px). Это размеры AG, а не универсальные требования WCAG. На узком экране и при 200% текста разрешайте перенос и переход к одной колонке. Измеряйте высоту панели, видимые строки, реальную зону нажатия, перекрытие и фокус.\n\n### Иконные команды\n\nДля знакомых вторичных действий с ясным объектом по умолчанию используйте иконную кнопку AG. Примеры: поиск внутри таблицы, копирование записи, обновление списка, предыдущий/следующий шаг, масштаб, раскрытие и закрытие панели. Оставляйте нативный `button`, локализованное доступное имя, видимый фокус и программно определимое состояние. Для веб-подсказки используйте `bindTooltip` с AG-задержкой наведения 250 мс и показом при фокусе. Название действия доступно также при клавиатурной и сенсорной работе.\n\nСохраняйте короткий видимый текст для неоднозначной операции, основного сценария с неясным символом, значимого подтверждения, удаления, выдачи доступа и текущего значения списка выбора. Редкие вторичные команды можно сгруппировать в подписанное меню соответствующего блока.\n\n### Выпадающий список: сначала определить назначение\n\n| Задача | Компонент AG |\n| --- | --- |\n| Одно значение из короткого списка без поиска, стандартный браузерный выбор | `select` / `createSelect`. Нативный select уже находится внутри фабрики AG. |\n| Поиск по локальным вариантам или явная потребность в обновлении вариантов через `setOptions` | `dropdown-select` / `createDropdownSelect`. Для списка без поиска с динамическими вариантами проверьте `searchable: false` и пригодность режима для хоста. |\n| Выпадающие команды, например «Экспорт» или «Скопировать ID» | `menu` / `createMenu`. |\n| Несколько ясных взаимоисключающих значений, которые одновременно помещаются | `segmented-choice` / `createSegmentedChoice`. |\n\nПеред разметкой откройте точные ID и `design_checks`, затем проверьте экспорт в версии, закреплённой у потребителя. Длинная фраза или пустая поисковая выдача не отменяет прямой запрос `design_component`. У `createSelect` есть тихое обновление выбранного значения, но пока нет `setOptions`. Для мультивыбора и удалённого поиска требуется отдельный подходящий контракт. Если выбрали native fallback, запишите конкретную причину и примените общее оформление AG, включая слот стрелки для закрытого single-select. Проверьте подпись, фокус, клавиатуру, выбранное значение, update/reset, disabled, ошибку, темы и reflow. Статус допуска фиксируйте отдельно.\n\n<a id=\"engineering-pipeline-status\"></a>\n\n### Состояние пайплайна и повтор этапа\n\n**Когда применять.** Для длительных запусков, в которых важно увидеть результат отдельных этапов, найти сбой и повторить работу с исходным материалом. Референс — AG Media Studio, ревизия `87423ae` (`web/video-analysis.js` и `web/analysis-step-window.js`).\n\n- **Шапка.** Показывайте общее прошедшее время сразу за названием запуска. Берите время от начала запуска до текущего момента или завершения по одному монотонному таймеру. Параллельные этапы измеряются отдельно. Оценку оставшегося времени оставляйте отдельной и помечайте как приблизительную.\n- **Цепочка.** Сохраняйте порядок и стабильные ID шагов. Обозначайте готовность, кэш, выполнение, ожидание, пропуск, частичный результат, необходимость пересчёта и ошибку. Цвет дополняйте символом и локализованным доступным именем с названием и состоянием шага. При 320 CSS px и 200% текста разрешайте перенос цепочки в исходном порядке. На сенсорных экранах оставляйте полную зону нажатия.\n- **Детали.** Нажатие или Enter открывает рабочее окно того же типа, что и детали объекта. Включите название, фактический статус, измеренное время шага и сообщённую причину ошибки или пропуска. Если следующий фрагмент восстановил работу, сохраните последнюю ошибку с явной пометкой. Закрытие возвращает фокус на исходный шаг. Свёрнутое окно можно восстановить из общей панели.\n- **Повтор.** Команда отправляет хосту ID разрешённой группы, если отдельный шаг входит в общий проход модели. Покажите название группы. Хост запускает зависимости, переиспользует актуальные независимые результаты и сообщает состояние нового запуска. Готовые результаты и диагностические сообщения оставляйте доступными при частичном сбое. При отсутствии исходника или пока запуск занят, отключайте недоступные действия и объясняйте причину.\n- **Агенты.** Отдавайте тот же снимок состояния через инструменты хоста. Минимальный результат содержит ID запуска, общее время, список шагов со стабильными ID и состояниями, диагностический текст и ID группы повтора при наличии. В AG Media Studio это `media_pipeline_status` для студии и `media_graph_job` для графа.\n\n**Проверка.** Пройдите холодный запуск, чтение из кэша, ошибку одного шага с продолжением остальных и повтор одной группы. Сверьте статус, время и ошибку в UI и MCP по одному ID запуска. Проверьте открытие, закрытие и возврат фокуса с клавиатуры, сворачивание и восстановление. Для смысловых состояний и команд проверьте контракты `status` и `button`. Окно и разрешённый перечень действий остаются у хоста.",
+      "lesson": {
+        "group": "interface",
+        "takeaway": "Сокращайте высоту рабочего блока, сохраняя смысл, фокус и зону нажатия.",
+        "scenario": "Инженер ищет сбой на экране трасс с фильтром статуса, копированием ID и инспектором.",
+        "before": "Три высокие шапки, повторяющиеся подписи и отдельный выпадающий контрол для каждого блока.",
+        "after": "Одна компактная группа, иконки для знакомых команд и общий нативный выбор статуса.",
+        "practice": [
+          "Замерьте высоту панели до и после",
+          "Проверьте Tab и зону нажатия иконных кнопок",
+          "Сверьте AG ID списка и reflow при 200% текста"
+        ],
+        "figure": {
+          "kind": "compare",
+          "labels": [
+            "Повторяющиеся полосы",
+            "Компактный блок",
+            "Фокус и значение"
+          ]
+        }
+      },
+      "localizations": {
+        "en": {
+          "title": "Engineering interfaces: density, icons and selection controls",
+          "summary": "Compact operational panels, icon-first commands and explicit selection of an AG dropdown factory.",
+          "body": "### Density for operational blocks\n\nStart keyboard-and-pointer tables, filters, traces, editors and inspectors with AG `density: \"compact\"` (32 CSS px minimum on supported controls). Reduce whitespace inside meaningful groups and preserve a larger gap between groups. Put the heading, key status and local commands on one line when they fit. Remove repeated headings and redundant nested cards. Keep units, filter values, errors and data boundaries visible.\n\nKeep the full hit target around a small icon. Start touch-oriented controls with AG `touch` (44 CSS px on supported controls), or use `comfortable` (40 CSS px) where appropriate. These are AG presets. Allow wrapping and stacking at narrow widths and 200% text. Measure occupied height, visible rows, hit targets, overlap and keyboard focus.\n\n### Icon-first commands\n\nUse a shared icon button by default for familiar secondary actions with a clear target: local search, copy, refresh, previous/next step, zoom, expand and close. Retain the native button, localized accessible name, visible focus and announced state. For web hover help use the shared `bindTooltip` with the AG default of 250 ms and a focus trigger. Keyboard and touch users retain access to the action's meaning.\n\nKeep short visible text when a command is unfamiliar or ambiguous, when a primary action has an unclear symbol, for consequential confirmation, deletion or permission changes, and for the current value in a selector. Put rare secondary commands in a named menu in the affected block.\n\n### Start with the meaning of a dropdown\n\n| User task | AG component |\n| --- | --- |\n| Choose one value from a short list with the browser's native picker | `select` / `createSelect` |\n| Search local closed options or update the options via `setOptions` | `dropdown-select` / `createDropdownSelect`; consider `searchable: false` when dynamic options need no search |\n| Open a list of commands | `menu` / `createMenu` |\n| Show a few mutually exclusive values together | `segmented-choice` / `createSegmentedChoice` |\n\nBefore markup, inspect the exact IDs and `design_checks`. Verify exports against the consumer's pinned version. Use direct `design_component` lookup even if a longer search returns no matches. `createSelect` updates the selected value silently and currently lacks `setOptions`. Remote search and multiselect require a suitable separate contract. Record a specific reason for a native fallback, apply shared AG styling including the closed single-select indicator slot, and check label, focus, keyboard, selection, update/reset, disabled/error states, themes and reflow. Track qualification independently.\n\n<a id=\"engineering-pipeline-status\"></a>\n\n### Pipeline status and step retry\n\n**When to use.** Use for long-running work where people need to see step outcomes, diagnose failures and retry work with its original input. Reference implementation: AG Media Studio revision `87423ae` (`web/video-analysis.js` and `web/analysis-step-window.js`).\n\n- **Header.** Put total elapsed time immediately after the run title. Measure wall time from start until now or completion on one monotonic clock. Measure parallel steps separately. Show the remaining estimate as a separately labelled approximation.\n- **Chain.** Keep step order and stable IDs. Distinguish done, cached, running, waiting, skipped, partial, needs recomputation and failed. Combine colour with a symbol and a localized accessible name containing the step name and state. Let the chain wrap in reading order at 320 CSS px and 200% text. Preserve full touch targets.\n- **Details.** Click or Enter opens the host's working-window pattern for object details. Include the name, actual state, measured step duration and an available error or skip reason. If a later chunk recovers, retain the latest failure and label it accordingly. Closing returns focus to the step. A minimized window remains available in the shared recovery shelf.\n- **Retry.** When several steps share one worker pass, send the host the authorized retry-group ID and show its name. The host resolves dependencies, reuses current independent results and reports the new run. Keep evidence and diagnostics readable after a partial failure. Disable unavailable commands while the source is missing or work occupies the run, and explain the restriction.\n- **Agents.** Expose the same state through host tools. Include a run ID, total elapsed time, steps with stable IDs and states, diagnostic text and an optional retry-group ID. AG Media Studio uses `media_pipeline_status` for Studio uploads and `media_graph_job` for graph jobs.\n\n**Verify.** Test a cold run, cached reuse, a step failure while other work continues and retry for a single group. Compare UI and MCP state, timing and diagnostics for one run ID. Exercise keyboard open, close and focus return, minimize and restore. Inspect the `status` and `button` contracts for statuses and actions. The host owns the window and action authorization.",
+          "sourceHash": "992418da3ec2fbe446a1f2c41a9c2b05fb82eba64002773642d3e3922248c5bd",
+          "lesson": {
+            "group": "interface",
+            "takeaway": "Reduce occupied height while preserving meaning, focus and hit targets.",
+            "scenario": "An engineer looks for a failed trace using a status filter, Copy ID and a side inspector.",
+            "before": "Three tall headers, repeated captions and individually styled pickers.",
+            "after": "One compact group with named icon commands and the shared native status picker.",
+            "practice": [
+              "Measure the panel height before and after",
+              "Check Tab and icon hit targets",
+              "Verify the AG picker ID and text reflow at 200%"
+            ],
+            "figure": {
+              "kind": "compare",
+              "labels": [
+                "Repeated chrome",
+                "Compact group",
+                "Focus and value"
+              ]
+            }
+          }
+        }
+      },
+      "agentInstructions": {
+        "language": "en",
+        "body": "Start dense engineering toolbars, filters, tables and inspectors at AG compact density (32 CSS px on supported controls); preserve full targets, readable values and group boundaries. Use touch (44 CSS px) where coarse-pointer use warrants it. Verify wrapping at narrow width and 200% text. Prefer icon-only native buttons for familiar secondary commands with a clear object, localized accessible name, focus, state, and shared 250 ms web hover tooltip. Keep visible text for ambiguous or consequential commands and selected values.\n\nFor a dropdown, inspect exact IDs before markup. Short single choice without search: select/createSelect. Local searchable single choice or dynamic options: dropdown-select/createDropdownSelect (setOptions; searchable:false when applicable). Commands: menu/createMenu. A few simultaneous choices: segmented-choice/createSegmentedChoice. createSelect has setValue and currently lacks setOptions. Inspect the pinned package and design_checks. A broad search miss or draft flag does not prove absence. Document native fallback with AG indicator geometry and checks for focus, keyboard, value/reset, disabled/error, themes and 320 CSS px/200% text.\n\n### Pipeline status and retry\n\nUse engineering-pipeline-status for timed pipelines, step diagnostics and selective retry. Display wall-clock elapsed time after the title and distinguish cached, skipped, pending, partial and failed outcomes with a symbol plus name/state. Open step details in a host working window. Keep real duration, reported reason and last recovered failure visible. Restore focus and preserve minimized details. Make retry-group scope explicit; host validates dependencies and preserves valid layers. Check cold/cache, optional failure, scoped retry, keyboard and 320 CSS px / 200% text. Match the UI and MCP run ID, elapsed time, step states, reasons and retry groups. AG Media reference: 87423ae; media_pipeline_status / media_graph_job.",
+        "sourceHash": "992418da3ec2fbe446a1f2c41a9c2b05fb82eba64002773642d3e3922248c5bd"
+      }
+    },
+    {
+      "id": "workspace-extensions",
+      "title": "Рабочие области расширений",
+      "summary": "Регистрация расширений в общей навигации и единый выбор в списке, карте и инспекторе.",
+      "tags": [
+        "workspace extension",
+        "shared shell",
+        "linked map",
+        "stage:component",
+        "рабочие области",
+        "расширения",
+        "карта и список"
+      ],
+      "ruleIds": [
+        "layout-semantic-groups",
+        "keyboard-flow",
+        "honest-states"
+      ],
+      "sources": [
+        {
+          "title": "W3C — Focus Order",
+          "url": "https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html",
+          "kind": "primary",
+          "note": "Keep keyboard focus meaningful when switching and removing workspace views."
+        },
+        {
+          "title": "W3C — Reflow",
+          "url": "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
+          "kind": "primary",
+          "note": "Reflow readable workspace regions at narrow widths while maintaining map functionality."
+        }
+      ],
+      "body": "### Регистрация в общей оболочке\n\nОболочка владеет главной навигацией, активным маршрутом, историей и фокусом, общими токенами и нативными элементами окна. Хост до регистрации проверяет доступ пользователя, совместимость и зависимости расширения. Расширение указывает стабильный ID с пространством имён, локализованную подпись и фабрику рабочей области. Если хост публикует ссылки, он резервирует путь в том же пространстве имён и сопоставляет его с ID. Проверка доступа к данным действует и при входе по прямой ссылке.\n\nДля браузерной композиции используйте `createWorkspaceShell`. Зарегистрируйте основную рабочую область первой. `register({id, label, mount})` добавляет пункт и возвращает функцию снятия регистрации. Начальную область активирует хост через `show(id)`. Фабрика синхронно возвращает новый DOM-корень и опциональный `dispose`. Она получает `AbortSignal` для асинхронной работы. При переключении или удалении области освобождайте подписки, карту и наблюдателей, а сохраняемый выбор держите во внешнем состоянии. При снятии активной области оболочка пытается открыть первую оставшуюся. Хост обрабатывает ошибки подключения и показывает понятное состояние.\n\n### Список, карта и подробности\n\nИспользуйте один ID записи для строки, маркера и инспектора. Выбор строки или маркера обновляет три представления в одном действии, а текущая запись различима без опоры на цвет. Держите слой карты смонтированным на время работы в области, чтобы сохранять масштаб и положение. Запись без координат доступна в списке и инспекторе. При обновлении данных сохраняйте существующий выбор, иначе переходите к первой доступной записи или пустому состоянию.\n\n`createLinkedMapWorkspace` передаёт одинаковый снимок в адаптер карты и инспектор. Хост задаёт данные и провайдер карты. При уменьшении доступной ширины подробности переходят под список и карту, затем области складываются в порядке чтения: список, карта, подробности. Проверьте выбор с клавиатуры, возврат в область, снятие регистрации, отсутствие координат и пустые данные. Проверьте полную композицию на 320 CSS px и при 200% текста.",
+      "lesson": {
+        "group": "interface",
+        "takeaway": "Одна рабочая область расширения в общей навигации и один выбор для списка, карты и деталей.",
+        "scenario": "Диспетчер открывает подключённую рабочую область, выбирает маршрут на карте и проверяет его время прибытия.",
+        "before": "У расширения своё меню, а маркер и инспектор хранят выбор каждый отдельно.",
+        "after": "Хост показывает единую навигацию. Строка и маркер выбирают одну запись, которую сразу показывает инспектор.",
+        "practice": [
+          "Выберите маршрут из списка и с карты",
+          "Снимите регистрацию активной области",
+          "Проверьте порядок чтения при 320 CSS px"
+        ],
+        "figure": {
+          "kind": "flow",
+          "labels": [
+            "Список",
+            "Единый ID",
+            "Карта и подробности"
+          ]
+        }
+      },
+      "localizations": {
+        "en": {
+          "title": "Extension workspaces",
+          "summary": "Register extensions in shared navigation and synchronize selection across a list, map and inspector.",
+          "body": "### Registration in the shared shell\n\nThe shell owns primary navigation, the active route, history, focus, shared tokens and native window controls. The host verifies access, compatibility and dependencies before registration. An extension supplies a stable namespaced ID, a localized label and a workspace factory. For deep links, reserve the route in the same namespace and map it to the ID. Enforce data access when a user enters via a direct link.\n\nUse `createWorkspaceShell` for browser composition. Register the core workspace first. `register({id, label, mount})` adds the navigation entry and returns an unregister function. The host opens the initial workspace through `show(id)`. Mount synchronously returns a fresh DOM root and optional `dispose`, with an `AbortSignal` for asynchronous work. Release subscriptions, map resources and observers when closing a workspace. Keep durable selection in host state. Removing the active entry attempts to open the first remaining workspace. The host handles mount errors and presents a readable state.\n\n### List, map and details\n\nUse one record ID for the row, marker and inspector. Selecting a row or marker updates the three views together. Keep the current record discernible without colour alone. Keep the map adapter mounted within the active workspace to preserve its camera. Records without coordinates remain available in the list and inspector. On data refresh, preserve the selection if it still exists, otherwise select the first available record or show the empty state.\n\n`createLinkedMapWorkspace` gives both adapters the same snapshot. The host supplies data and the map provider. As space shrinks, move details below the list and map, then stack the three regions in reading order. Verify keyboard selection, returning to the workspace, unregistering, missing coordinates and empty data. Check the full composition at 320 CSS px and 200% text.",
+          "lesson": {
+            "group": "interface",
+            "takeaway": "Give an extension one entry in shared navigation and one selection for its list, map and details.",
+            "scenario": "A dispatcher opens an extension workspace, chooses a route on the map and checks its arrival time.",
+            "before": "The extension has its own menu and the marker and inspector keep independent selections.",
+            "after": "The host provides shared navigation. A row or marker selects one record and updates the inspector.",
+            "practice": [
+              "Select a route from the list and the map",
+              "Unregister the active workspace",
+              "Check reading order at 320 CSS px"
+            ],
+            "figure": {
+              "kind": "flow",
+              "labels": [
+                "List",
+                "Shared ID",
+                "Map and details"
+              ]
+            }
+          },
+          "sourceHash": "43f092118ae9cf6a92ea3040533e6fda6a35afca9cca7b7176ee44453d311fa5"
+        }
+      },
+      "agentInstructions": {
+        "language": "en",
+        "sourceHash": "43f092118ae9cf6a92ea3040533e6fda6a35afca9cca7b7176ee44453d311fa5",
+        "body": "Use workspace-extensions and inspect linked-map-workspace. The host owns navigation, route/history, access checks, focus and shared tokens. Register the core workspace first, then host-approved namespaced descriptors (id, localized label, mount) with createWorkspaceShell. Mount returns a fresh element and optional dispose. Use the AbortSignal and release map resources/subscriptions on exit. Host owns persistence and routing. Use one stable record ID for list, marker and inspector through createLinkedMapWorkspace. Preserve selection on refresh if present. Unmapped records stay readable in the list and inspector. Verify keyboard selection in both directions, empty/removed selection, unregister fallback, and container reflow at 320 CSS px and 200% text."
       }
     },
     {

@@ -1,6 +1,32 @@
-# Language selection · core0.20.1
+# Language selection · core 0.20.2
 
 Use an explicit i18n context. This factory changes that context in place; the host owns routes, content, persistence and layout. It never redirects visitors or positions itself against the viewport.
+
+## Compact window header
+
+Use `createHeaderLanguageSwitcher` in a crowded title bar when a full name cannot fit.
+The globe overlays a real native select with an accessible name. The popup lists
+autonyms. A single enabled locale disables selection. The host owns persistence,
+routing and titles outside the control. Media source and dubbing languages stay separate.
+
+```js
+import { createHeaderLanguageSwitcher } from "@ag-design/components/header-language-switcher";
+import "@ag-design/components/header-language-switcher.css";
+
+const picker = createHeaderLanguageSwitcher({
+  value: "ru",
+  languages: ["ru", "en"],
+  onChange: (locale) => updateInterface(locale),
+});
+toolbar.append(picker.element);
+```
+
+Use `picker.setValue(locale, localizedCaption)` for a host update or to restore a
+failed preference save. This preserves focus without emitting another change.
+The default caption supports Russian and English. For other locales provide
+`label` and update it with `setValue`. Call `picker.dispose()` when unmounting.
+The standalone files are `header-language-switcher.js`, `language-switcher-core.js`
+and `header-language-switcher.css`. The header does not need the complete message bundle.
 
 ## Choose the control
 

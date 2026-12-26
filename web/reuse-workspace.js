@@ -1,8 +1,9 @@
+import { createReusePicker } from "./reuse-picker.js";
 import { get } from "./api.js";
 import { h } from "./dom.js";
 import { createButton, createEmptyState } from "./vendor/ag-design/index.js";
 
-const reviewLabels = { pending: "Вариант в дизайн-буке ожидает выбора A/B/C", approved: "Вариант утверждён в дизайн-буке" };
+const reviewLabels = { pending: "Ожидает выбора A/B/C", approved: "Вариант выбран" };
 const lifecycleLabels = { draft: "Черновик компонента", candidate: "Кандидат" };
 const domains = { reuse: "Компоненты и решения", grids: "Сетки и правила", colors: "Цветовые схемы" };
 const guidanceLabels = {
@@ -39,7 +40,7 @@ export function tagList(value) {
 }
 
 /** Mount lexical lookup without mutating legacy catalog search or its filters. */
-export function renderReuseWorkspace(container, { signal, componentLink, savedFilters, rememberFilters }) {
+export function renderReuseWorkspace(container, { signal, componentLink, savedFilters, rememberFilters, catalog }) {
   const query = h("input", { id: "reuse-q", className: "ag-input", "data-ag-width": "content", "data-ag-width-min-em": 8, type: "search", maxlength: 256,
     placeholder: "Например, колонки для дашборда", autocomplete: "off" });
   const route = new URL(location.href);
@@ -57,7 +58,7 @@ export function renderReuseWorkspace(container, { signal, componentLink, savedFi
   const search = createButton({ label: "Найти", variant: "primary" });
   search.type = "submit";
   const projectField = reuseField("Сначала из проекта", project);
-  projectField.hidden = kind.value !== "reuse";
+  projectField.hidden = kind.value === "grids";
   const form = h("form", { className: "reuse-form", "data-ag-width": "fill" },
     h("div", { className: "reuse-fields" },
       reuseField("Поиск по задаче, названию или имени в коде", query),
@@ -77,7 +78,7 @@ export function renderReuseWorkspace(container, { signal, componentLink, savedFi
   });
   form.addEventListener("input", remember);
   kind.addEventListener("change", () => {
-    projectField.hidden = kind.value !== "reuse";
+    projectField.hidden = kind.value === "grids";
     tags.value = "";
     form.requestSubmit();
   });
@@ -100,7 +101,7 @@ export function renderReuseWorkspace(container, { signal, componentLink, savedFi
     const submittedTags = tags.value;
     const selected = tagList(submittedTags);
     const filters = { q: query.value.trim(), kind: kind.value, tags: selected.join(","),
-      projectId: kind.value === "reuse" ? project.value.trim() : "" };
+      projectId: projectField.hidden ? "" : project.value.trim() };
     status.textContent = "Ищем…";
     results.setAttribute("aria-busy", "true");
     try {
@@ -111,12 +112,17 @@ export function renderReuseWorkspace(container, { signal, componentLink, savedFi
         tags.value = appliedTags.join(", ");
         remember();
       }
-      results.replaceChildren(items.length
-        ? h("ul", { className: "reuse-results__list" },
-          items.map(item => renderReuseResult(item, appliedTags, filterByTag, componentLink)))
-        : createEmptyState({ title: "Совпадений нет", description: coverage?.ambiguousNegation
+      const renderCard = item => renderReuseResult(item, appliedTags, filterByTag, componentLink);
+      if (!items.length) {
+        results.replaceChildren(createEmptyState({ title: "Совпадений нет", description: coverage?.ambiguousNegation
           ? "Опишите желаемый результат без исключений в формулировке."
           : "Уточните запрос или снимите один из тегов." }));
+      } else if (filters.kind === "reuse" && catalog) {
+        results.replaceChildren(createReusePicker(items, catalog, renderCard, requestSignal));
+      } else {
+        results.replaceChildren(h("ul", { className: "reuse-results__list" },
+          items.map(item => h("li", {}, renderCard(item)))));
+      }
       const count = truncated ? `Показано ${items.length} из ${total}. Уточните запрос или добавьте тег.`
         : `Найдено: ${total ?? items.length}.`;
       status.textContent = projectItemsTruncated ? `${count} Поиск охватил только часть каталога выбранного проекта.` : count;
@@ -134,7 +140,7 @@ export function renderReuseWorkspace(container, { signal, componentLink, savedFi
     remember();
     const address = new URL(location.href);
     for (const [key, value] of Object.entries({ q: query.value.trim(), kind: kind.value,
-      projectId: kind.value === "reuse" ? project.value.trim() : "", tags: tags.value.trim() })) {
+      projectId: projectField.hidden ? "" : project.value.trim(), tags: tags.value.trim() })) {
       if (value) address.searchParams.set(key, value);
       else address.searchParams.delete(key);
     }
@@ -142,6 +148,17 @@ export function renderReuseWorkspace(container, { signal, componentLink, savedFi
     void run();
   });
   void run();
+}
+
+/**
+ * Show a palette's declared ownership even when the reason list is collapsed.
+ * @param {object} refs Project comparison recorded by the search service.
+ * @returns {string} A human-readable distinction between a match and an unverified profile.
+ */
+function profileBinding(refs) {
+  if (refs?.projectMatch === true) return "Профиль связан с выбранным проектом.";
+  if (refs?.projectMatch === false) return "Связь с выбранным проектом не подтверждена.";
+  return "Укажите проект, чтобы проверить привязку профиля.";
 }
 
 /** Render matched candidates through literal text and links to trusted app routes. */
@@ -160,12 +177,17 @@ function renderReuseResult(item, selected, filterByTag, componentLink) {
       hasProjectBook: Boolean(item.refs?.hasProjectBook) }, title);
   }
   const kind = guidance || (isDecision ? "Решение" : "Компонент");
+  const source = { book: "Дизайн-бук", registry: "Отдельная запись" }[item.refs?.source];
   const readiness = reviewLabels[item.refs?.reviewStatus] || lifecycleLabels[item.refs?.lifecycle];
-  const meta = [kind, item.projectId, readiness].filter(Boolean).join(" · ");
+  const meta = [kind, item.projectId, item.refs?.libraryId, source, readiness].filter(Boolean).join(" · ");
   const reasons = item.reasons || [];
-  return h("li", {}, h("article", { className: "reuse-card" },
+  return h("article", { className: "reuse-card" },
     h("p", { className: "muted reuse-card__meta" }, meta),
     h("h2", {}, target || title),
+    item.unmatchedTerms?.length ? h("p", {}, `Частичное совпадение. Нет подтверждения для «${item.unmatchedTerms.join(", ")}».`) : null,
+    item.kind === "color-profile" ? h("p", {}, profileBinding(item.refs)) : null,
+    item.refs?.source === "book" ? h("p", {}, item.refs.readyForIntegration
+      ? "Допуск к интеграции подтверждён." : "Допуск к интеграции не подтверждён.") : null,
     item.summary ? h("p", {}, item.summary) : null,
     item.tags?.length ? h("div", { className: "reuse-tags", "aria-label": "Теги" },
       item.tags.map(tag => {
@@ -177,7 +199,7 @@ function renderReuseResult(item, selected, filterByTag, componentLink) {
     reasons.length ? h("details", {}, h("summary", {}, "Почему найдено"),
       h("ul", {}, reasons.map(reason => h("li", {}, reason)))) : null,
     guidance ? renderGuidanceReferences(item.kind, item.refs) : null,
-    item.kind === "component" && item.projectId ? renderProjectReferences(item.refs, componentLink) : null));
+    item.kind === "component" && item.projectId ? renderProjectReferences(item.refs, componentLink) : null);
 }
 
 /** Open a named section through the app's portable read-only route. */

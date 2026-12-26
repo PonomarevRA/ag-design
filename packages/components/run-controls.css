@@ -1,0 +1,426 @@
+.ag-step-player,
+.ag-engineering-toolbar,
+.ag-engineering-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ag-engineering-header {
+  justify-content: space-between;
+}
+
+.ag-engineering-header > * {
+  margin: 0;
+}
+
+.ag-engineering-muted {
+  color: var(--ag-muted);
+  margin-block: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.ag-engineering-input {
+  box-sizing: border-box;
+  color: var(--ag-text);
+  background: var(--ag-surface);
+  border: 1px solid var(--ag-border);
+  border-radius: 0.4rem;
+  font: inherit;
+  min-block-size: 2rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding-inline: 0.5rem;
+}
+
+.ag-engineering-input:focus-visible,
+.ag-activity-calendar__day:focus-visible,
+.ag-time-range__slider:focus-visible {
+  outline: 2px solid var(--ag-focus, var(--ag-accent));
+  outline-offset: 2px;
+}
+
+.ag-step-player,
+.ag-run-view,
+.ag-event-inspector,
+.ag-activity-calendar,
+.ag-usage-quota,
+.ag-annotated-code,
+.ag-time-range,
+.ag-workflow-editor {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  color: var(--ag-text);
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+
+.ag-step-player[hidden],
+.ag-event-inspector[hidden],
+.ag-event-inspector [hidden],
+.ag-run-view [hidden],
+.ag-usage-quota [hidden],
+.ag-activity-calendar [hidden],
+.ag-annotated-code [hidden],
+.ag-workflow-editor [hidden] {
+  display: none;
+}
+
+.ag-run-view__layout,
+.ag-annotated-code__layout {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+}
+
+.ag-run-view__layout {
+  margin-block-start: 0.75rem;
+}
+
+.ag-annotated-code {
+  container-name: ag-annotated-code;
+}
+
+.ag-annotated-code__layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container ag-annotated-code (min-width: 34rem) {
+  .ag-annotated-code__layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.ag-run-view__body,
+.ag-workflow-editor__inspector,
+.ag-annotated-code__panel {
+  min-inline-size: 0;
+}
+
+.ag-event-inspector,
+.ag-workflow-editor__inspector,
+.ag-annotated-code__panel,
+.ag-usage-quota__window {
+  padding: 0.75rem;
+  border: 1px solid var(--ag-border);
+  border-radius: 0.65rem;
+  background: var(--ag-surface);
+}
+
+.ag-event-inspector__summary,
+.ag-usage-quota__metrics {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.35rem 0.75rem;
+}
+
+.ag-event-inspector__summary dd,
+.ag-usage-quota__metrics dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.ag-event-inspector__payload {
+  overflow: auto;
+  max-block-size: 14rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-block: 0.25rem 0.75rem;
+  background: var(--ag-surface-alt);
+  padding: 0.5rem;
+}
+
+.ag-event-inspector summary {
+  cursor: pointer;
+  padding-block: 0.35rem;
+}
+
+.ag-event-inspector__error {
+  border-inline-start: 0.2rem solid var(--ag-danger);
+  padding-inline-start: 0.55rem;
+}
+
+.ag-run-view__sequence,
+.ag-run-view__graph {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.5rem;
+  margin-block: 0.5rem 0;
+}
+
+.ag-run-view__sequence {
+  padding-inline-start: 1.75rem;
+}
+
+.ag-run-view__graph {
+  position: relative;
+  display: grid;
+  align-content: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.8rem;
+  row-gap: 0.65rem;
+}
+
+.ag-run-view__graph > button,
+.ag-workflow-editor__stop > button {
+  position: relative;
+}
+
+.ag-run-view button[aria-current="step"],
+.ag-run-view button[aria-pressed="true"],
+.ag-workflow-editor button[aria-current="true"] {
+  box-shadow: inset 0 0 0 2px var(--ag-accent);
+}
+
+.ag-step-player > *,
+.ag-engineering-toolbar > *,
+.ag-run-view__layout button,
+.ag-event-inspector .ag-button {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.ag-engineering-toolbar .ag-button,
+.ag-run-view__layout .ag-button,
+.ag-event-inspector .ag-button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.ag-run-view__layout button {
+  text-align: start;
+}
+
+.ag-time-range__field {
+  display: block;
+  min-inline-size: 0;
+}
+
+.ag-activity-calendar__table {
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 2px 0.25rem;
+  font-size: 0.875rem;
+}
+
+.ag-activity-calendar__table caption {
+  text-align: start;
+  margin-block-end: 0.35rem;
+}
+
+.ag-activity-calendar__months,
+.ag-activity-calendar__zone {
+  display: block;
+}
+
+.ag-activity-calendar__months {
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.ag-activity-calendar__zone {
+  font-size: inherit;
+  color: var(--ag-muted);
+}
+
+.ag-activity-calendar__table th {
+  font-weight: 500;
+  color: var(--ag-muted);
+}
+
+.ag-activity-calendar__day {
+  box-sizing: border-box;
+  border: 1px solid var(--ag-border);
+  border-radius: 0.3rem;
+  background: var(--ag-surface-alt);
+  color: var(--ag-text);
+  min-block-size: 2rem;
+  inline-size: 100%;
+  padding: 0;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.ag-activity-calendar__day[data-level="missing"] {
+  border-style: dashed;
+  background: var(--ag-surface);
+  color: var(--ag-muted);
+}
+.ag-activity-calendar__day[data-level="1"] {
+  background: color-mix(in srgb, var(--ag-accent) 7%, var(--ag-surface));
+}
+.ag-activity-calendar__day[data-level="2"] {
+  background: color-mix(in srgb, var(--ag-accent) 12%, var(--ag-surface));
+}
+.ag-activity-calendar__day[data-level="3"] {
+  background: color-mix(in srgb, var(--ag-accent) 19%, var(--ag-surface));
+}
+.ag-activity-calendar__day[data-level="4"] {
+  background: color-mix(in srgb, var(--ag-accent) 26%, var(--ag-surface));
+}
+.ag-activity-calendar__day[aria-current="date"] {
+  box-shadow: inset 0 0 0 2px var(--ag-accent);
+}
+
+.ag-usage-quota__windows,
+.ag-time-range__inputs {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.ag-time-range__slider {
+  display: block;
+  width: 100%;
+  margin: 0.4rem 0;
+  accent-color: var(--ag-accent);
+}
+
+.ag-workflow-editor__field {
+  display: grid;
+  gap: 0.25rem;
+  min-inline-size: 0;
+}
+
+.ag-workflow-editor {
+  --ag-workflow-command-size: max(32px, 2rem);
+}
+
+@media (pointer: coarse) {
+  .ag-workflow-editor {
+    --ag-workflow-command-size: max(44px, 2rem);
+  }
+}
+
+.ag-workflow-editor__toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  align-items: end;
+  gap: 0.5rem 0.75rem;
+}
+
+.ag-workflow-editor__command {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.3rem;
+}
+
+.ag-workflow-editor__actions {
+  display: grid;
+  grid-template-columns: repeat(2, var(--ag-workflow-command-size));
+  gap: 0.3rem;
+}
+
+.ag-workflow-editor__actions > :only-child {
+  grid-column: 2;
+}
+
+.ag-workflow-editor__command .ag-engineering-input {
+  inline-size: 100%;
+  block-size: var(--ag-workflow-command-size);
+}
+
+.ag-workflow-editor__actions > .ag-icon-button,
+.ag-workflow-editor__inspector-header > .ag-icon-button {
+  box-sizing: border-box;
+  inline-size: var(--ag-workflow-command-size);
+  block-size: var(--ag-workflow-command-size);
+  padding: 0;
+}
+
+.ag-workflow-editor__inspector-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.3rem;
+  margin-block-end: 0.35rem;
+}
+
+.ag-workflow-editor__inspector-header h3 {
+  margin: 0;
+}
+
+.ag-workflow-editor__viewport.ag-board {
+  block-size: max(23rem, 380px);
+}
+
+.ag-workflow-editor__scene.ag-board__scene {
+  box-sizing: border-box;
+  /* Leave room for the shared camera's initial 24px inset. */
+  inline-size: min(calc(100% - 32px), 40rem);
+  display: grid;
+  gap: 1.75rem;
+  padding: 0.75rem 1.25rem 0.75rem 0.75rem;
+}
+
+.ag-workflow-editor__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 1.75rem 0.65rem;
+  min-inline-size: 0;
+}
+
+.ag-workflow-editor__stop {
+  display: grid;
+  flex: 1 1 7rem;
+  max-inline-size: 14rem;
+  min-inline-size: 0;
+  gap: 0.3rem;
+}
+
+.ag-workflow-editor__stop > .ag-button {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  text-align: center;
+}
+
+.ag-workflow-editor__stop > .ag-workflow-editor__edge.ag-button {
+  justify-self: center;
+  min-block-size: 24px;
+  padding: 0.2rem 0.5rem;
+  color: var(--ag-accent);
+  background: var(--ag-surface);
+  border: 1px solid var(--ag-border);
+  border-radius: 0.45rem;
+}
+
+.ag-workflow-editor__scene .ag-card-connection {
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.ag-annotated-code .ag-code-viewer {
+  --ag-code-height: 18rem;
+}
+
+.ag-annotated-code__note {
+  white-space: pre-wrap;
+}
+
+@container (max-width: 36rem) {
+  .ag-run-view__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (max-width: 22rem) {
+  .ag-step-player select {
+    flex: 1 1 7rem;
+  }
+  .ag-run-view__graph,
+  .ag-event-inspector__summary,
+  .ag-usage-quota__metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ag-event-inspector__summary dd:not(:last-child),
+  .ag-usage-quota__metrics dd:not(:last-child) {
+    margin-block-end: 0.5rem;
+  }
+}

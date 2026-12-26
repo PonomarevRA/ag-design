@@ -1,6 +1,6 @@
 {
   "name": "@ag-design/rules",
-  "version": "0.32.3-community.2",
+  "version": "0.32.5-community.2",
   "description": "Apple-informed AG design guidelines and review checklist",
   "type": "module",
   "license": "MIT",
@@ -19,6 +19,7 @@
     "./localization.json": "./localization.json",
     "./localization.md": "./localization.md",
     "./icon-action-guidance.md": "./icon-action-guidance.md",
+    "./project-design-books.md": "./project-design-books.md",
     "./design-book.en.md": "./design-book.en.md",
     "./agent-book.en.json": "./agent-book.en.json",
     "./artifact-research.json": "./artifact-research.json",

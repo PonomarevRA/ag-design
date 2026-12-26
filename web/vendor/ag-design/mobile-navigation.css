@@ -1,0 +1,122 @@
+.ag-mobile-nav {
+  display: grid;
+  justify-items: start;
+  gap: var(--ag-space-2);
+  min-inline-size: 0;
+  font: 1rem/1.45 var(--ag-font);
+}
+.ag-mobile-nav__trigger.ag-icon-button {
+  border: 0;
+  border-radius: var(--ag-radius-control);
+}
+.ag-mobile-nav__links {
+  box-sizing: border-box;
+  min-inline-size: 0;
+}
+.ag-mobile-nav[data-variant="disclosure"] > .ag-mobile-nav__links {
+  inline-size: min(100%, 26rem);
+}
+.ag-mobile-nav__links ul {
+  display: grid;
+  gap: var(--ag-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ag-mobile-nav__links a {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  min-block-size: 44px;
+  padding: var(--ag-space-2) var(--ag-space-3);
+  border-radius: var(--ag-radius-control);
+  color: var(--ag-text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.ag-mobile-nav__links a:hover,
+.ag-mobile-nav__links a[aria-current="page"] {
+  background: var(--ag-surface-alt);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.ag-mobile-nav__links a[aria-current="page"] {
+  font-weight: 650;
+}
+.ag-mobile-nav__links a:focus-visible,
+.ag-mobile-nav .ag-mobile-nav__trigger:focus-visible,
+.ag-mobile-nav__panel .ag-icon-button:focus-visible {
+  outline: 2px solid var(--ag-accent);
+  outline-offset: -2px;
+}
+.ag-mobile-nav > dialog.ag-mobile-nav__panel {
+  border: 0;
+}
+.ag-mobile-nav__panel.ag-popup .ag-popup__header {
+  display: flex;
+  justify-content: flex-end;
+  border: 0;
+  padding-left: max(var(--ag-space-4), env(safe-area-inset-left));
+  padding-right: max(var(--ag-space-4), env(safe-area-inset-right));
+  background: var(--ag-surface);
+}
+.ag-mobile-nav__panel.ag-popup .ag-popup__header .ag-icon-button {
+  border: 0;
+  border-radius: var(--ag-radius-control);
+}
+.ag-mobile-nav[data-variant="drawer"] .ag-popup__header {
+  padding-block-start: max(var(--ag-space-2), env(safe-area-inset-top));
+}
+.ag-mobile-nav__panel.ag-popup .ag-popup__body {
+  padding-left: max(var(--ag-space-4), env(safe-area-inset-left));
+  padding-right: max(var(--ag-space-4), env(safe-area-inset-right));
+  padding-block-start: 0;
+  padding-block-end: max(var(--ag-space-4), env(safe-area-inset-bottom));
+}
+.ag-mobile-nav[data-variant="drawer"] > dialog.ag-popup {
+  inset: 0 auto 0 0;
+  margin: 0;
+  inline-size: min(24rem, calc(100% - 24px));
+  block-size: 100dvh;
+  max-block-size: none;
+  border-radius: 0 var(--ag-radius-panel) var(--ag-radius-panel) 0;
+}
+.ag-mobile-nav[data-variant="drawer"] > dialog.ag-popup:dir(rtl) {
+  inset: 0 0 0 auto;
+  border-radius: var(--ag-radius-panel) 0 0 var(--ag-radius-panel);
+}
+.ag-mobile-nav[data-variant="sheet"] > dialog.ag-popup {
+  inset: auto 0 0;
+  margin: 0 auto;
+  inline-size: min(100%, 36rem);
+  max-block-size: 82dvh;
+  border-radius: var(--ag-radius-panel) var(--ag-radius-panel) 0 0;
+}
+
+.ag-mobile-nav__panel.ag-popup .ag-popup__header:has(.ag-mobile-nav__grip) {
+  position: relative;
+}
+.ag-mobile-nav__grip {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 56px;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  cursor: grab;
+}
+.ag-mobile-nav__grip::before {
+  content: "";
+  inline-size: 32px;
+  block-size: 4px;
+  border-radius: 8px;
+  background: var(--ag-muted, currentColor);
+}
+.ag-mobile-nav__panel[data-swipe-active] .ag-mobile-nav__grip {
+  cursor: grabbing;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ag-mobile-nav__panel[data-swipe-active] {
+    translate: 0 var(--ag-sheet-offset, 0px);
+  }
+}

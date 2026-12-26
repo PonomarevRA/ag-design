@@ -1,3 +1,4 @@
+import { qualificationLabel } from "./qualification-label.js";
 import {createCatalogViewControls} from "./catalog-view-controls.js";
 import { discoveryLinks } from "./discovery-links.js";
 import { createComponentDetail } from "./component-detail.js";
@@ -10,7 +11,7 @@ import { catalogUsageModel, loadCatalogUsage, sortCatalogComponents } from "./ca
 import { createCatalogRail } from "./catalog-rail.js";
 import { windowedSample } from "./windowed-sample.js";
 import {bindMasonry} from "./masonry.js";
-import {createInterfaceWorkspace, workspaceRoute} from "./interface-workspace.js";
+import {createInterfaceWorkspace, workspaceRoute, createWorkspaceReview, auditSampleGroup} from "./interface-workspace.js";
 import {createCatalogSearch, categoryLabel, maturityLabel} from "./catalog-search.js";
 import {
   createButton,
@@ -233,7 +234,8 @@ function renderCatalog() {
     const cardView = createCatalogCard({
       document, i18n:localeRuntime.context, headingLevel:2, appearance:"plain",
       title:item.name, summary:item.summary,
-      note:maturityLabel(item.design?.lifecycle) + " · допуск к использованию — в подробностях",
+      note:maturityLabel(item.design?.lifecycle) + " · " +
+        qualificationLabel((result?.qualification ?? state.qualification)?.[item.id]),
       facts:[{label:"Пакет",value:item.package},{label:"Версия",value:item.version}],
       media:trackedPreview(item.id),
       onOpen:()=>openDetail(item),
@@ -601,13 +603,7 @@ function pageControls(page, offset, onPage) {
 
 /** Audit only the user's current sample; manual acceptance cannot be inferred from an empty finding list. */
 function renderAudit(container = content) {
-  const target = h(
-    "section",
-    { className: "audit-target", "aria-label": "Проверяемые компоненты" },
-    trackedPreview("button", { presentation: "interactive" }),
-    trackedPreview("field", { presentation: "interactive" }),
-    trackedPreview("sidebar", { presentation: "interactive" }),
-  );
+  const target = auditSampleGroup(trackedPreview);
   const result = h("div", { className: "detail-section", role: "status" });
   const button = createButton({
     label: "Проверить образцы",
@@ -742,6 +738,12 @@ async function navigate(requestedView) {
     else if (view === "reuse") {
       renderReuseWorkspace(content, {
         signal, componentLink: openReuseComponent, savedFilters: state.reuseFilters,
+        catalog: {
+          components: state.components,
+          counts: state.usage.counts,
+          makeSample: item => preview(item.id, state.palette, state.profiles.find(p => p.id === state.palette),
+            item, { presentation: "catalog" }),
+        },
         rememberFilters: filters => { state.reuseFilters = filters; },
       });
     }
@@ -756,25 +758,14 @@ async function navigate(requestedView) {
       studioComposition = null; content.replaceChildren(studio.element); state.disposers.push(()=>studio.dispose());
     }
     else if (view === "sandbox") {
-      // Fixed sample previews belong to the workspace, not to each manual draft.
-      let scanner = null;
       activeCompositionLink = documentId;
       activeSandbox = createInterfaceWorkspace({components:state.components,profiles:state.profiles,palette:state.palette,initialMode:mode,
         initialDocumentId:documentId,
         onAddScreen(context){studioComposition=context;navigate("studio");},
-        renderReview: async (container,isCurrent) => {
-          if (!isCurrent() || generation !== state.generation) return;
-          const review = h("section",{className:"interface-review"});
-          if (!scanner) {
-            const samples = h("div",{className:"workspace-sample-audit"});
-            scanner = h("details",{className:"workspace-sample-scanner"},
-              h("summary",{},"Сканер тестовых образцов"),
-              h("p",{className:"muted"},"Проверяет фиксированные образцы компонентов. Результат не относится автоматически к текущей композиции."),samples);
-            renderAudit(samples);
-          }
-          container.replaceChildren(review,scanner);
-          await renderInterfaceReview(review,{isCurrent:()=>isCurrent() && generation===state.generation,reviewContext:container.reviewContext});
-        }});
+        renderReview: createWorkspaceReview({
+          renderAudit, renderInterfaceReview, isPageCurrent: () => generation === state.generation,
+        }),
+      });
       content.replaceChildren(activeSandbox.element);
       const workspace=activeSandbox;
       workspace.element.addEventListener("ag-design:composition-context", (event) => {
@@ -878,6 +869,7 @@ async function refresh() {
     ]);
     if (revision !== state.refreshGeneration) return;
     state.components = components.items;
+    state.qualification = components.qualification;
     state.usageError = usage.error || null;
     state.usage = catalogUsageModel(usage.value);
     state.rules = rules.items;

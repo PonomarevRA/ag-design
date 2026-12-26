@@ -32,14 +32,70 @@ export function connectionCurve(from, to, options) {
   return `M ${from.x} ${from.y} C ${first.x} ${first.y} ${second.x} ${second.y} ${to.x} ${to.y}`;
 }
 
+/** Project scaled board boxes into the SVG's local CSS pixels. */
+function boardBoxes(container, cards, bounds) {
+  const width = container.offsetWidth || bounds.width || 1;
+  const height = container.offsetHeight || bounds.height || 1;
+  const ratio = width / (bounds.width || width);
+  const boxes = new Map();
+  for (const [id, card] of cards) {
+    const box = card.getBoundingClientRect();
+    boxes.set(id, {
+      x: (box.left + box.width / 2 - bounds.left) * ratio,
+      top: (box.top - bounds.top) * ratio,
+      bottom: (box.bottom - bounds.top) * ratio,
+    });
+  }
+  return { boxes, width, height };
+}
+
+/** Link lower and upper ports, taking the side gutter when another card occupies the intervening row. */
+function downwardPath(source, target, { boxes, width }) {
+  const start = source.bottom;
+  const end = target.top;
+  for (const box of boxes.values()) {
+    if (box === source || box === target) continue;
+    if (box.top >= end - 1 || box.bottom <= start + 1) continue;
+    const gutter = width - 6;
+    const offset = Math.min(8, Math.max(0, (end - start) / 3));
+    return `M ${source.x} ${start} V ${start + offset} H ${gutter} V ${end - offset} H ${target.x} V ${end}`;
+  }
+  if (Math.abs(target.x - source.x) < 1)
+    return `M ${source.x} ${start} L ${target.x} ${end}`;
+  // Keep the fork in the gap below the source, above any destination labels.
+  const junction = start + Math.min(10, Math.max(0, (end - start) / 2));
+  return `M ${source.x} ${start} V ${junction} H ${target.x} V ${end}`;
+}
+
+/** Retain the side ports and cubic tangents used by existing card graphs. */
+function sidePath(source, target, host, self) {
+  const a = source.getBoundingClientRect();
+  const b = target.getBoundingClientRect();
+  const leftToRight = b.left + b.width / 2 >= a.left + a.width / 2;
+  const from = {
+    x: (leftToRight ? a.right : a.left) - host.left,
+    y: a.top + a.height / 2 - host.top,
+  };
+  const to = {
+    x: (leftToRight ? b.left : b.right) - host.left,
+    y: b.top + b.height / 2 - host.top,
+  };
+  if (self) {
+    return `M ${from.x} ${from.y} C ${from.x + 80} ${from.y - 70} ${from.x + 80} ${from.y + 70} ${from.x} ${from.y + 8}`;
+  }
+  return connectionCurve(from, to, { axis: "horizontal" });
+}
+
 let routingSequence = 0;
 
-/** Connect only supplied real cards, with side ports and Atlas cubic tangents. Call update after layout/pan changes. */
+/** Connect supplied cards. Downward routing uses ordered rows and reserves a side gutter for skipped rows. */
 export function createCardConnections({
   container,
   cards,
   edges,
   onSelect = () => {},
+  routing = "sides",
+  showList = true,
 } = {}) {
   if (
     !container ||
@@ -82,8 +138,8 @@ export function createCardConnections({
     known.push(edge);
   }
   container.prepend(svg);
-  container.append(description);
-  for (const edge of known) {
+  if (showList) container.append(description);
+  for (const edge of showList ? known : []) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "ag-button ag-button--quiet";
@@ -97,32 +153,35 @@ export function createCardConnections({
       .querySelectorAll(".ag-card-connection")
       .forEach((node) => node.remove());
     const host = container.getBoundingClientRect();
+    // A newly mounted editor is measured by ResizeObserver once it has real boxes.
+    if (routing === "downward" && (!host.width || !host.height)) return;
+    const board =
+      routing === "downward" ? boardBoxes(container, cards, host) : null;
     svg.setAttribute(
       "viewBox",
-      `0 0 ${Math.max(1, host.width)} ${Math.max(1, host.height)}`,
+      `0 0 ${Math.max(1, board?.width ?? host.width)} ${Math.max(1, board?.height ?? host.height)}`,
     );
     for (const edge of known) {
-      const a = cards.get(edge.from).getBoundingClientRect(),
-        b = cards.get(edge.to).getBoundingClientRect();
-      const leftToRight = b.left + b.width / 2 >= a.left + a.width / 2;
-      const from = {
-        x: (leftToRight ? a.right : a.left) - host.left,
-        y: a.top + a.height / 2 - host.top,
-      };
-      const to = {
-        x: (leftToRight ? b.left : b.right) - host.left,
-        y: b.top + b.height / 2 - host.top,
-      };
       const line = document.createElementNS(svg.namespaceURI, "path");
       line.classList.add("ag-card-connection");
       line.dataset.kind = edge.kind || "directed";
-      const self = edge.from === edge.to;
-      line.setAttribute(
-        "d",
-        self
-          ? `M ${from.x} ${from.y} C ${from.x + 80} ${from.y - 70} ${from.x + 80} ${from.y + 70} ${from.x} ${from.y + 8}`
-          : connectionCurve(from, to, { axis: "horizontal" }),
-      );
+      if (board) {
+        line.dataset.from = edge.from;
+        line.dataset.to = edge.to;
+      }
+      const path = board
+        ? downwardPath(
+            board.boxes.get(edge.from),
+            board.boxes.get(edge.to),
+            board,
+          )
+        : sidePath(
+            cards.get(edge.from),
+            cards.get(edge.to),
+            host,
+            edge.from === edge.to,
+          );
+      line.setAttribute("d", path);
       if (edge.kind !== "related")
         line.setAttribute("marker-end", `url(#${id})`);
       svg.append(line);

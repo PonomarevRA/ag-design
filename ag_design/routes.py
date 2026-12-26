@@ -5,6 +5,8 @@ from starlette.concurrency import run_in_threadpool
 
 from .errors import DesignError
 from .reports import validate_report
+from .qualification import summaries
+from .validation import MAX_PAGE_BYTES, encode
 from .security import json_body
 from .validation import identifier, query_parameters
 from .usage_routes import install as install_usage_routes
@@ -42,8 +44,23 @@ def source_reader(catalog, section):
             identifier(component, 'componentId')
             if section == 'rules':
                 catalog.get(component)
-        return catalog.list(section, **parameters)
+        page = catalog.list(section, **parameters)
+        if section == 'components' and page['items']:
+            _attach_evidence(page, storage(request.app), parameters['offset'])
+        return page
     return read
+
+
+def _attach_evidence(page, store, offset):
+    """Keep evidence outside writable definitions and preserve the UTF-8 response budget."""
+    page['qualification'] = summaries(store, page['items'])
+    while len(encode(page).encode()) > MAX_PAGE_BYTES and len(page['items']) > 1:
+        last = page['items'].pop()
+        del page['qualification'][last['id']]
+        if page.get('matchExplanations'):
+            page['matchExplanations'].pop()
+        page['hasMore'] = True
+        page['nextOffset'] = offset + len(page['items'])
 
 
 def component_reader(catalog):

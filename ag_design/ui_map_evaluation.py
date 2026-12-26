@@ -1,7 +1,7 @@
 """Turn supported map measurements into the existing strict policy, preserving all manual unknowns."""
 from .design_policy import requirements
 from .requirement_evaluation import evaluate_requirements
-from .interface_evaluation import _score_detailed
+from .interface_evaluation import evaluate_interface
 from .ui_snapshot import fail
 
 GEOMETRY_RULES = {'layout-alignment-anchors': 'alignment', 'apple-concentric-corners': 'corner'}
@@ -61,7 +61,7 @@ def evaluate_ui_map(store, graph_id, *, cancelled=None):
             if row is not None:
                 observations.append(row)
     details = evaluate_requirements(observations)
-    result = _score_detailed({'observations': _parents(details)}, details)
+    result = evaluate_interface({'observations': _parents(details), 'requirementObservations': observations})
     return {'graphId':graph_id,'snapshotHash':graph['snapshotHash'],'policyHash':policy['policyHash'],
             'methodVersion':graph['methodVersion'],'requirementObservations':observations,'evaluation':result,
             'coverage':graph['coverage'],'manualRequired':details['unknownRules'],

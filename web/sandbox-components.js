@@ -21,6 +21,7 @@ import {
   createNumericBadge,
   createNumericScale,
   createField,
+  createSegmentedChoice,
   createTextarea,
   createTextBlock,
   createPaletteBuilder,
@@ -85,6 +86,7 @@ const fields = {
     select("placement", "Размещение", "all", [
       "all",
       "header",
+      "window-header",
       "content",
       "navigation-footer",
     ]),
@@ -262,10 +264,16 @@ const fields = {
   ],
   field: [
     text("label", "Название поля", "Ваше имя"),
+    select("type", "Тип поля", "text", ["text", "email"]),
     text("placeholder", "Подсказка в поле", "Введите имя"),
     text("hint", "Пояснение", "Как к вам обращаться"),
     text("value", "Значение", ""),
     number("maxLength", "Лимит (-1 — без ограничения)", -1, -1, 100000),
+  ],
+  "segmented-choice": [
+    text("label", "Подпись", "Плотность карточек"),
+    text("firstLabel", "Первый вариант", "Обычная"),
+    text("secondLabel", "Второй вариант", "Компактная"),
   ],
   textarea: [
     text("label", "Подпись", "Комментарий"),
@@ -554,6 +562,16 @@ export function mountSandboxComponent(item, definition, palette, profile) {
       break;
     case "palette-builder":
       sample = createPaletteBuilder({ ...props, document });
+      break;
+    case "segmented-choice":
+      sample = createSegmentedChoice({
+        label: props.label.trim() || "Выберите вариант",
+        options: [
+          {value: "first", label: props.firstLabel.trim() || "Первый вариант"},
+          {value: "second", label: props.secondLabel.trim() || "Второй вариант"},
+        ],
+        value: "first",
+      });
       break;
     case "textarea":
       sample = createTextarea({

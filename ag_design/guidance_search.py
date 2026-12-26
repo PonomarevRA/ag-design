@@ -35,7 +35,7 @@ COLOR_CHAPTER_CUES = {
 }
 VOCABULARY = {
     'grid': 'grids сетка сетки сетку сетке сеток',
-    'column': 'columns колонка колонки колонок колонками столбцы',
+    'column': 'columns колонка колонки колонок колонками колоночная колоночную колоночной столбцы столбцов',
     'dashboard': 'dashboards дашборд дашборда дашборде сводка сводки',
     'vertical': 'вертикальный вертикальная вертикального',
     'rhythm': 'ритм ритма ритмом',
@@ -68,7 +68,11 @@ VOCABULARY = {
     'text': 'текста текстом',
 }
 ALIASES = {alias: name for name, forms in VOCABULARY.items() for alias in forms.split()}
-GENERIC = STOP | {'grid', 'color', 'схема', 'схемы', 'схему', 'scheme', 'schemes', 'правило', 'правила', 'rules', 'по', 'пожалуйста'}
+COLUMN_TERM = r'(?:column|' + '|'.join(VOCABULARY['column'].split()) + r')\b'
+COLUMN_NUMBER = r'([+−-]?\d+(?:[.,]\d+)?)'
+COLUMN_COUNTS = re.compile(r'(?<!\w)' + COLUMN_NUMBER + r'[\s-]*' + COLUMN_TERM)
+COLUMN_SUFFIX = re.compile(r'\b' + COLUMN_TERM + r'\s+' + COLUMN_NUMBER)
+GENERIC = STOP | {'grid', 'color', 'схема', 'схемы', 'схему', 'scheme', 'schemes', 'правило', 'правила', 'rules', 'из', 'по', 'пожалуйста'}
 
 
 def _tokens(value):
@@ -93,11 +97,66 @@ def _tag_slugs(tags):
     return list(dict.fromkeys(slugs))
 
 
-def _rank(records, query, tags=()):
-    """Rank exact identities, then covered intent and specificity, preserving authored order on ties."""
+def _column_counts(literal):
+    """
+    Parse column counts from the folded literal before punctuation is lost.
+    Preserve a sign or decimal separator so an invalid count cannot become a valid one.
+    """
+    return COLUMN_COUNTS.findall(literal) or COLUMN_SUFFIX.findall(literal)
+
+
+def _match_columns(item, counts, descriptive, reasons):
+    """
+    Return whether the grid accepts the requested counts. Add configuration
+    evidence to the result item, descriptive terms and human-readable reasons.
+    """
+    columns = item['refs'].get('columns')
+    if not columns:
+        return False
+    for count in counts:
+        if not count.isdecimal() or not columns['minimum'] <= int(count) <= columns['maximum']:
+            return False
+    descriptive.update(['column', *counts])
+    columns['requested'] = [int(count) for count in counts]
+    reasons.append('Поддерживаемое число колонок · ' + ', '.join(counts))
+    for default in columns['defaults']:
+        if default['count'] in columns['requested']:
+            reasons.append(f"По умолчанию от {default['minWidthCssPx']} CSS px · {default['count']} колонок.")
+    return True
+
+
+def _project_match(item, project_id, missing, reasons):
+    """
+    Return the sort preference for a profile explicitly linked to project_id.
+    Record absent or conflicting ownership separately from matched color words.
+    """
+    if item['kind'] != 'color-profile':
+        return 0
+    refs = item['refs']
+    if project_id is None:
+        refs['projectMatch'] = None
+        reasons.append('Проект не указан. Привязка к вашему проекту не проверена.')
+        return 0
+    refs['projectMatch'] = project_id in refs['projects']
+    if refs['projectMatch']:
+        reasons.append('Профиль явно связан с проектом · ' + project_id)
+        return 1
+    missing.append(project_id)
+    reasons.append('Для выбранного проекта связь с профилем не подтверждена.')
+    return -1
+
+
+def _rank(records, query, tags=(), project_id=None):
+    """
+    Rank records by query identity, linked project_id and term coverage.
+
+    All requested tags are mandatory. Return matches and coverage, or no
+    suggestions on ambiguous negation. Invalid arguments raise DesignError.
+    """
     text(query, 'query', 256, empty=True)
     required = normalize_tags(list(tags))
     literal = _fold(query)
+    counts = _column_counts(literal)
     terms = list(dict.fromkeys(_tokens(query)))
     policy = interpret(query)
     coverage = {'normalizedTerms': terms, 'requiredTags': required,
@@ -105,27 +164,34 @@ def _rank(records, query, tags=()):
     if policy['ambiguousNegation']:
         coverage['limitations'].append('Переформулируйте запрос как описание желаемого результата.')
         coverage['ambiguousNegation'] = True
-        return [], coverage
     hits = []
     for index, (item, identities, cues) in enumerate(records):
+        if policy['ambiguousNegation'] and _fold(item['id']) != literal:
+            continue
         filterable = item['filterableTags']
         if any(tag not in filterable for tag in required):
             continue
         exact = bool(literal) and any(literal == _fold(name) for name in identities)
         descriptive = set(_tokens(' '.join([*identities, *filterable, cues])))
+        reason = ['Точное совпадение по идентификатору или названию.'] if exact else []
+        if counts and not exact and not _match_columns(item, counts, descriptive, reason):
+            continue
         matched = [term for term in terms if term in descriptive]
         if terms and not (exact or matched):
             continue
         title_tokens = set(_tokens(' '.join(identities)))
         primary = sum(term in title_tokens for term in matched)
-        reason = ['Точное совпадение по идентификатору или названию.'] if exact else []
+        missing = [term for term in terms if term not in matched]
+        ownership = _project_match(item, project_id, missing, reason)
         if matched:
             reason.append('Совпавшие термины · ' + ', '.join(matched))
         if required:
             reason.append('Теги · ' + ', '.join(required))
-        hits.append(((-int(exact), -len(matched), -primary, index), {
-            **item, 'matchedTerms': matched, 'unmatchedTerms': [term for term in terms if term not in matched],
-            'reasons': reason,
+        if missing:
+            reason.append('Нет подтверждения · ' + ', '.join(missing))
+        hits.append(((-int(exact), -len(matched), -ownership, -primary, index), {
+            **item, 'matchedTerms': matched, 'unmatchedTerms': missing,
+            'matchStatus': 'partial' if missing else 'complete', 'reasons': reason,
         }))
     hits.sort(key=lambda hit: hit[0])
     return [item for _, item in hits], coverage
@@ -136,6 +202,8 @@ def _grid_record(grid):
     grid_id = grid['id']
     slugs = _tag_slugs(grid['tags'])
     refs = {key: grid[key] for key in ('sectionIds', 'wikiSectionId', 'defaultTarget', 'avoid')}
+    if 'columns' in grid:
+        refs['columns'] = dict(grid['columns'])
     item = {'id': grid_id, 'kind': 'grid', 'title': grid['nameRu'], 'summary': grid['useWhen'],
             'tags': slugs, 'filterableTags': slugs, 'refs': refs}
     names = (grid_id, grid['wikiSectionId'], grid['name'], grid['nameRu'])
@@ -184,7 +252,7 @@ def color_profiles(profiles, query):
     return [by_id[item['id']] for item in hits]
 
 
-def find_guidance(sections, *, kind, query, tags=(), grids=(), profiles=()):
+def find_guidance(sections, *, kind, query, tags=(), grids=(), profiles=(), project_id=None):
     """Search only the selected domain and link each result to a real chapter or profile."""
     if kind == 'grids':
         records = [_grid_record(grid) for grid in grids]
@@ -195,4 +263,4 @@ def find_guidance(sections, *, kind, query, tags=(), grids=(), profiles=()):
     for section in sections:
         if section['id'] in cues:
             records.append(_chapter_record(section, cues[section['id']], chapter_kind))
-    return _rank(records, query, tags)
+    return _rank(records, query, tags, project_id)

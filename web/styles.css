@@ -1,6 +1,7 @@
 @import "./layout-grid-panel.css";
 @import "./golden-canon-panel.css";
 @import "./design-book.css";
+@import "./linked-map-sample.css";
 :root {
   --surface: #fafafc;
   --subtle: #f1f2f5;
@@ -744,7 +745,7 @@ h3 {
 
 .splitter-sample{display:flex;min-height:140px;width:100%;overflow:hidden;gap:10px}.splitter-sample-panel{background:var(--ag-surface-alt);padding:12px 4px;color:var(--ag-text);box-sizing:border-box}.splitter-sample-content{flex:1;min-width:20px;text-align:center;padding-block:48px;color:var(--ag-muted)}
 .routing-sample{display:flex;position:relative;gap:48px;align-items:center;justify-content:space-between;padding:35px 4px;flex-wrap:wrap;min-height:140px}.routing-sample-card{position:relative;background:var(--ag-surface-alt);color:var(--ag-text);padding:18px 8px;border:1px solid var(--ag-border);border-radius:7px}.routing-sample .ag-card-connections__list{flex-basis:100%}
-.recommendation-form{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.recommendation-form label{min-width:130px;flex:1}.profile-preview{padding:18px;border:1px solid var(--ag-border);border-radius:12px;background:var(--ag-surface);color:var(--ag-text)}.profile-preview .muted{color:var(--ag-muted)}.score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.recommendation-source{font-size:12px;overflow-wrap:anywhere}
+.profile-preview{padding:18px;border:1px solid var(--ag-border);border-radius:12px;background:var(--ag-surface);color:var(--ag-text)}.profile-preview .muted{color:var(--ag-muted)}.score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.recommendation-source{font-size:12px;overflow-wrap:anywhere}
 
 .sidebar-collapsed #sidebar{width:52px!important}.sidebar-collapsed #sidebar>.ag-panel-resizer{display:none}
 
@@ -977,14 +978,9 @@ h3 {
   .component-card > .component-heading h2 { grid-column: 1 / -1; grid-row: 2; }
   .component-card > .component-heading .ag-status { grid-row: 3; }
 }
-.recommendation-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.recommendation-form .recommendation-goal { grid-column: 1 / -1; }
-.recommendation-form > label, .recommendation-form > .ag-select { min-width: 0; }
-.recommendation-form .ag-button { justify-self: start; grid-column: 1 / -1; }
 .recommendation-sources { display: flex; flex-wrap: wrap; gap: 8px 16px; padding-inline-start: 20px; }
 .recommendation-source { display: inline-block; padding-block: 4px; }
 @media (max-width: 620px) {
-  .recommendation-form { grid-template-columns: minmax(0,1fr); }
   .catalog-tools .library-field { flex-grow: 1; }
 }
 
@@ -1128,6 +1124,17 @@ h3 {
   padding: 16px;
   overflow: visible;
   box-sizing: border-box;
+}
+
+/* These samples need the card's inline space before their container queries can run. */
+.preview.preview--engineering,
+.detail-dialog .preview.preview--engineering {
+  display: block;
+  box-sizing: border-box;
+  height: auto;
+  max-height: none;
+  padding: 16px;
+  overflow: visible;
 }
 
 /* Palette inspection contains many checks: keep a top-aligned interactive viewport in the feed. */

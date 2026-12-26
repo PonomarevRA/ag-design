@@ -12,6 +12,8 @@ VERSION = 'ag-design/layout-grid-v1'
 TYPES = ('golden-canon','columns','modular','baseline','spacing','thirds','manuscript',*framing.FIELDS)
 SCALE = {'css-px':1,'pt':.75,'emu':9525}
 KINDS = ('point','x-line','y-line','baseline','guide')
+COLUMN_DEFAULTS = ((0, 4), (480, 8), (960, 12))
+MAX_TRACKS = 24
 
 
 def invalid(message):
@@ -58,7 +60,12 @@ def specification(width,height,unit,grid):
     if kind in ('columns','modular','manuscript'):
         config['margin']=min(16*scale,min(width,height)/8)
     if kind in ('columns','modular'):
-        config.update(columns=4 if kind=='modular' or width/scale<480 else 8 if width/scale<960 else 12,gutter=16*scale)
+        count = 4
+        if kind == 'columns':
+            for minimum, columns in COLUMN_DEFAULTS:
+                if width / scale >= minimum:
+                    count = columns
+        config.update(columns=count, gutter=16*scale)
     if kind=='modular':
         config['rows']=4
     if kind in ('baseline','spacing'):
@@ -78,7 +85,7 @@ def specification(width,height,unit,grid):
         if key in config:number(config[key],key,minimum,maximum)
     for key in ('columns','rows'):
         if key in config:
-            number(config[key],key,1,24)
+            number(config[key],key,1,MAX_TRACKS)
             if int(config[key])!=config[key]:
                 invalid(key)
     for key in ('margin','gutter','offset'):
@@ -285,6 +292,12 @@ def grid_catalog(query=''):
     if not isinstance(query, str) or len(query) > 256:
         invalid('query')
     data = json.loads((resource_root() / 'catalog/layout-grids.json').read_text(encoding='utf-8'))
+    for grid in data['items']:
+        if grid['id'] in ('columns', 'modular'):
+            defaults = COLUMN_DEFAULTS if grid['id'] == 'columns' else ((0, 4),)
+            grid['columns'] = {'minimum': 1, 'maximum': MAX_TRACKS, 'defaults': [
+                {'minWidthCssPx': width, 'count': count} for width, count in defaults
+            ]}
     if not query.strip():
         return {**data, 'total': len(data['items']), 'selection': 'authored-purpose-guidance', 'query': query}
     items, coverage = grid_profiles(data['items'], query)

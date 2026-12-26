@@ -41,49 +41,27 @@ html.demo-system-ready[data-example="fitness"] body {
   line-height: 1.25;
   max-width: none;
 }
-.demo-system-ready[data-example="fitness"] .demo-heading-row {
-  padding-inline-end: 10rem;
+/* Keep the title and icon in separate tracks, including when text wraps. */
+.demo-system-ready[data-example="fitness"] .demo-system-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  column-gap: 12px;
 }
 .fitness-header-actions {
-  position: absolute;
-  inset-inline-end: 0.75rem;
-  inset-block-start: 0.75rem;
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  font-size: 0.75rem;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
 }
-.fitness-header-actions :is(a, summary) {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 2.75rem;
-  padding: 0.5rem;
-  cursor: pointer;
+@media (max-width: 599px) {
+  .fitness-header-actions > dialog.ag-mobile-nav__panel {
+    max-inline-size: 100%;
+  }
 }
-.fitness-about > summary {
-  list-style: none;
-}
-.fitness-about > summary::-webkit-details-marker {
-  display: none;
-}
-.fitness-about > div {
-  position: absolute;
-  z-index: 10;
-  inset-inline-end: 0;
-  inset-block-start: 100%;
-  inline-size: min(18rem, calc(100vw - 2rem));
-  padding: 1rem;
-  border: 1px solid var(--demo-border);
-  border-radius: 0.75rem;
-  background: var(--demo-surface);
-  box-shadow: 0 0.5rem 2rem #0006;
-}
-.fitness-about p {
-  margin: 0;
-  font-size: 0.875rem;
-}
-.fitness-about a {
-  display: flex;
+.fitness-menu-note {
+  margin: var(--ag-space-4) var(--ag-space-3) var(--ag-space-2);
+  color: var(--demo-muted);
+  font-size: 0.875em;
 }
 .fitness-app-content {
   overflow-y: auto;
@@ -146,9 +124,7 @@ html.demo-system-ready[data-example="fitness"] body {
   color: var(--coral);
   background: #ff8b9914;
 }
-.demo-system-ready[data-example="fitness"]
-  :is(.fitness-app-tabs, .fitness-header-actions)
-  :is(a, summary):focus-visible {
+.demo-system-ready[data-example="fitness"] .fitness-app-tabs a:focus-visible {
   outline: 2px solid var(--cyan);
   outline-offset: -2px;
 }
@@ -182,15 +158,8 @@ html.demo-system-ready[data-example="fitness"] body {
   }
 }
 @media (max-width: 359px) {
-  .demo-system-ready[data-example="fitness"] .demo-heading-row {
-    padding-inline-end: 8.75rem;
-  }
   .demo-system-ready[data-example="fitness"] .demo-heading-row h1 {
     font-size: 1.125rem;
-  }
-  .fitness-header-actions {
-    font-size: 0.6875rem;
-    gap: 0;
   }
 }
 

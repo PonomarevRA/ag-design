@@ -1272,6 +1272,86 @@
         "https://help.figma.com/hc/en-us/articles/7810391964695-Accessible-prototypes-in-Figma"
       ],
       "evaluation": "Advisory workflow. Frame geometry is design evidence. Runtime checks retain their existing requirements."
+    },
+    {
+      "id": "engineering-interface-density",
+      "title": "Инженерные интерфейсы: плотность, иконки и списки выбора",
+      "stages": [
+        "plan",
+        "layout",
+        "component",
+        "review"
+      ],
+      "platforms": [
+        "web",
+        "macos",
+        "windows",
+        "linux"
+      ],
+      "queryTerms": [
+        "engineering interface",
+        "engineering dashboard",
+        "compact toolbar",
+        "compact density",
+        "icon only",
+        "dropdown",
+        "combobox",
+        "combo box",
+        "select",
+        "select only",
+        "инженерн",
+        "плотн",
+        "иконки вместо",
+        "компактная панель",
+        "выпадающ",
+        "селект",
+        "комбобокс",
+        "список без поиска"
+      ],
+      "recommendation": "Read engineering-interface-density before markup. Use compact density and make familiar local actions icon-first with accessible names and focus. For one short choice without search, read design_component(select) / createSelect. For local searchable or dynamic options, read design_component(dropdown-select) / createDropdownSelect. For commands use menu/createMenu. Verify pinned exports and current design_checks. If broad search misses, read these exact IDs before creating local UI.",
+      "sources": [
+        "https://developer.apple.com/design/human-interface-guidelines/toolbars",
+        "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
+        "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html",
+        "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/",
+        "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/"
+      ],
+      "evaluation": "AG design guidance. Record geometry, keyboard and picker checks for the candidate; retain exact-version qualification and consumer evidence separately."
+    },
+    {
+      "id": "engineering-pipeline-status",
+      "title": "Инженерные интерфейсы: состояние пайплайна и повтор этапа",
+      "stages": [
+        "plan",
+        "layout",
+        "component",
+        "review"
+      ],
+      "platforms": [
+        "web",
+        "macos",
+        "windows",
+        "linux"
+      ],
+      "queryTerms": [
+        "pipeline status",
+        "pipeline steps",
+        "step retry",
+        "pipeline failure",
+        "elapsed run time",
+        "статусы пайплайна",
+        "шаги пайплайна",
+        "перезапуск этапа",
+        "ошибка этапа",
+        "ход анализа"
+      ],
+      "recommendation": "Read engineering-interface-density, subsection engineering-pipeline-status. Put measured wall time after the run title. Use a wrapping status chain with accessible step names. Open a working window with error, measured time and authorized retry-group command. Preserve unaffected results. Align UI and MCP status by run ID. Inspect status and button contracts; the reference is AG Media Studio 87423ae.",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html",
+        "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html",
+        "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html"
+      ],
+      "evaluation": "Check cached reuse, partial failure, scoped retry, keyboard focus recovery and 320 CSS px with 200% text. Record UI/MCP parity for one run. AG Media is a reference integration."
     }
   ]
 }

@@ -64,6 +64,7 @@ const chapterOrder = [
   "customer-journey-prototype",
   "layout",
   "hierarchy",
+  "landing-page-workflow",
   "grouping",
   "spacing",
   "typography",

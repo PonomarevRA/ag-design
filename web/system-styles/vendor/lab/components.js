@@ -280,6 +280,7 @@ var builtinMessages = {
     "window.toolbar": "Window toolbar",
     "window.content": "Window content",
     "window.overview": "Overview",
+    "window.more": "More actions",
     "tree.collapse": "Collapse",
     "tree.expand": "Expand",
     "board.controls": "Board controls",
@@ -760,6 +761,7 @@ var builtinMessages = {
     "window.toolbar": "\u041F\u0430\u043D\u0435\u043B\u044C \u043E\u043A\u043D\u0430",
     "window.content": "\u0421\u043E\u0434\u0435\u0440\u0436\u0438\u043C\u043E\u0435 \u043E\u043A\u043D\u0430",
     "window.overview": "\u041E\u0431\u0437\u043E\u0440",
+    "window.more": "\u0414\u0440\u0443\u0433\u0438\u0435 \u043A\u043E\u043C\u0430\u043D\u0434\u044B",
     "tree.collapse": "\u0421\u0432\u0435\u0440\u043D\u0443\u0442\u044C",
     "tree.expand": "\u0420\u0430\u0437\u0432\u0435\u0440\u043D\u0443\u0442\u044C",
     "board.controls": "\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435 \u0434\u043E\u0441\u043A\u043E\u0439",
@@ -1291,12 +1293,8 @@ var selectors = {
     ".ag-dropdown-select__empty"
   ],
   progress: [".ag-progress__value"],
-  "window-toolbar": [
-    ".ag-window-toolbar",
-    ".ag-window-toolbar__navigation button",
-    ".ag-window-toolbar__navigation .ag-nav__label",
-    ".ag-window-toolbar__actions button"
-  ],
+  // The toolbar localizes its own controls by identity. Product commands can have identical labels.
+  "window-toolbar": [],
   "agent-conversation": [
     ".ag-conversation__viewport",
     ".ag-conversation__empty",
@@ -1379,7 +1377,7 @@ function localizeComponent(handle, kind, options = {}) {
   const element = options.localizationRoot ?? handle.element ?? handle.root ?? handle.handle ?? options.element;
   if (!element) return handle;
   const rules = selectors[kind] ?? [];
-  if (!rules.length) return handle;
+  if (!rules.length && !handle.refreshLocaleContent) return handle;
   const doc = element.ownerDocument;
   const ownContext = options.locale !== void 0 && !options.i18n;
   const localeContext = ownContext ? createI18n({ locale: options.locale }) : resolveI18n(doc, options.i18n);
@@ -1733,6 +1731,7 @@ var paths = Object.freeze({
   "wrap-text": "M3 6h18M3 12h15a3 3 0 0 1 0 6h-4m2-2-2 2 2 2M3 18h4",
   "list-ordered": "M9 6h12M9 12h12M9 18h12M3 4h1v4M3 10h2v2H3v2h2M3 16h2v4H3m2-2H3",
   copy: "M9 5V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-1M5 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z",
+  hamburger: "M4 6h16M4 12h16M4 18h16",
   close: "M6 6l12 12M18 6 6 18",
   minimize: "M5 12h14",
   expand: "M6 18 18 6M8 6h10v10",
@@ -1745,7 +1744,12 @@ var paths = Object.freeze({
   "panel-left": "M9 4v16M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z",
   "panel-right": "M15 4v16M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z",
   refresh: "M20 5v5h-5m5 0a8 8 0 1 0 0 5",
-  plus: "M12 5v14M5 12h14"
+  plus: "M12 5v14M5 12h14",
+  branch: "M6 4v16M6 9h4a7 7 0 0 1 7 7v4m-3-3 3 3 3-3",
+  "insert-node": "M12 3v5m0 8v5M5 8h14v8H5z",
+  check: "m5 12 4 4L19 6",
+  play: "m8 5 12 7-12 7z",
+  trash: "M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"
 });
 var aliases = Object.freeze({
   "\xD7": "close",

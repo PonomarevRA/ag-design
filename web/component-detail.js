@@ -1,7 +1,9 @@
+import { qualificationLabel } from "./qualification-label.js";
 import { createButton, createNotice } from "./vendor/ag-design/index.js";
 import { get } from "./api.js";
 import { h } from "./dom.js";
-import { preview } from "./previews.js";
+import { currentPreviewTheme, preview } from "./previews.js";
+import { mobilePreviewButton } from "./mobile-preview.js";
 import { categoryLabel, maturityLabel } from "./catalog-search.js";
 import { componentSources } from "./component-sources.js";
 import { sourceLink } from "./design-book.js";
@@ -88,6 +90,7 @@ export function createComponentDetail({
     current = null;
     if (!previous) return;
     previous.controller.abort();
+    previous.closeMobilePreview?.();
     previous.sample.dispose();
   }
   const isCurrent = (session) =>
@@ -117,9 +120,7 @@ export function createComponentDetail({
         h(
           "p",
           {},
-          qualification.readyForConsumer
-            ? "Проверка текущего определения в дизайн-системе пройдена. Далее нужна проверка продукта."
-            : "Текущему определению нужна проверка в дизайн-системе.",
+          qualificationLabel(qualification.summary, { details: true }),
         ),
         h(
           "p",
@@ -206,13 +207,22 @@ export function createComponentDetail({
           },
           h("h3", {}, "Интерактивный пример"),
           sample.element,
-          createButton({
-            label: "Добавить в песочницу",
-            onClick: () => {
-              dialog.close();
-              openSandbox(item);
-            },
-          }),
+          h(
+            "div",
+            { className: "detail-demo__actions" },
+            createButton({
+              label: "Добавить в песочницу",
+              onClick: () => {
+                dialog.close();
+                openSandbox(item);
+              },
+            }),
+            !item.libraryId && item.platforms.includes("web")
+              ? mobilePreviewButton(item, presentation, currentPreviewTheme, (close) => {
+                  session.closeMobilePreview = close;
+                })
+              : null,
+          ),
         ),
         h(
           "section",

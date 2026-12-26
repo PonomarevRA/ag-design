@@ -11,8 +11,20 @@
   flex-wrap: wrap;
 }
 .studio-toolbar > select {
-  max-width: 26rem;
-  min-width: 12rem;
+  inline-size: min(100%, 26rem);
+  min-inline-size: 0;
+}
+.studio-tools {
+  flex-basis: 100%;
+  min-width: 0;
+}
+.studio-tools > .studio-toolbar {
+  margin-block-start: 12px;
+}
+.studio-toolbar .ag-button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .studio-status {
   min-height: 1.5em;

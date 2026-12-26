@@ -1,6 +1,6 @@
-import { get, post } from "./api.js";
+import { get } from "./api.js";
 import { h } from "./dom.js";
-import { discoveryLinks } from "./discovery-links.js";
+import { renderRecommendationResults } from "./recommendation-results.js";
 import {
   createButton,
   createSelect,
@@ -16,51 +16,66 @@ import {
  * @param {object} options Optional AbortSignal cancels pending reads and disposes controls immediately.
  * @returns {Promise<Function>} Idempotent teardown; abort never submits or retries writes.
  */
-export async function renderRecommendations(parent, { signal, onOpenChapter, onOpenComponent } = {}) {
-  const root = h("section", { className: "recommendation-workspace" }),
-    output = h("section", { className: "recommendation-results" }),
-    color = h("section");
+export async function renderRecommendations(parent, {
+  signal, initialSearch, focusSearch = false, onSearch, onOpenChapter, onOpenComponent,
+} = {}) {
+  const root = h("section", { className: "recommendation-workspace", "data-ag-width": "fill" }),
+    output = h("section", { className: "recommendation-results", "data-ag-width": "fill" }),
+    color = h("details", { className: "detail-disclosure recommendation-reference" },
+      h("summary", {}, "Цветовые профили и контраст"));
   parent.replaceChildren(root);
   const query = h("input", {
-      placeholder: "Например, чат запросов агента",
+      placeholder: "Например, поля формы в одну строку",
+      id: "recommendation-query",
       maxLength: 256,
+      value: initialSearch?.query || "",
     }),
-    project = h("input", { value: "ag-design", maxLength: 128 });
-  const stageControl = createSelect({ label: "Этап", options: [
+    project = h("input", { value: initialSearch?.project ?? "ag-design", maxLength: 128 });
+  const stageControl = createSelect({ label: "Этап", value: initialSearch?.stage, options: [
     {value:"plan",label:"Планирование"}, {value:"layout",label:"Компоновка"},
     {value:"component",label:"Компонент"}, {value:"review",label:"Ревью"},
     {value:"release",label:"Выпуск"},
   ]});
-  const platformControl = createSelect({label:"Платформа", options: [
+  const platformControl = createSelect({label:"Платформа", value: initialSearch?.platform, options: [
     {value:"web",label:"Браузер"}, {value:"macos",label:"macOS"},
     {value:"windows",label:"Windows"}, {value:"linux",label:"Linux"},
   ]});
   const stage = stageControl.select, platform = platformControl.select;
-  const form = h(
-    "form",
-    { className: "recommendation-form" },
-    h("label", { className: "ag-field recommendation-goal" }, "Что проектируем", query),
-    h("label", { className: "ag-field" }, "Проект", project),
-    stageControl.element, platformControl.element,
-  );
-  const submit = createButton({
-    label: "Подобрать рекомендации",
-    onClick: load,
-  });
-  form.append(submit);
+  const form = h("form", { className: "recommendation-form", "data-ag-width": "fill", role: "search", "aria-label": "Подбор для задачи" });
+  const submit = createButton({ label: "Подобрать", variant: "primary" });
+  submit.type = "submit";
+  const context = h("details", { className: "detail-disclosure recommendation-context" },
+    h("summary", {}, "Этап, платформа и проект"),
+    h("div", { className: "recommendation-context-fields", "data-ag-width": "fill", "data-ag-form-row": "auto" },
+      stageControl.element, platformControl.element,
+      h("div", { className: "ag-field", "data-ag-form-field": true },
+        h("label", { for: "recommendation-project" }, "Проект"), project)));
+  project.id = "recommendation-project";
+  for (const field of context.querySelectorAll(".ag-select, .ag-field")) {
+    field.setAttribute("data-ag-width", "content");
+    field.setAttribute("data-ag-width-min-em", "8");
+  }
+  stageControl.element.setAttribute("data-ag-form-field", "");
+  platformControl.element.setAttribute("data-ag-form-field", "");
+  const examples = h("div", { className: "recommendation-examples", "aria-label": "Примеры запросов" });
+  for (const example of ["Выравнивание полей", "Сетка", "Цветные пятна на фоне", "Figma"]) {
+    examples.append(createButton({ label: example, variant: "quiet", onClick() {
+      query.value = example;
+      form.requestSubmit();
+    } }));
+  }
+  form.append(h("div", { className: "recommendation-search" },
+    h("label", { for: query.id }, "Что проектируем"),
+    h("div", { className: "recommendation-search-controls" }, query, submit)),
+    examples, context);
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    load();
+    void load();
   });
-  const location = h(
-    "p",
-    { className: "muted" },
-    "Читаем расположение библиотеки…",
-  );
+  const location = h("p", { className: "muted" }, "Читаем расположение библиотеки…");
   const freshness = h("p", { className: "recommendation-freshness", role: "status" });
-  root.append(h("section", { className: "recommendation-brief" },
-    h("h2", {}, "Задача и контекст"), form, freshness),
-    h("details", { className: "detail-disclosure" }, h("summary", {}, "Хранение библиотеки"), location), output, color);
+  root.append(h("section", { className: "recommendation-brief" }, form, freshness), output, color,
+    h("details", { className: "detail-disclosure" }, h("summary", {}, "Хранение библиотеки"), location));
   let generation = 0, disposed = false, loadController = null,
     restoreProfile = () => {};
   /** Input changes invalidate the displayed request scope and abort only an obsolete read. */
@@ -70,6 +85,8 @@ export async function renderRecommendations(parent, { signal, onOpenChapter, onO
     loadController = null;
     submit.disabled = false;
     output.dataset.stale = "true";
+    output.inert = true;
+    output.removeAttribute("aria-busy");
     freshness.textContent = "Условия изменились. Обновите подбор для текущей задачи.";
   }
   form.addEventListener("input", changeScope, true);
@@ -99,84 +116,63 @@ export async function renderRecommendations(parent, { signal, onOpenChapter, onO
     loadController = new AbortController();
     const signal = loadController.signal;
     const current = ++generation;
-    const requestedQuery = query.value.trim();
+    const search = { query: query.value.trim(), project: project.value, stage: stage.value, platform: platform.value };
+    const requestedQuery = search.query;
+    onSearch?.(search);
     submit.disabled = true;
-    output.replaceChildren(h("p", {}, "Подбираем рекомендации…"));
+    output.inert = false;
+    delete output.dataset.stale;
+    output.setAttribute("aria-busy", "true");
+    freshness.textContent = requestedQuery ? "Подбираем рекомендации…" : "Опишите задачу или выберите пример.";
+    output.replaceChildren();
     try {
       const params = new URLSearchParams({
-        q: requestedQuery,
-        project: project.value,
-        stage: stage.value,
-        platform: platform.value,
+        q: requestedQuery, project: search.project, stage: search.stage, platform: search.platform,
       });
-      const result = await get("recommendations?" + params, { signal });
+      const sections = new URLSearchParams({ q: requestedQuery, limit: 4, locale: "ru", audience: "user" });
+      // Authored chapter matches remain available while the optional discovery index warms up.
+      const chapterRead = requestedQuery ? get("rule-sections?" + sections, { signal }).catch(() => null) : null;
+      const [result, page] = await Promise.all([get("recommendations?" + params, { signal }), chapterRead]);
+      const chapters = new Map();
+      const term = requestedQuery.toLocaleLowerCase("ru");
+      const direct = [...(page?.items || [])];
+      const adviceOrder = new Map((result.recommendations || []).map((item, index) => [item.id, index]));
+      const titleMatch = (chapter) => Number(chapter.title.toLocaleLowerCase("ru").includes(term));
+      direct.sort((left, right) => {
+        const leftRank = adviceOrder.get(left.id) ?? adviceOrder.size;
+        const rightRank = adviceOrder.get(right.id) ?? adviceOrder.size;
+        return leftRank - rightRank || titleMatch(right) - titleMatch(left);
+      });
+      const candidates = result.knowledgeCandidates || [];
+      const normalizedQuery = term.replace(/\s+/g, " ");
+      const authored = [
+        ...direct.filter(item => normalizedQuery.includes(" ") && item.tags?.some(
+          tag => tag.toLocaleLowerCase("ru").trim().replace(/\s+/g, " ") === normalizedQuery,
+        )),
+        ...candidates.filter(item => item.methods?.includes("authored-phrase")),
+      ];
+      for (const item of [...authored, ...direct, ...candidates])
+        if (!chapters.has(item.id)) chapters.set(item.id, item);
+      result.knowledgeCandidates = [...chapters.values()];
       if (disposed || !root.isConnected || current !== generation) return;
-      delete output.dataset.stale;
-      freshness.textContent = "Подбор соответствует отправленным условиям.";
-      const note = !requestedQuery
-        ? "Опишите задачу, чтобы найти подходящие элементы. Ниже — общие правила проектирования."
-        : result.components.length
-        ? `Найдено компонентов: ${result.components.length}`
-        : "Совпадений не найдено. Уточните назначение или посмотрите каталог и общие правила; новый элемент создавайте после проверки подходящих компонентов.";
-      output.replaceChildren(
-        h("h2", {}, "Подбор под проект"),
-        h("p", {}, note),
-      );
-      if (requestedQuery) output.append(h("p", {className:"muted"}, `Задача: ${requestedQuery}`));
-      for (const item of result.components)
-        output.append(
-          h(
-            "p",
-            {},
-            `${item.name}: ${item.design?.intendedUse || item.summary}`,
-          ),
-        );
-      if (onOpenComponent) {
-        const links = discoveryLinks({ candidates: result.componentCandidates, title: "Похожие компоненты", onSelect: candidate => { if (!disposed) onOpenComponent(candidate); } });
-        if (links) output.append(links);
-      }
-      if (onOpenChapter) {
-        const links = discoveryLinks({ candidates: result.knowledgeCandidates, title: "Рекомендации из справочника", onSelect: candidate => { if (!disposed) onOpenChapter(candidate); } });
-        if (links) output.append(links);
-      }
-      for (const style of result.systemStyles || []) {
-        output.append(h("article", {className:"rule-item"}, h("h3", {}, `Стиль системы: ${style.name}`),
-          h("p", {}, style.summary), h("p", {className:"muted"}, "Кандидат по словам запроса. Применяйте при явно выбранной пользователем эстетике."),
-          h("a", {href:"#styles"}, "Открыть стили систем")));
-      }
-      for (const item of result.recommendations) {
-        const article = h(
-          "article",
-          { className: "rule-item" },
-          h("h3", {}, item.title),
-          h("p", {}, item.recommendation),
-        );
-        const sources = h("ul", {className:"recommendation-sources", "aria-label":"Источники"});
-        for (const url of item.sources)
-          sources.append(h("li", {},
-            h(
-              "a",
-              {
-                href: url,
-                target: "_blank",
-                rel: "noopener",
-                className: "recommendation-source",
-              },
-              sourceTitle(url),
-            ),
-          ));
-        article.append(sources);
-        output.append(article);
-      }
+      freshness.textContent = requestedQuery ? "Подбор готов." : "Опишите задачу или выберите пример.";
+      renderRecommendationResults(output, result, requestedQuery, {
+        onOpenComponent, onOpenChapter, preferChapters: authored.length > 0,
+      });
     } catch (error) {
-      if (root.isConnected && current === generation)
-        output.replaceChildren(
-          createNotice({ text: error.message, tone: "danger" }),
-        );
+      if (root.isConnected && current === generation) {
+        freshness.textContent = "Подбор не загрузился. Повторите запрос.";
+        output.replaceChildren(createNotice({ text: error.message, tone: "danger" }));
+      }
     } finally {
-      if (current === generation) submit.disabled = false;
+      if (current === generation) {
+        submit.disabled = false;
+        output.removeAttribute("aria-busy");
+      }
     }
   }
+  if (focusSearch) query.focus();
+  const initialResults = load();
   try {
     const [profiles, library] = await Promise.all([
       get("profiles", { signal }),
@@ -184,6 +180,11 @@ export async function renderRecommendations(parent, { signal, onOpenChapter, onO
     ]);
     if (disposed || !root.isConnected) return dispose;
     location.textContent = `Внешняя библиотека: ${library.directory}. Компоненты и пакеты сохраняются отдельно от приложения.`;
+    if (!profiles.items.length) {
+      color.hidden = true;
+      await initialResults;
+      return dispose;
+    }
     const select = h("select", { "aria-label": "Цветовой профиль" }),
       theme = h("select", { "aria-label": "Тема профиля" });
     for (const profile of profiles.items)
@@ -194,7 +195,6 @@ export async function renderRecommendations(parent, { signal, onOpenChapter, onO
     const sample = h("div", { className: "profile-preview" }),
       scores = h("div", { className: "score-grid" });
     color.append(
-      h("h2", {}, "Цветовые профили и контраст"),
       h(
         "p",
         {},
@@ -271,12 +271,6 @@ export async function renderRecommendations(parent, { signal, onOpenChapter, onO
   } catch (error) {
     if (root.isConnected) location.textContent = error.message;
   }
-  await load();
+  await initialResults;
   return dispose;
-}
-
-/** Present readable source identities while retaining exact provenance in the link target. */
-function sourceTitle(url) {
-  try { return new URL(url).hostname.replace(/^www\./, ""); }
-  catch { return url; }
 }

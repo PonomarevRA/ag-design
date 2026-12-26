@@ -937,7 +937,10 @@ html[data-example] {
   display: block;
   min-inline-size: 0;
 }
-[data-example] .example-bento > .ag-bento-grid__item > :is(.panel, .community-section) {
+[data-example]
+  .example-bento
+  > .ag-bento-grid__item
+  > :is(.panel, .community-section) {
   grid-column: auto;
   grid-row: auto;
   min-inline-size: 0;
@@ -956,7 +959,7 @@ html[data-example] {
 [data-example="learning"] .demo-course-search-row > label {
   display: grid;
   min-inline-size: 0;
-  gap: .5rem;
+  gap: 0.5rem;
 }
 /* Enlarged numbers and the native period control must not widen a narrow overview. */
 [data-example="analytics"] .metric-card strong {
@@ -974,4 +977,36 @@ html[data-example] {
 }
 [data-example="learning"] .demo-course-search input {
   border-color: var(--muted);
+}
+
+/* At enlarged text, metric labels and form actions need a full reading column. */
+@media (max-width: 30em) {
+  [data-example="workspace"] .metrics {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  [data-example="workspace"] .metrics > div:nth-child(n) {
+    border-inline-start: 0;
+  }
+  [data-example="workspace"] .metrics > div > div,
+  [data-example="workspace"] :is(.demo-preferences, .demo-records) button {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  [data-example="workspace"] .detail-panel {
+    padding: 1rem;
+  }
+  [data-example="workspace"] .detail-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-example="workspace"] .detail-top {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  [data-example="workspace"] .detail-action {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
 }

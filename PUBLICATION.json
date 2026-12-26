@@ -7,9 +7,11 @@
     "interaction-tools"
   ],
   "components": [
+    "activity-calendar",
     "agent-activity-chat",
     "agent-conversation",
     "ambient-chart",
+    "annotated-code",
     "ascii-background",
     "async-boundary",
     "bento-grid",
@@ -28,6 +30,7 @@
     "dropdown-select",
     "empty-state",
     "event-bus",
+    "event-inspector",
     "field",
     "git-history",
     "golden-canon-grid",
@@ -40,11 +43,13 @@
     "language-switcher",
     "layout-drop-preview",
     "layout-grid-overlay",
+    "linked-map-workspace",
     "loading-indicator",
     "markdown-editor",
     "markdown-viewer",
     "masonry-layout",
     "menu",
+    "mobile-navigation",
     "motion",
     "notice",
     "numeric-badge",
@@ -55,6 +60,7 @@
     "render-window",
     "request-router",
     "resizable-panel",
+    "run-view",
     "section-stack",
     "segmented-choice",
     "select",
@@ -64,11 +70,14 @@
     "sorting-control",
     "state-panel",
     "status",
+    "step-player",
     "tabs",
     "task-history",
     "text-block",
     "textarea",
+    "time-range",
     "tree",
+    "usage-quota",
     "visual-tools--analytic-chart",
     "visual-tools--ascii-chart",
     "visual-tools--chart-area",
@@ -91,18 +100,19 @@
     "visual-tools--state-timeline-ascii",
     "visual-tools--time-display",
     "widget-list",
-    "window-toolbar"
+    "window-toolbar",
+    "workflow-editor"
   ],
   "version": "0.47.9",
   "edition": "community",
   "packageArtifacts": {
     "components": {
-      "version": "0.43.2-community.2",
-      "sha256": "1a91f78cbb1ba6a8bc3b621fbd96f0d72d0c4a13e2853cb042eef350a557b597"
+      "version": "0.44.0-community.2",
+      "sha256": "0641d8b336e1cbd0417a2996cdcc4b49669256370e4079d4b6d0aae7508b5a85"
     },
     "rules": {
-      "version": "0.32.3-community.2",
-      "sha256": "d78c3b4210dd240b5313dc640283b85f39d17ce675ed0b928f2a938d266c0107"
+      "version": "0.32.5-community.2",
+      "sha256": "231dc88132baa53133c4d1c4a5020434fd70281c2bf7769860919eefa2a0fc26"
     },
     "visual-tools": {
       "version": "2.1.2-community.2",

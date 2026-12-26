@@ -7,6 +7,10 @@
       "title": "Настройки, навигация, действия и пояснения образуют различимые смысловые группы. Подпись визуально принадлежит своему полю.",
       "level": "A",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-groups",
+        "condition": "Нет отдельных смысловых групп."
+      },
       "checkId": "spacing",
       "componentIds": [
         "popup",
@@ -30,6 +34,10 @@
       "title": "Интервал между соседними смысловыми группами больше интервала внутри каждой группы. Начальный ориентир AG: межгрупповой зазор не меньше 1,5 максимального сопоставимого внутреннего зазора.",
       "level": "R",
       "mandatory": false,
+      "exclusion": {
+        "code": "no-groups",
+        "condition": "Нет отдельных смысловых групп."
+      },
       "checkId": "spacing",
       "componentIds": [
         "popup",
@@ -52,6 +60,10 @@
       "title": "Сетка задаёт явные оси: края контейнеров, базовые линии текста и центры рядов управления.",
       "level": "A",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-shared-axis",
+        "condition": "Нет элементов с общей осью выравнивания."
+      },
       "checkId": "spacing",
       "componentIds": [
         "popup",
@@ -80,6 +92,10 @@
       "title": "Поле состоит из подписи, области управления и пояснения/ошибки. В одном ряду однотипные области управления имеют согласованную минимальную высоту.",
       "level": "A",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-fields",
+        "condition": "Нет полей ввода."
+      },
       "checkId": "responsive",
       "componentIds": [
         "popup",
@@ -103,6 +119,10 @@
       "title": "Для последовательного заполнения исходная компоновка — одна основная колонка. Связанные короткие поля допускаются в одной строке. Независимые группы CRM могут занимать несколько колонок при ясном порядке.",
       "level": "R",
       "mandatory": false,
+      "exclusion": {
+        "code": "no-entry-flow",
+        "condition": "Нет последовательного заполнения."
+      },
       "checkId": "responsive",
       "componentIds": [
         "popup",
@@ -126,6 +146,10 @@
       "title": "Сначала разделять группы отступом, заголовком и осью; рамку или фон добавлять при недостаточной различимости.",
       "level": "R",
       "mandatory": false,
+      "exclusion": {
+        "code": "no-groups",
+        "condition": "Нет отдельных смысловых групп."
+      },
       "checkId": "spacing",
       "componentIds": [
         "popup",
@@ -148,6 +172,7 @@
       "title": "Различать габариты контейнера, видимые границы рисунка и воспринимаемую массу. Равные габариты круга и квадрата не гарантируют равного воспринимаемого размера.",
       "level": "A",
       "mandatory": true,
+      "exclusion": null,
       "checkId": "consistency",
       "componentIds": [
         "*"
@@ -164,6 +189,7 @@
       "title": "Оптическая поправка принадлежит рисунку/семейству иконок; она не сдвигает сетку контейнеров и область нажатия.",
       "level": "A",
       "mandatory": true,
+      "exclusion": null,
       "checkId": "consistency",
       "componentIds": [
         "*"
@@ -180,6 +206,7 @@
       "title": "Не вводить универсальный процент увеличения круга, треугольника или тонкой иконки.",
       "level": "A",
       "mandatory": true,
+      "exclusion": null,
       "checkId": "consistency",
       "componentIds": [
         "*"
@@ -196,6 +223,7 @@
       "title": "Иконки одной панели согласованы по стилю, толщине штриха и воспринимаемому размеру; смешение контуров, заливок и emoji требует причины.",
       "level": "A",
       "mandatory": true,
+      "exclusion": null,
       "checkId": "consistency",
       "componentIds": [
         "*"
@@ -212,6 +240,10 @@
       "title": "Для каждого поля определены назначение, момент необходимости и потребитель данных. Необходимость обязательного поля привязана к текущему этапу.",
       "level": "A",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-fields",
+        "condition": "Нет полей ввода."
+      },
       "checkId": "scenario",
       "componentIds": [
         "field",
@@ -231,6 +263,10 @@
       "title": "В типовых формах постоянная видимая подпись объясняет поле; она программно связана с контролом. Placeholder служит примером.",
       "level": "A/W",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-fields",
+        "condition": "Нет полей ввода."
+      },
       "checkId": "semantics",
       "componentIds": [
         "field",
@@ -250,6 +286,10 @@
       "title": "Обязательность, единицы, существенный формат и ограничения доступны до ошибки и связаны с полем.",
       "level": "A",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-constraints",
+        "condition": "Нет ограничений ввода, единиц или обязательных полей."
+      },
       "checkId": "semantics",
       "componentIds": [
         "field",
@@ -269,6 +309,10 @@
       "title": "Вид ввода соответствует задаче: известная дата допускает прямой ввод; длинный справочник — поиск; несколько независимых вариантов — чекбоксы.",
       "level": "R",
       "mandatory": false,
+      "exclusion": {
+        "code": "no-fields",
+        "condition": "Нет полей ввода."
+      },
       "checkId": "semantics",
       "componentIds": [
         "field",
@@ -287,6 +331,10 @@
       "title": "Ошибка называет проблему и доступный способ исправления, связана с полем; корректные данные сохраняются после ошибки/сбоя.",
       "level": "A/W",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-validation",
+        "condition": "Нет ввода и обработки ошибок формы."
+      },
       "checkId": "recovery",
       "componentIds": [
         "field",
@@ -306,6 +354,10 @@
       "title": "Уже предоставленные в том же процессе данные подставляются либо доступны для выбора; исключения требуют причины.",
       "level": "A/W",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-prior-data",
+        "condition": "В этом процессе нет ранее введённых данных."
+      },
       "checkId": "semantics",
       "componentIds": [
         "field",
@@ -324,6 +376,10 @@
       "title": "Отправка показывает ход и результат, предотвращает непреднамеренное повторение; повтор после сбоя безопасен в пределах контракта операции.",
       "level": "A",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-submission",
+        "condition": "Нет отправки формы."
+      },
       "checkId": "recovery",
       "componentIds": [
         "field",
@@ -342,6 +398,10 @@
       "title": "В CRM черновик требует минимум данных текущего этапа; перед значимым переходом проверяются нужные этому этапу сведения.",
       "level": "R",
       "mandatory": false,
+      "exclusion": {
+        "code": "no-draft",
+        "condition": "Нет этапов редактирования или черновика."
+      },
       "checkId": "recovery",
       "componentIds": [
         "field",
@@ -361,6 +421,10 @@
       "title": "Основное, незнакомое или неоднозначное действие имеет видимую текстовую подпись. Иконная кнопка допустима для узнаваемого локального/повторяемого действия в понятном контексте.",
       "level": "A",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-actions",
+        "condition": "Нет команд пользователя."
+      },
       "checkId": "hierarchy",
       "componentIds": [
         "button",
@@ -382,6 +446,10 @@
       "title": "В одной смысловой группе выделено не более одного основного действия.",
       "level": "R",
       "mandatory": false,
+      "exclusion": {
+        "code": "no-actions",
+        "condition": "Нет команд пользователя."
+      },
       "checkId": "hierarchy",
       "componentIds": [
         "button",
@@ -402,6 +470,7 @@
       "title": "У действия есть доступное имя; состояние/текущее значение передаются программно. Видимый текст входит в доступное имя.",
       "level": "A/W",
       "mandatory": true,
+      "exclusion": null,
       "checkId": "hierarchy",
       "componentIds": [
         "*"
@@ -419,6 +488,10 @@
       "title": "Tooltip дополняет доступное имя; существенные инструкции доступны без наведения.",
       "level": "A",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-tooltip",
+        "condition": "Нет всплывающих подсказок."
+      },
       "checkId": "hierarchy",
       "componentIds": [
         "button",
@@ -440,6 +513,7 @@
       "title": "Цель указателя отвечает WCAG 2.5.8: 24×24 CSS px либо конкретное допустимое исключение. Цель AG для touch/coarse pointer — 44×44 CSS px.",
       "level": "W/A",
       "mandatory": true,
+      "exclusion": null,
       "checkId": "hierarchy",
       "componentIds": [
         "*"
@@ -456,6 +530,7 @@
       "title": "Статусы, ошибки, выбранность и серии графика различаются не только цветом.",
       "level": "W",
       "mandatory": true,
+      "exclusion": null,
       "checkId": "semantics",
       "componentIds": [
         "*"
@@ -472,6 +547,7 @@
       "title": "Реальные пары текста/фона проходят SC 1.4.3: 4,5:1; крупный текст — 3:1, с исключениями критерия.",
       "level": "W",
       "mandatory": true,
+      "exclusion": null,
       "checkId": "color",
       "componentIds": [
         "*"
@@ -488,6 +564,7 @@
       "title": "Необходимая для распознавания управления/состояний и понимания графики визуальная информация имеет 3:1 к соседним цветам по SC 1.4.11.",
       "level": "W",
       "mandatory": true,
+      "exclusion": null,
       "checkId": "color",
       "componentIds": [
         "*"
@@ -504,6 +581,7 @@
       "title": "Применимые функции доступны с клавиатуры; нет ловушек, порядок фокуса сохраняет смысл, фокус видим и не полностью перекрыт авторским содержимым.",
       "level": "W/A",
       "mandatory": true,
+      "exclusion": null,
       "checkId": "keyboard",
       "componentIds": [
         "*"
@@ -521,6 +599,7 @@
       "title": "Заголовки, группы, таблицы и последовательность чтения передают структуру программно; визуальное перемещение не разрушает смысловой порядок.",
       "level": "W",
       "mandatory": true,
+      "exclusion": null,
       "checkId": "semantics",
       "componentIds": [
         "*"
@@ -538,6 +617,7 @@
       "title": "Сообщения статуса доступны вспомогательным технологиям без принудительного перемещения фокуса там, где применим SC 4.1.3.",
       "level": "W",
       "mandatory": true,
+      "exclusion": null,
       "checkId": "feedback",
       "componentIds": [
         "*"
@@ -554,6 +634,7 @@
       "title": "Текст увеличивается до 200% без потери содержимого и функций по SC 1.4.4, с его исключениями для captions и изображений текста; для вертикального контента reflow работает при ширине 320 CSS px с исключениями SC 1.4.10.",
       "level": "W",
       "mandatory": true,
+      "exclusion": null,
       "checkId": "responsive",
       "componentIds": [
         "*"
@@ -571,6 +652,10 @@
       "title": "Значимые звуковые сигналы имеют видимое текстовое сообщение; основные действия и поддержка имеют достаточный для сценария путь без обязательного слухового восприятия.",
       "level": "A",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-audio-cues",
+        "condition": "Нет звуковых сигналов."
+      },
       "checkId": "semantics",
       "componentIds": [
         "ascii-background"
@@ -587,6 +672,10 @@
       "title": "Для записанных audio-only материалов есть применимая текстовая альтернатива; для записанного синхронного видео со звуком — субтитры; для live synchronized media — live-субтитры. Существенная визуальная информация записанного видео доступна через аудиодескрипцию, если основной звук её не передаёт.",
       "level": "W",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-media",
+        "condition": "Нет аудио и видео."
+      },
       "checkId": "semantics",
       "componentIds": [
         "ascii-background"
@@ -605,6 +694,10 @@
       "title": "Содержательный график имеет текстовый эквивалент существенных данных и выводов; доступная таблица — один из способов. Чистая декорация исключается из чтения, если не передаёт самостоятельной информации.",
       "level": "W/A",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-chart",
+        "condition": "Нет содержательных графиков."
+      },
       "checkId": "semantics",
       "componentIds": [
         "ambient-chart",
@@ -622,6 +715,10 @@
       "title": "Ползунок имеет имя, значение, диапазон, клавиатурное управление; dragging допускает альтернативу одиночным указателем без перетаскивания с исключениями SC 2.5.7.",
       "level": "W/A",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-drag",
+        "condition": "Нет ползунков и перетаскивания."
+      },
       "checkId": "semantics",
       "componentIds": [
         "field",
@@ -640,6 +737,10 @@
       "title": "Авторизация не требует когнитивного теста без предусмотренной SC 3.3.8 альтернативы/помощи/исключения; не препятствовать подходящим менеджерам паролей и вставке.",
       "level": "W",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-authentication",
+        "condition": "Нет сценария аутентификации."
+      },
       "checkId": "semantics",
       "componentIds": [
         "field"
@@ -656,6 +757,7 @@
       "title": "Движение и автообновление имеют применимые механизмы остановки по SC 2.2.2; вспышки отвечают SC 2.3.1. AG дополнительно учитывает prefers-reduced-motion.",
       "level": "W/A",
       "mandatory": true,
+      "exclusion": null,
       "checkId": "motion",
       "componentIds": [
         "*"
@@ -672,6 +774,10 @@
       "title": "Вложенные скругления согласованы с контейнером; для равномерного inset круговых дуг использовать max(0, R_outer - inset), с ограничением размером дочернего элемента.",
       "level": "A",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-nested-corners",
+        "condition": "Нет вложенных скруглений."
+      },
       "checkId": "spacing",
       "componentIds": [
         "popup",
@@ -697,6 +803,10 @@
       "title": "Соседние равноправные элементы согласованы по семейству формы и отступам; концентричность применяется к вложенности, а не ко всем соседям.",
       "level": "A",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-peers",
+        "condition": "Нет соседних равноправных элементов."
+      },
       "checkId": "consistency",
       "componentIds": [
         "popup",
@@ -717,6 +827,10 @@
       "title": "Выбирать fixed rounded rectangle для плотных панелей, capsule для акцентных/просторных действий и concentric с fallback для вложенных поверхностей.",
       "level": "R",
       "mandatory": false,
+      "exclusion": {
+        "code": "no-shaped-controls",
+        "condition": "Нет элементов с выбираемой формой."
+      },
       "checkId": "hierarchy",
       "componentIds": [
         "popup",
@@ -736,6 +850,7 @@
       "title": "Цвет задаётся смысловой ролью, а не случайным HEX; системные динамические цвета на native используются по назначению.",
       "level": "A",
       "mandatory": true,
+      "exclusion": null,
       "checkId": "color",
       "componentIds": [
         "*"
@@ -752,6 +867,7 @@
       "title": "Собственные цвета проверены в light/dark и increased contrast вариантах; фактический фон и выбранность сохраняют читаемость.",
       "level": "A",
       "mandatory": true,
+      "exclusion": null,
       "checkId": "color",
       "componentIds": [
         "*"
@@ -768,6 +884,10 @@
       "title": "Материал поддерживает различие controls/content; прозрачность имеет читаемый непрозрачный вариант и не создаёт слои стекла друг над другом.",
       "level": "A",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-materials",
+        "condition": "Нет материалов и прозрачных слоёв."
+      },
       "checkId": "layers",
       "componentIds": [
         "popup",
@@ -786,6 +906,7 @@
       "title": "Интерфейс объявляет locale, availableLocales и fallback; локализуемый chrome и форматирование отделены от пользовательских данных. English-only допускается.",
       "level": "A",
       "mandatory": true,
+      "exclusion": null,
       "checkId": "responsive",
       "componentIds": [
         "*"
@@ -804,6 +925,10 @@
       "title": "Связанные поля образуют явную строку; поиск с частыми фильтрами отделён от настроек отображения.",
       "level": "A",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-field-groups",
+        "condition": "Нет группы связанных полей."
+      },
       "checkId": "spacing",
       "componentIds": [
         "field",
@@ -825,6 +950,10 @@
       "title": "В одной объявленной строке выравниваются верхние границы контролов, а не блоков вместе с подсказками.",
       "level": "A",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-field-groups",
+        "condition": "Нет группы связанных полей."
+      },
       "checkId": "spacing",
       "componentIds": [
         "field",
@@ -852,6 +981,10 @@
       "title": "Сопоставимые однострочные input, select и кнопки одной строки имеют общую плотность и согласованную высоту.",
       "level": "A",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-field-groups",
+        "condition": "Нет группы связанных полей."
+      },
       "checkId": "consistency",
       "componentIds": [
         "field",
@@ -879,6 +1012,10 @@
       "title": "Подписи, контролы и сообщения имеют раздельные треки. Ошибка увеличивает строку целиком без сдвига соседнего контрола.",
       "level": "A",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-field-groups",
+        "condition": "Нет группы связанных полей."
+      },
       "checkId": "responsive",
       "componentIds": [
         "field",
@@ -900,6 +1037,10 @@
       "title": "Группа переносится по доступной ширине контейнера, сохраняя подписи, DOM-порядок и клавиатурный обход.",
       "level": "A",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-field-groups",
+        "condition": "Нет группы связанных полей."
+      },
       "checkId": "responsive",
       "componentIds": [
         "field",
@@ -921,6 +1062,10 @@
       "title": "Закрытые дополнительные настройки и неактуальный сброс отсутствуют в визуальной раскладке и обходе.",
       "level": "A",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-disclosure",
+        "condition": "Нет скрываемых настроек или команд сброса."
+      },
       "checkId": "keyboard",
       "componentIds": [
         "field",
@@ -942,6 +1087,10 @@
       "title": "Подписи над полями одной строки начинаются на общей оси.",
       "level": "A",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-field-groups",
+        "condition": "Нет группы связанных полей."
+      },
       "checkId": "spacing",
       "componentIds": [
         "field",
@@ -969,6 +1118,10 @@
       "title": "Подпись и подсказки имеют общий начальный край со своим полем.",
       "level": "A",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-fields",
+        "condition": "Нет полей ввода."
+      },
       "checkId": "spacing",
       "componentIds": [
         "field",
@@ -996,6 +1149,10 @@
       "title": "Подпись, поле и сообщения сохраняют порядок без наложения.",
       "level": "A",
       "mandatory": true,
+      "exclusion": {
+        "code": "no-fields",
+        "condition": "Нет полей ввода."
+      },
       "checkId": "spacing",
       "componentIds": [
         "field",
@@ -1023,6 +1180,7 @@
       "title": "Сетка объявлена и измерена для страницы, компонента и значимого внутреннего блока.",
       "level": "A",
       "mandatory": true,
+      "exclusion": null,
       "checkId": "spacing",
       "componentIds": [
         "*"
@@ -1045,6 +1203,7 @@
       "title": "У текста и предпросмотра есть объявленные внутренние поля и расстояние до соседних панелей.",
       "level": "A",
       "mandatory": true,
+      "exclusion": null,
       "checkId": "spacing",
       "componentIds": [
         "*"
@@ -1067,6 +1226,7 @@
       "title": "Ширина корней и значимых внутренних колонок соответствует объявленному назначению.",
       "level": "A",
       "mandatory": true,
+      "exclusion": null,
       "checkId": "responsive",
       "componentIds": [
         "*"
@@ -1090,11 +1250,12 @@
       "title": "Каждый изменённый визуальный блок проверен в normal/narrow/text200/narrow-text200; пропуски видны.",
       "level": "A",
       "mandatory": true,
+      "exclusion": null,
       "checkId": "responsive",
       "componentIds": [
         "*"
       ],
-      "method": "auditInterface(root).layoutWidths; сервер пересчитывает факты layoutWidthReview и полноту всех четырёх сценариев. Узкий viewport<=320 CSSpx; текст подтверждается ростом измеренного fontSize, не меткой textScale.",
+      "method": "Передайте auditInterface(root).layoutWidths для двух пар с одинаковой шириной внутри каждой пары. Для normal и text200 ширина viewport больше 320 CSS px, для narrow и narrow-text200 не больше 320 CSS px. В каждой паре измеренный fontSize видимой цели должен вырасти как минимум вдвое. Сервер считает адреса unchecked и отдельно показывает неполные сценарии.",
       "sources": [
         "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
         "https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html"
@@ -1280,5 +1441,13 @@
     }
   ],
   "trust": "caller-reported evidence; deterministic validation, not execution attestation",
-  "sourcesCheckedAt": "2026-10-23"
+  "sourcesCheckedAt": "2026-10-23",
+  "evaluation": {
+    "coverage": "100 * (pass + fail) / all rules in the selected profile. Exclusions and unknowns earn no credit.",
+    "exclusions": "Null exclusion requires evidence even for absence. Otherwise report not-applicable with the matching exclusionCode, a reason and supporting evidence. Unsupported exclusions remain unknown.",
+    "failure": "Mandatory failures block. Recommendations lower the parent score and require revision without becoming critical. An independent parent failure retains its severity.",
+    "versioning": "Compatible policy revisions change the SHA-256 policyHash. An incompatible contract also changes policyVersion. Qualification requires both to match.",
+    "trust": "Caller observations and recomputed width measurements are not independently witnessed.",
+    "applicability": "Card references describe editorial links. Book scope uses componentIds or an empty list for global guidance. An explicit requirement profile includes targeted and universal rules. Without an explicit profile all rules apply. The mandatory flag alone determines whether failure blocks admission."
+  }
 }

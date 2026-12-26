@@ -1,4 +1,4 @@
-export const version = "0.43.2-community.2";
+export const version = "0.44.0-community.2";
 export { resolveCornerRadius, applyControlGeometry } from "./geometry.js";
 export { createButton, createField, createStatus, createEmptyState, createNotice, bindNavigation, createSidebarController, createPopup } from "./primitives.js";
 
@@ -75,6 +75,7 @@ export {createI18n,resolveI18n,setDocumentI18n,createI18nBindings} from "./i18n.
 export {builtinMessages} from "./i18n-messages.js";
 
 export {createLanguageSwitcher, languageName} from "./language-switcher.js";
+export { createHeaderLanguageSwitcher } from "./header-language-switcher.js";
 
 export {createGoldenCanonGrid} from "./golden-canon-grid.js";
 export {goldenCanonGeometry,checkGoldenCanon,goldenCanonRectAnchor,GOLDEN_CANON_PROFILE} from "./golden-canon-model.js";
@@ -115,3 +116,17 @@ export { formatTimeAxisTicks, layoutAxisTicks } from "./chart-axis.js";
 
 export { createBentoGrid } from "./bento-grid.js";
 export { createLayoutDropPreview } from "./layout-drop-preview.js";
+
+export { createMobileNavigation } from "./mobile-navigation.js";
+
+export { createStepPlayer } from "./step-player.js";
+export { createRunView } from "./run-view.js";
+export { createEventInspector } from "./event-inspector.js";
+export { createActivityCalendar } from "./activity-calendar.js";
+export { createAnnotatedCode } from "./annotated-code.js";
+export { createUsageQuota } from "./quota-panel.js";
+export { createTimeRange } from "./time-range.js";
+export { createWorkflowEditor } from "./workflow-editor.js";
+
+export { createLinkedMapWorkspace } from "./linked-map-workspace.js";
+export { createWorkspaceShell } from "./workspace-shell.js";

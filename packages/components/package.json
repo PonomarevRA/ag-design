@@ -1,6 +1,6 @@
 {
   "name": "@ag-design/components",
-  "version": "0.43.2-community.2",
+  "version": "0.44.0-community.2",
   "description": "Framework independent AG controls and Atlas-style navigation",
   "type": "module",
   "license": "MIT",
@@ -68,6 +68,11 @@
       "types": "./i18n.d.ts",
       "default": "./i18n.js"
     },
+    "./header-language-switcher": {
+      "types": "./header-language-switcher.d.ts",
+      "default": "./header-language-switcher.js"
+    },
+    "./header-language-switcher.css": "./header-language-switcher.css",
     "./language-switcher": {
       "types": "./language-switcher.d.ts",
       "default": "./language-switcher.js"

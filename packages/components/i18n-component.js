@@ -128,12 +128,8 @@ const selectors = {
     ".ag-dropdown-select__empty",
   ],
   progress: [".ag-progress__value"],
-  "window-toolbar": [
-    ".ag-window-toolbar",
-    ".ag-window-toolbar__navigation button",
-    ".ag-window-toolbar__navigation .ag-nav__label",
-    ".ag-window-toolbar__actions button",
-  ],
+  // The toolbar localizes its own controls by identity. Product commands can have identical labels.
+  "window-toolbar": [],
   "agent-conversation": [
     ".ag-conversation__viewport",
     ".ag-conversation__empty",
@@ -239,7 +235,7 @@ export function localizeComponent(handle, kind, options = {}) {
     options.element;
   if (!element) return handle;
   const rules = selectors[kind] ?? [];
-  if (!rules.length) return handle;
+  if (!rules.length && !handle.refreshLocaleContent) return handle;
   const doc = element.ownerDocument;
   const ownContext = options.locale !== undefined && !options.i18n;
   const localeContext = ownContext

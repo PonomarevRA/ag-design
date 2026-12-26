@@ -197,6 +197,8 @@ body[data-view="sandbox"] .page-heading p {
 /* Evidence is grouped by criterion; fields retain visible labels and a consistent local column grid. */
 .review-form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: 16px;
   max-width: 1120px;
 }
@@ -533,46 +535,133 @@ body[data-view="sandbox"] .page-heading p {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* The workbench follows its available pane width, including a resized desktop sidebar. */
 .recommendation-workspace {
+  container-type: inline-size;
   display: grid;
-  gap: 24px;
+  gap: 16px;
+  min-width: 0;
 }
-.recommendation-brief {
-  padding: 20px;
+.recommendation-brief,
+.recommendation-group {
+  padding: clamp(12px, 3cqi, 24px);
   border: 1px solid var(--ag-border);
   border-radius: 12px;
   background: var(--ag-surface);
 }
-.recommendation-brief > h2 {
-  margin-block-end: 16px;
+.recommendation-form,
+.recommendation-search,
+.recommendation-context-fields,
+.recommendation-results {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
 }
 .recommendation-form {
+  --ag-control-height: 2.75rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.recommendation-search-controls,
+.recommendation-context-fields {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  align-items: end;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
 }
-.recommendation-form .recommendation-goal {
-  grid-column: 1 / -1;
+.recommendation-search input {
+  padding-inline: 12px;
+  border: 1px solid var(--ag-border);
+  border-radius: var(--ag-radius, 8px);
+  background: var(--ag-surface-alt);
+  color: var(--ag-text);
 }
-.recommendation-form > .ag-button {
-  justify-self: start;
+.recommendation-context-fields {
+  padding-block-start: 12px;
 }
 .recommendation-form :is(input, select) {
+  font: inherit;
+  box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: 36px;
+  min-height: 2.75rem;
 }
-.recommendation-freshness:empty {
+.recommendation-context-fields > :is(.ag-select, .ag-field) {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.recommendation-context-fields label {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.recommendation-context-fields [hidden] {
   display: none;
+}
+.recommendation-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.recommendation-workspace :is(.ag-button, summary) {
+  font-size: inherit;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .recommendation-freshness {
   margin-block: 12px 0;
   color: var(--ag-muted);
 }
+.recommendation-freshness:empty,
+.recommendation-results:empty {
+  display: none;
+}
 .recommendation-results[data-stale="true"] {
-  border-inline-start: 3px solid var(--ag-border);
-  padding-inline-start: 16px;
+  display: none;
+}
+.recommendation-results :is(h2, h3, p),
+.recommendation-list {
+  margin-block: 0;
+}
+.recommendation-query,
+.recommendation-list p {
+  overflow-wrap: anywhere;
+}
+.recommendation-list {
+  padding: 0;
+  list-style: none;
+}
+.recommendation-list li {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding-block: 10px;
+}
+.recommendation-list li + li {
+  border-block-start: 1px solid var(--ag-border);
+}
+.recommendation-list .ag-button {
+  padding-inline: 0;
+  min-width: 0;
+  text-align: start;
+  white-space: normal;
+  color: var(--ag-accent);
+}
+.recommendation-workspace .score-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+.recommendation-reference > :not(summary) {
+  margin-block-start: 12px;
+}
+.recommendation-reference .profile-preview .ag-button {
+  white-space: normal;
+}
+@container (min-width: 30rem) {
+  .recommendation-search-controls {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .recommendation-context-fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 .check-overview {
   display: grid;
@@ -600,7 +689,6 @@ body[data-view="sandbox"] .page-heading p {
   margin-block: 16px 0;
 }
 @media (max-width: 700px) {
-  .recommendation-form,
   .check-overview {
     grid-template-columns: minmax(0, 1fr);
   }
